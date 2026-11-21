@@ -27,18 +27,6 @@ Swift 6 are enough.
 
 `--install` copies the bundle to `/Applications` so Spotlight finds it.
 
-## Migrating an old snapshot store
-
-Snapshots written before terminal history moved to plain text still load as they are. To convert
-them in place — metadata onto the tab snapshot, history into a `.txt` — quit Feather and run:
-
-```bash
-swift scripts/migrate-snapshots.swift --apply
-```
-
-It is a dry run without `--apply`, backs `~/feather_sessions` up first unless told `--no-backup`,
-and can be rerun.
-
 See [FEATURES.md](FEATURES.md) for what it does.
 
 ## Versioning and releases
