@@ -1,0 +1,5 @@
+.build/
+.swiftpm/
+Feather.app/
+.DS_Store
+Tests/FeatherCoreTests/output/
