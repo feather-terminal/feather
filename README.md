@@ -50,3 +50,10 @@ git push origin v0.2.0
 Pushing a `v*` tag runs [`release.yml`](.github/workflows/release.yml), which builds the app, zips
 it, and publishes it as a GitHub Release. [`ci.yml`](.github/workflows/ci.yml) runs the test suite
 on every pull request and push to `main`.
+
+## Commit messages
+
+Commits follow [Conventional Commits](https://www.conventionalcommits.org/): `type: summary`, e.g.
+`feat: add tab reordering` or `fix: stop snapshot writes racing on quit`. Common types are `feat`,
+`fix`, `docs`, `refactor`, `test`, `build`, `ci`, and `chore`. [`commitlint.yml`](.github/workflows/commitlint.yml)
+checks every commit on a pull request against this with [commitlint](https://commitlint.js.org/).
