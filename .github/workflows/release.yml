@@ -1,0 +1,35 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # full history, so build-app.sh can compute the version
+
+      - name: Run tests
+        run: bash scripts/test.sh
+
+      - name: Build app
+        run: bash scripts/build-app.sh
+
+      - name: Zip app
+        run: ditto -c -k --sequesterRsrc --keepParent Feather.app "Feather-${GITHUB_REF_NAME}.zip"
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            "Feather-${GITHUB_REF_NAME}.zip" \
+            --title "$GITHUB_REF_NAME" \
+            --generate-notes
