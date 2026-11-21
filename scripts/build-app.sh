@@ -1,0 +1,63 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+APP="$ROOT/Feather.app"
+
+cd "$ROOT"
+swift build -c release --product Feather
+
+rm -rf "$APP"
+mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
+cp "$(swift build -c release --show-bin-path)/Feather" "$APP/Contents/MacOS/Feather"
+
+if [ -f "$ROOT/icon/Feather.icns" ]; then
+    cp "$ROOT/icon/Feather.icns" "$APP/Contents/Resources/Feather.icns"
+fi
+
+cat > "$APP/Contents/Info.plist" <<'PLIST'
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleName</key>
+    <string>Feather</string>
+    <key>CFBundleDisplayName</key>
+    <string>Feather</string>
+    <key>CFBundleIdentifier</key>
+    <string>com.feather.terminal</string>
+    <key>CFBundleExecutable</key>
+    <string>Feather</string>
+    <key>CFBundleIconFile</key>
+    <string>Feather</string>
+    <key>CFBundlePackageType</key>
+    <string>APPL</string>
+    <key>CFBundleShortVersionString</key>
+    <string>1.0</string>
+    <key>CFBundleVersion</key>
+    <string>1</string>
+    <key>LSMinimumSystemVersion</key>
+    <string>14.0</string>
+    <key>NSHighResolutionCapable</key>
+    <true/>
+    <key>NSPrincipalClass</key>
+    <string>NSApplication</string>
+</dict>
+</plist>
+PLIST
+
+codesign --force --sign - "$APP" >/dev/null 2>&1 || true
+
+echo "Built $APP"
+
+if [ "${1:-}" = "--install" ] || [ "${2:-}" = "--install" ]; then
+    INSTALLED="/Applications/Feather.app"
+    rm -rf "$INSTALLED"
+    cp -R "$APP" "$INSTALLED"
+    /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f "$INSTALLED"
+    echo "Installed $INSTALLED"
+fi
+
+if [ "${1:-}" = "--open" ]; then
+    open "$APP"
+fi
