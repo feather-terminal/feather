@@ -5,7 +5,9 @@ import FeatherCore
 /// one automatically every hour.
 final class SnapshotsSettingsViewController: NSViewController {
     private let pathField = NSTextField(labelWithString: "")
-    private lazy var resetButton = NSButton(
+    // Internal rather than private so tests can hit-test it directly — see
+    // SettingsLayoutTests.
+    lazy var resetButton = NSButton(
         title: "Reset to Default",
         target: self,
         action: #selector(resetToDefault)

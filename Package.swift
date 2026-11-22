@@ -26,14 +26,22 @@ let package = Package(
                 .unsafeFlags(["-enable-testing"], .when(configuration: .debug))
             ]
         ),
+        .target(
+            name: "FeatherSettings",
+            dependencies: ["FeatherCore"],
+            swiftSettings: [
+                .swiftLanguageMode(.v5),
+                .unsafeFlags(["-enable-testing"], .when(configuration: .debug))
+            ]
+        ),
         .executableTarget(
             name: "Feather",
-            dependencies: ["FeatherCore", "FeatherTerminal", "SwiftTerm"],
+            dependencies: ["FeatherCore", "FeatherTerminal", "FeatherSettings", "SwiftTerm"],
             swiftSettings: [.swiftLanguageMode(.v5)]
         ),
         .target(
             name: "FeatherCoreTests",
-            dependencies: ["FeatherCore", "FeatherTerminal"],
+            dependencies: ["FeatherCore", "FeatherTerminal", "FeatherSettings"],
             path: "Tests/FeatherCoreTests",
             exclude: ["Fixtures", "output"],
             swiftSettings: [
