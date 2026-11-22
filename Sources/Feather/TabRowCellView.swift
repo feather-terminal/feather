@@ -1,4 +1,5 @@
 import AppKit
+import FeatherSettings
 
 final class TabRowCellView: NSTableCellView {
     static let identifier = NSUserInterfaceItemIdentifier("TabRowCellView")

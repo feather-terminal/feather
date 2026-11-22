@@ -1,4 +1,5 @@
 import AppKit
+import FeatherSettings
 import FeatherCore
 import FeatherTerminal
 

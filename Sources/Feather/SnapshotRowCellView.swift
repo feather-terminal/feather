@@ -1,4 +1,5 @@
 import AppKit
+import FeatherSettings
 
 final class SnapshotRowCellView: NSTableCellView {
     static let identifier = NSUserInterfaceItemIdentifier("SnapshotRowCellView")

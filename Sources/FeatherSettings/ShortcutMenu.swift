@@ -3,19 +3,19 @@ import FeatherCore
 
 /// Bridges `ShortcutBindings` (plain Foundation) to the live `NSMenuItem`s that carry the key
 /// equivalents, so a change in Settings → Keyboard Shortcuts is reflected immediately.
-enum ShortcutMenu {
-    static func identifier(for action: ShortcutAction) -> NSUserInterfaceItemIdentifier {
+public enum ShortcutMenu {
+    public static func identifier(for action: ShortcutAction) -> NSUserInterfaceItemIdentifier {
         NSUserInterfaceItemIdentifier("shortcut.\(action.rawValue)")
     }
 
-    static func apply(_ binding: KeyBinding?, to item: NSMenuItem) {
+    public static func apply(_ binding: KeyBinding?, to item: NSMenuItem) {
         item.keyEquivalent = binding?.key ?? ""
         item.keyEquivalentModifierMask = binding?.modifiers.nsEventModifierFlags ?? []
     }
 
     /// Re-reads `action`'s current binding and applies it to its menu item, wherever in the menu
     /// bar it lives.
-    static func refresh(_ action: ShortcutAction) {
+    public static func refresh(_ action: ShortcutAction) {
         guard let item = NSApp.mainMenu?.deepItem(withIdentifier: identifier(for: action)) else { return }
         apply(ShortcutBindings.binding(for: action), to: item)
     }

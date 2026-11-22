@@ -8,13 +8,13 @@ private struct SettingsTab {
 /// Settings window chrome: a vertical, alphabetically-ordered list of tabs on the left, the
 /// selected tab's content on the right, and a shared Close button. The window is a fixed size —
 /// content wraps or gets clipped to fit it, rather than the window growing to fit content.
-final class SettingsViewController: NSViewController, NSTableViewDataSource, NSTableViewDelegate {
+public final class SettingsViewController: NSViewController, NSTableViewDataSource, NSTableViewDelegate {
     private static let tabIdentifier = NSUserInterfaceItemIdentifier("tab")
     private static let tabRowInset: CGFloat = 8
 
     /// Called after the UI font changes, so the owner can refresh anything outside this window
     /// that also uses it (the main window's sidebar tab names).
-    var onAppearanceChanged: (() -> Void)?
+    public var onAppearanceChanged: (() -> Void)?
 
     private lazy var tabs: [SettingsTab] = [
         SettingsTab(title: "Appearance", makeContent: { [weak self] in
@@ -30,7 +30,7 @@ final class SettingsViewController: NSViewController, NSTableViewDataSource, NST
     private let contentContainer = NSView()
     private var currentContent: NSViewController?
 
-    override func loadView() {
+    override public func loadView() {
         view = NSView(frame: NSRect(origin: .zero, size: Theme.settingsSize))
         preferredContentSize = Theme.settingsSize
         view.widthAnchor.constraint(equalToConstant: Theme.settingsSize.width).isActive = true
@@ -85,7 +85,7 @@ final class SettingsViewController: NSViewController, NSTableViewDataSource, NST
         ])
     }
 
-    override func viewWillAppear() {
+    override public func viewWillAppear() {
         super.viewWillAppear()
         if tabList.selectedRow == -1, !tabs.isEmpty {
             tabList.selectRowIndexes([0], byExtendingSelection: false)
@@ -122,11 +122,11 @@ final class SettingsViewController: NSViewController, NSTableViewDataSource, NST
         currentContent = controller
     }
 
-    func numberOfRows(in tableView: NSTableView) -> Int {
+    public func numberOfRows(in tableView: NSTableView) -> Int {
         tabs.count
     }
 
-    func tableView(_ tableView: NSTableView, viewFor tableColumn: NSTableColumn?, row: Int) -> NSView? {
+    public func tableView(_ tableView: NSTableView, viewFor tableColumn: NSTableColumn?, row: Int) -> NSView? {
         let label = NSTextField(wrappingLabelWithString: tabs[row].title)
         label.font = Theme.uiFont
         label.preferredMaxLayoutWidth = Theme.settingsSidebarWidth - 2 * Self.tabRowInset
