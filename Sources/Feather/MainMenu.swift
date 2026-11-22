@@ -19,6 +19,8 @@ enum MainMenu {
         let menu = NSMenu(title: "Feather")
         menu.addItem(withTitle: "About Feather", action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
         menu.addItem(.separator())
+        menu.addItem(withTitle: "Settings…", action: #selector(MainWindowController.openSettings(_:)), keyEquivalent: ",")
+        menu.addItem(.separator())
         menu.addItem(withTitle: "Hide Feather", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
         menu.addItem(.separator())
         menu.addItem(withTitle: "Quit Feather", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")

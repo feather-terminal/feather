@@ -32,4 +32,7 @@ enum Theme {
 
     static let windowSize = NSSize(width: 2200, height: 1400)
     static let windowMinSize = NSSize(width: 520, height: 320)
+
+    static let settingsSize = NSSize(width: 460, height: 150)
+    static let settingsSpacing: CGFloat = 12
 }
