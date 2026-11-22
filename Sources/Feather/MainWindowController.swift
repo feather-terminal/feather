@@ -178,6 +178,10 @@ final class MainWindowController: NSWindowController, NSWindowDelegate {
         window?.contentViewController?.presentAsSheet(browser)
     }
 
+    @objc func openSettings(_ sender: Any?) {
+        window?.contentViewController?.presentAsSheet(SettingsViewController())
+    }
+
     @objc func findInTerminal(_ sender: Any?) {
         terminalArea.beginSearch()
     }

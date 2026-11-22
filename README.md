@@ -3,8 +3,10 @@
 A minimal macOS terminal: a sidebar of tabs, and nothing else. Terminal emulation comes from
 [SwiftTerm](https://github.com/migueldeicaza/SwiftTerm); Feather is the window around it.
 
-Nothing is configurable at runtime by design — font, colours and sizes live in
-`Sources/Feather/Theme.swift`, and are changed by editing that file and rebuilding.
+Almost nothing is configurable at runtime by design — font, colours and sizes live in
+`Sources/Feather/Theme.swift`, and are changed by editing that file and rebuilding. The one
+exception is where session snapshots are stored: `Feather` menu → `Settings…` (⌘,) lets you point
+it somewhere other than `~/feather_sessions`, which takes effect the next time Feather starts.
 
 ## Install
 
