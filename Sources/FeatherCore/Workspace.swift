@@ -99,8 +99,10 @@ public final class Workspace {
 
         backgroundRunner.run { [snapshotCollector] in snapshotCollector.collect() }
         attentionMonitor.start()
-        scheduledSnapshotTask = clock.scheduleRepeating(every: Tuning.snapshotInterval) { [weak self] in
-            self?.recordWindowSnapshot()
+        if Tuning.automaticSnapshotsEnabled {
+            scheduledSnapshotTask = clock.scheduleRepeating(every: Tuning.snapshotInterval) { [weak self] in
+                self?.recordWindowSnapshot()
+            }
         }
     }
 

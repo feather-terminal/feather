@@ -1,4 +1,5 @@
 import AppKit
+import FeatherCore
 
 enum Theme {
     static let font = NSFont.monospacedSystemFont(ofSize: 13, weight: .regular)
@@ -12,7 +13,28 @@ enum Theme {
     static let sidebarRowHeight: CGFloat = 36
     static let sidebarRowPadding: CGFloat = 10
     static let sidebarBackground = NSColor(calibratedWhite: 1.0, alpha: 1)
+
+    /// Built-in default for `uiFont`, below. Not used directly elsewhere.
     static let sidebarTitleFont = NSFont.systemFont(ofSize: 13, weight: .medium)
+
+    /// The font used throughout Settings and for sidebar tab names — user-configurable from
+    /// Settings → Appearance, unlike the terminal's own font. Falls back to `sidebarTitleFont`
+    /// until the user picks something else.
+    static var uiFont: NSFont {
+        if let override = UIFontPreference.override,
+           let font = NSFont(name: override.name, size: CGFloat(override.size)) {
+            return font
+        }
+        return sidebarTitleFont
+    }
+
+    static var uiFontBold: NSFont {
+        NSFontManager.shared.convert(uiFont, toHaveTrait: .boldFontMask)
+    }
+
+    static func uiFont(ofSize size: CGFloat) -> NSFont {
+        NSFontManager.shared.convert(uiFont, toSize: size)
+    }
 
     static let attentionDot = NSColor(calibratedRed: 0.10, green: 0.45, blue: 0.85, alpha: 1)
     static let attentionDotSize: CGFloat = 8
@@ -33,6 +55,8 @@ enum Theme {
     static let windowSize = NSSize(width: 2200, height: 1400)
     static let windowMinSize = NSSize(width: 520, height: 320)
 
-    static let settingsSize = NSSize(width: 460, height: 190)
+    static let settingsSize = NSSize(width: 620, height: 380)
     static let settingsSpacing: CGFloat = 12
+    static let settingsSidebarWidth: CGFloat = 170
+    static let settingsTabRowHeight: CGFloat = 28
 }

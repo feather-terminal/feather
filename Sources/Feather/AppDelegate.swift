@@ -25,15 +25,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
     }
 
     private func handle(_ event: NSEvent) -> NSEvent? {
-        if let terminalView = FocusedTerminalView.inside(NSApp.keyWindow),
-           terminalView.sendShiftReturn(for: event) {
-            return nil
-        }
-        guard event.modifierFlags.intersection(.deviceIndependentFlagsMask) == .command,
-              event.charactersIgnoringModifiers == "$",
-              let controller = windowController
+        guard let terminalView = FocusedTerminalView.inside(NSApp.keyWindow),
+              terminalView.sendShiftReturn(for: event)
         else { return event }
-        controller.renameActiveTab(nil)
         return nil
     }
 

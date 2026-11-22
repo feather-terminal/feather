@@ -179,7 +179,12 @@ final class MainWindowController: NSWindowController, NSWindowDelegate {
     }
 
     @objc func openSettings(_ sender: Any?) {
-        window?.contentViewController?.presentAsSheet(SettingsViewController())
+        let settings = SettingsViewController()
+        settings.onAppearanceChanged = { [weak self] in
+            guard let self else { return }
+            sidebar.render(workspace.sidebarRows)
+        }
+        window?.contentViewController?.presentAsSheet(settings)
     }
 
     @objc func findInTerminal(_ sender: Any?) {

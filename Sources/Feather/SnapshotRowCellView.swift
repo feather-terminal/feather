@@ -17,7 +17,7 @@ final class SnapshotRowCellView: NSTableCellView {
 
     private func buildLayout() {
         titleField.translatesAutoresizingMaskIntoConstraints = false
-        titleField.font = Theme.sidebarTitleFont
+        titleField.font = Theme.uiFont
         titleField.lineBreakMode = .byTruncatingTail
         titleField.isEditable = false
         titleField.isSelectable = false
