@@ -30,7 +30,12 @@ final class SettingsViewController: NSViewController {
         note.font = NSFont.systemFont(ofSize: 11)
         note.textColor = .secondaryLabelColor
 
-        let stack = NSStackView(views: [heading, pathRow, note])
+        let close = NSButton(title: "Close", target: self, action: #selector(closeSettings))
+        close.keyEquivalent = "\u{1b}"
+        let closeRow = NSStackView(views: [close])
+        closeRow.orientation = .horizontal
+
+        let stack = NSStackView(views: [heading, pathRow, note, closeRow])
         stack.orientation = .vertical
         stack.alignment = .leading
         stack.spacing = Theme.settingsSpacing
@@ -75,5 +80,9 @@ final class SettingsViewController: NSViewController {
     @objc private func resetToDefault() {
         Tuning.snapshotRootOverride = nil
         render()
+    }
+
+    @objc private func closeSettings() {
+        presentingViewController?.dismiss(self)
     }
 }
