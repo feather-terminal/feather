@@ -79,6 +79,9 @@ final class MainWindowController: NSWindowController, NSWindowDelegate {
         sidebar.onCloseRequested = { [weak self] tabId in self?.requestClose(ofTabWithId: tabId) }
         sidebar.onRenamed = { [weak self] tabId, title in self?.rename(tabWithId: tabId, to: title) }
         sidebar.onRenameFinished = { [weak self] in self?.terminalArea.focusTerminal() }
+        sidebar.onRowMoved = { [weak self] fromIndex, toIndex in
+            self?.workspace.moveTab(fromIndex: fromIndex, toIndex: toIndex)
+        }
 
         workspace.onSidebarChanged = { [weak self] rows in self?.sidebar.render(rows) }
         workspace.onActiveTabChanged = { [weak self] tab in

@@ -224,4 +224,102 @@ struct TabLifecycleTests {
             detail: "2 tabs will be closed."
         ))
     }
+
+    @Test
+    func draggingATabToALaterPositionReordersTheSidebar() {
+        // Given
+        let app = WorkspaceUnderTest()
+        app.start()
+        app.workspace.openTab()
+        app.workspace.openTab()
+        app.workspace.openTab()
+
+        // When
+        app.workspace.moveTab(fromIndex: 0, toIndex: 2)
+
+        // Then
+        #expect(app.sidebarRows.map(\.title) == ["Tab 2", "Tab 3", "Tab 1"])
+    }
+
+    @Test
+    func draggingATabToAnEarlierPositionReordersTheSidebar() {
+        // Given
+        let app = WorkspaceUnderTest()
+        app.start()
+        app.workspace.openTab()
+        app.workspace.openTab()
+        app.workspace.openTab()
+
+        // When
+        app.workspace.moveTab(fromIndex: 2, toIndex: 0)
+
+        // Then
+        #expect(app.sidebarRows.map(\.title) == ["Tab 3", "Tab 1", "Tab 2"])
+    }
+
+    @Test
+    func theActiveTabStaysSelectedWhenAnotherTabIsDraggedPastIt() {
+        // Given
+        let app = WorkspaceUnderTest()
+        app.start()
+        app.workspace.openTab()
+        app.workspace.openTab()
+        app.workspace.openTab()
+        app.workspace.activateTab(at: 1) // "Tab 2"
+
+        // When
+        app.workspace.moveTab(fromIndex: 0, toIndex: 2) // drag "Tab 1" past "Tab 2"
+
+        // Then
+        #expect(app.sidebarRows.map(\.title) == ["Tab 2", "Tab 3", "Tab 1"])
+        #expect(app.sidebarRows.map(\.isSelected) == [true, false, false])
+    }
+
+    @Test
+    func draggingTheActiveTabItselfKeepsItSelectedAtItsNewPosition() {
+        // Given
+        let app = WorkspaceUnderTest()
+        app.start()
+        app.workspace.openTab()
+        app.workspace.openTab()
+        app.workspace.openTab()
+        app.workspace.activateTab(at: 0) // "Tab 1"
+
+        // When
+        app.workspace.moveTab(fromIndex: 0, toIndex: 2)
+
+        // Then
+        #expect(app.sidebarRows.map(\.title) == ["Tab 2", "Tab 3", "Tab 1"])
+        #expect(app.sidebarRows.map(\.isSelected) == [false, false, true])
+    }
+
+    @Test
+    func droppingATabOnItsOwnPositionChangesNothing() {
+        // Given
+        let app = WorkspaceUnderTest()
+        app.start()
+        app.workspace.openTab()
+        app.workspace.openTab()
+
+        // When
+        app.workspace.moveTab(fromIndex: 1, toIndex: 1)
+
+        // Then
+        #expect(app.sidebarRows.map(\.title) == ["Tab 1", "Tab 2"])
+    }
+
+    @Test
+    func anOutOfRangeMoveIsIgnored() {
+        // Given
+        let app = WorkspaceUnderTest()
+        app.start()
+        app.workspace.openTab()
+        app.workspace.openTab()
+
+        // When
+        app.workspace.moveTab(fromIndex: 0, toIndex: 5)
+
+        // Then
+        #expect(app.sidebarRows.map(\.title) == ["Tab 1", "Tab 2"])
+    }
 }
