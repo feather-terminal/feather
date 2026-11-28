@@ -114,6 +114,10 @@ public final class Workspace {
         tabController.activateTab(at: index)
     }
 
+    public func moveTab(fromIndex: Int, toIndex: Int) {
+        tabController.moveTab(fromIndex: fromIndex, toIndex: toIndex)
+    }
+
     public func focusTab(withId id: UUID) {
         tabController.activateTab(withId: id)
         tabController.markActiveTabSeen()

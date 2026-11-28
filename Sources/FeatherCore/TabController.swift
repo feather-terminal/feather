@@ -102,6 +102,23 @@ public final class TabController {
         onActiveTabChanged?()
     }
 
+    /// Reorders tabs — `toIndex` is where the moved tab ends up, using the same semantics as
+    /// `Array.insert(at:)` after the element at `fromIndex` has already been removed. Whichever tab
+    /// was active stays selected, tracked by identity rather than index, regardless of where the
+    /// move leaves it.
+    public func moveTab(fromIndex: Int, toIndex: Int) {
+        guard tabs.indices.contains(fromIndex), tabs.indices.contains(toIndex), fromIndex != toIndex
+        else { return }
+        let activeTabBeforeMove = activeTab
+        let movedTab = tabs.remove(at: fromIndex)
+        tabs.insert(movedTab, at: toIndex)
+        if let activeTabBeforeMove,
+           let newActiveIndex = tabs.firstIndex(where: { $0 === activeTabBeforeMove }) {
+            activeIndex = newActiveIndex
+        }
+        onTabsChanged?()
+    }
+
     public func flagAttention(_ tab: TerminalTab) {
         guard !tab.needsAttention else { return }
         tab.needsAttention = true

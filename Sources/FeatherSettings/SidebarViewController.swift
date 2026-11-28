@@ -1,8 +1,9 @@
 import AppKit
-import FeatherSettings
 import FeatherCore
 
-final class SidebarViewController: NSViewController {
+public final class SidebarViewController: NSViewController {
+    static let rowPasteboardType = NSPasteboard.PasteboardType("com.feather.sidebarRow")
+
     private let tableView = NSTableView()
     private let scrollView = NSScrollView()
     private var rows: [SidebarRowState] = []
@@ -10,12 +11,13 @@ final class SidebarViewController: NSViewController {
     private var renamingRow: SidebarRowState?
     private var isRenameCancelled = false
 
-    var onRowClicked: ((Int) -> Void)?
-    var onCloseRequested: ((UUID) -> Void)?
-    var onRenamed: ((UUID, String) -> Void)?
-    var onRenameFinished: (() -> Void)?
+    public var onRowClicked: ((Int) -> Void)?
+    public var onCloseRequested: ((UUID) -> Void)?
+    public var onRenamed: ((UUID, String) -> Void)?
+    public var onRenameFinished: (() -> Void)?
+    public var onRowMoved: ((Int, Int) -> Void)?
 
-    override func loadView() {
+    override public func loadView() {
         let column = NSTableColumn(identifier: NSUserInterfaceItemIdentifier("title"))
         column.resizingMask = .autoresizingMask
 
@@ -31,6 +33,8 @@ final class SidebarViewController: NSViewController {
         tableView.target = self
         tableView.action = #selector(rowClicked)
         tableView.doubleAction = #selector(rowDoubleClicked)
+        tableView.registerForDraggedTypes([Self.rowPasteboardType])
+        tableView.setDraggingSourceOperationMask(.move, forLocal: true)
 
         scrollView.documentView = tableView
         scrollView.hasVerticalScroller = true
@@ -41,19 +45,19 @@ final class SidebarViewController: NSViewController {
         view = scrollView
     }
 
-    func render(_ rows: [SidebarRowState]) {
+    public func render(_ rows: [SidebarRowState]) {
         self.rows = rows
         tableView.reloadData()
         selectActiveRow()
     }
 
-    func selectActiveRow() {
+    public func selectActiveRow() {
         guard let selected = rows.firstIndex(where: { $0.isSelected }) else { return }
         tableView.selectRowIndexes(IndexSet(integer: selected), byExtendingSelection: false)
         tableView.scrollRowToVisible(selected)
     }
 
-    func beginRenamingSelectedRow() {
+    public func beginRenamingSelectedRow() {
         guard let selected = rows.firstIndex(where: { $0.isSelected }) else { return }
         guard let cell = tableView.view(atColumn: 0, row: selected, makeIfNecessary: true) as? TabRowCellView else {
             return
@@ -78,13 +82,51 @@ final class SidebarViewController: NSViewController {
 }
 
 extension SidebarViewController: NSTableViewDataSource {
-    func numberOfRows(in tableView: NSTableView) -> Int {
+    public func numberOfRows(in tableView: NSTableView) -> Int {
         rows.count
+    }
+
+    public func tableView(_ tableView: NSTableView, pasteboardWriterForRow row: Int) -> NSPasteboardWriting? {
+        let item = NSPasteboardItem()
+        item.setString(String(row), forType: Self.rowPasteboardType)
+        return item
+    }
+
+    public func tableView(
+        _ tableView: NSTableView,
+        validateDrop info: NSDraggingInfo,
+        proposedRow row: Int,
+        proposedDropOperation dropOperation: NSTableView.DropOperation
+    ) -> NSDragOperation {
+        // Dragging a row only ever means "insert it here" — never "drop onto this row".
+        if dropOperation == .on {
+            tableView.setDropRow(row, dropOperation: .above)
+        }
+        return .move
+    }
+
+    public func tableView(
+        _ tableView: NSTableView,
+        acceptDrop info: NSDraggingInfo,
+        row: Int,
+        dropOperation: NSTableView.DropOperation
+    ) -> Bool {
+        guard let rawRow = info.draggingPasteboard.pasteboardItems?.first?.string(forType: Self.rowPasteboardType),
+              let fromIndex = Int(rawRow),
+              rows.indices.contains(fromIndex)
+        else { return false }
+
+        // `row` is "insert before this index" in the table as it stands before the drag; moving
+        // forward shifts everything after the source left by one once it's removed.
+        let toIndex = fromIndex < row ? row - 1 : row
+        guard toIndex != fromIndex else { return false }
+        onRowMoved?(fromIndex, toIndex)
+        return true
     }
 }
 
 extension SidebarViewController: NSTableViewDelegate {
-    func tableView(_ tableView: NSTableView, viewFor tableColumn: NSTableColumn?, row: Int) -> NSView? {
+    public func tableView(_ tableView: NSTableView, viewFor tableColumn: NSTableColumn?, row: Int) -> NSView? {
         let cell = tableView.makeView(withIdentifier: TabRowCellView.identifier, owner: self) as? TabRowCellView
             ?? makeCell()
         let state = rows[row]
@@ -101,14 +143,14 @@ extension SidebarViewController: NSTableViewDelegate {
 }
 
 extension SidebarViewController: NSTextFieldDelegate {
-    func control(_ control: NSControl, textView: NSTextView, doCommandBy commandSelector: Selector) -> Bool {
+    public func control(_ control: NSControl, textView: NSTextView, doCommandBy commandSelector: Selector) -> Bool {
         guard commandSelector == #selector(NSResponder.cancelOperation(_:)) else { return false }
         isRenameCancelled = true
         view.window?.makeFirstResponder(nil)
         return true
     }
 
-    func controlTextDidEndEditing(_ notification: Notification) {
+    public func controlTextDidEndEditing(_ notification: Notification) {
         guard let field = notification.object as? NSTextField, let row = renamingRow else { return }
         if isRenameCancelled {
             field.stringValue = row.title
