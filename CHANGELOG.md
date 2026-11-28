@@ -6,6 +6,12 @@ All notable changes to Feather are documented here. Format follows
 
 ## [Unreleased]
 
+## [0.3.0]
+
+### Added
+
+- Tabs in the sidebar can be reordered by dragging
+
 ## [0.2.0]
 
 ### Added
