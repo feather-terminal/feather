@@ -7,7 +7,6 @@ final class InstrumentedSnapshotStore: SnapshotStoring {
     private let store: SnapshotStore
 
     var refusesWrites = false
-    var contentSnapshotReadCount = 0
 
     init(store: SnapshotStore) {
         self.store = store
@@ -19,10 +18,6 @@ final class InstrumentedSnapshotStore: SnapshotStoring {
 
     func listTabSnapshots() -> [SnapshotReference] {
         store.listTabSnapshots()
-    }
-
-    func listContentSnapshots() -> [SnapshotReference] {
-        store.listContentSnapshots()
     }
 
     func readWindowSnapshot(id: UUID) throws -> WindowSnapshot {
@@ -41,11 +36,6 @@ final class InstrumentedSnapshotStore: SnapshotStoring {
         try store.readTabSnapshot(at: reference)
     }
 
-    func readContentSnapshot(id: UUID) throws -> TabContentSnapshot {
-        contentSnapshotReadCount += 1
-        return try store.readContentSnapshot(id: id)
-    }
-
     func writeWindowSnapshot(_ snapshot: WindowSnapshot) throws {
         guard !refusesWrites else { throw SnapshotWriteRefused() }
         try store.writeWindowSnapshot(snapshot)
@@ -56,16 +46,15 @@ final class InstrumentedSnapshotStore: SnapshotStoring {
         try store.writeTabSnapshot(snapshot)
     }
 
-    func writeContentSnapshot(_ snapshot: TabContentSnapshot) throws {
-        guard !refusesWrites else { throw SnapshotWriteRefused() }
-        try store.writeContentSnapshot(snapshot)
-    }
-
     func deleteSnapshot(at reference: SnapshotReference) throws {
         try store.deleteSnapshot(at: reference)
     }
 
     func removeEmptyTabDirectories() {
         store.removeEmptyTabDirectories()
+    }
+
+    func deleteLegacyContentSnapshots() {
+        store.deleteLegacyContentSnapshots()
     }
 }

@@ -11,12 +11,10 @@ public final class SnapshotCollector {
 
     public func collect() {
         let expiryDate = clock.now().addingTimeInterval(-Tuning.snapshotRetention)
-        var hasDeletedSnapshot = false
 
         let survivingWindowSnapshots = store.listWindowSnapshots().filter { reference in
             guard reference.createdAt < expiryDate else { return true }
             try? store.deleteSnapshot(at: reference)
-            hasDeletedSnapshot = true
             return false
         }
 
@@ -24,35 +22,9 @@ public final class SnapshotCollector {
             (try? store.readWindowSnapshot(at: reference))?.tabSnapshotIds ?? []
         })
 
-        let survivingTabSnapshots = store.listTabSnapshots().filter { reference in
-            guard reference.createdAt < expiryDate, !referencedTabSnapshotIds.contains(reference.id) else {
-                return true
-            }
+        for reference in store.listTabSnapshots()
+        where reference.createdAt < expiryDate && !referencedTabSnapshotIds.contains(reference.id) {
             try? store.deleteSnapshot(at: reference)
-            hasDeletedSnapshot = true
-            return false
-        }
-
-        guard hasDeletedSnapshot else {
-            store.removeEmptyTabDirectories()
-            return
-        }
-
-        var referencedContentSnapshotIds: Set<UUID> = []
-        var hasUnreadableTabSnapshot = false
-        for reference in survivingTabSnapshots {
-            guard let snapshot = try? store.readTabSnapshot(at: reference) else {
-                hasUnreadableTabSnapshot = true
-                continue
-            }
-            referencedContentSnapshotIds.insert(snapshot.contentSnapshotId)
-        }
-
-        if !hasUnreadableTabSnapshot {
-            for reference in store.listContentSnapshots()
-            where !referencedContentSnapshotIds.contains(reference.id) {
-                try? store.deleteSnapshot(at: reference)
-            }
         }
 
         store.removeEmptyTabDirectories()

@@ -51,8 +51,7 @@ final class WorkspaceUnderTest {
         restorer = TabRestorer(
             tabController: tabController,
             store: store,
-            agentSessionReader: agentSessionReader,
-            clock: clock
+            agentSessionReader: agentSessionReader
         )
         workspace = Workspace(
             tabController: tabController,
@@ -60,6 +59,7 @@ final class WorkspaceUnderTest {
             notifier: notifier,
             confirmationPresenter: confirmationPresenter,
             failurePresenter: confirmationPresenter,
+            store: store,
             snapshotRecorder: SnapshotRecorder(
                 store: store,
                 clock: clock,
@@ -69,6 +69,11 @@ final class WorkspaceUnderTest {
             snapshotCollector: SnapshotCollector(store: store, clock: clock),
             backgroundRunner: ImmediateBackgroundRunner(),
             snapshotBrowserPresenter: SnapshotBrowserPresenter(
+                store: store,
+                restorer: restorer,
+                failurePresenter: confirmationPresenter
+            ),
+            sessionBrowserPresenter: SessionBrowserPresenter(
                 store: store,
                 restorer: restorer,
                 failurePresenter: confirmationPresenter

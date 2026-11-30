@@ -6,6 +6,7 @@ public final class Workspace {
     private let notifier: AttentionNotifier
     private let confirmationPresenter: ConfirmationPresenting
     private let failurePresenter: FailurePresenting
+    private let store: SnapshotStoring
     private let snapshotRecorder: SnapshotRecorder
     private let snapshotCollector: SnapshotCollector
     private let backgroundRunner: BackgroundRunning
@@ -13,6 +14,7 @@ public final class Workspace {
     private var scheduledSnapshotTask: ScheduledTask?
 
     public let snapshotBrowserPresenter: SnapshotBrowserPresenter
+    public let sessionBrowserPresenter: SessionBrowserPresenter
 
     public var isApplicationFocused: () -> Bool = { true }
 
@@ -26,10 +28,12 @@ public final class Workspace {
         notifier: AttentionNotifier,
         confirmationPresenter: ConfirmationPresenting,
         failurePresenter: FailurePresenting,
+        store: SnapshotStoring,
         snapshotRecorder: SnapshotRecorder,
         snapshotCollector: SnapshotCollector,
         backgroundRunner: BackgroundRunning,
         snapshotBrowserPresenter: SnapshotBrowserPresenter,
+        sessionBrowserPresenter: SessionBrowserPresenter,
         clock: Clock
     ) {
         self.tabController = tabController
@@ -37,10 +41,12 @@ public final class Workspace {
         self.notifier = notifier
         self.confirmationPresenter = confirmationPresenter
         self.failurePresenter = failurePresenter
+        self.store = store
         self.snapshotRecorder = snapshotRecorder
         self.snapshotCollector = snapshotCollector
         self.backgroundRunner = backgroundRunner
         self.snapshotBrowserPresenter = snapshotBrowserPresenter
+        self.sessionBrowserPresenter = sessionBrowserPresenter
         self.clock = clock
     }
 
@@ -72,6 +78,8 @@ public final class Workspace {
     }
 
     public func start() {
+        store.deleteLegacyContentSnapshots()
+
         attentionMonitor.isWatching = { [weak self] tab in
             guard let self else { return false }
             return isApplicationFocused() && tab === tabController.activeTab

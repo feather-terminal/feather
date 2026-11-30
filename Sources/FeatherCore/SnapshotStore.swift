@@ -5,42 +5,34 @@ public enum SnapshotStoreError: Error, Equatable {
     case snapshotUnreadable(UUID)
 }
 
-private struct LegacyContentSnapshot: Decodable {
-    let terminalHistory: String
-}
-
 private enum SnapshotCategory: CaseIterable {
     case window
     case tab
-    case content
 }
 
 public protocol SnapshotStoring: AnyObject {
     func listWindowSnapshots() -> [SnapshotReference]
     func listTabSnapshots() -> [SnapshotReference]
-    func listContentSnapshots() -> [SnapshotReference]
 
     func readWindowSnapshot(id: UUID) throws -> WindowSnapshot
     func readTabSnapshot(id: UUID) throws -> TabSnapshot
-    func readContentSnapshot(id: UUID) throws -> TabContentSnapshot
 
     func readWindowSnapshot(at reference: SnapshotReference) throws -> WindowSnapshot
     func readTabSnapshot(at reference: SnapshotReference) throws -> TabSnapshot
 
     func writeWindowSnapshot(_ snapshot: WindowSnapshot) throws
     func writeTabSnapshot(_ snapshot: TabSnapshot) throws
-    func writeContentSnapshot(_ snapshot: TabContentSnapshot) throws
 
     func deleteSnapshot(at reference: SnapshotReference) throws
     func removeEmptyTabDirectories()
+    func deleteLegacyContentSnapshots()
 }
 
 public final class SnapshotStore: SnapshotStoring {
     private static let windowSnapshotsDirectoryName = "window_snapshots"
     private static let tabSnapshotsDirectoryName = "tab_snapshots"
-    private static let contentSnapshotsDirectoryName = "tab_content_snapshots"
+    private static let legacyContentSnapshotsDirectoryName = "tab_content_snapshots"
     private static let snapshotPathExtension = "json"
-    private static let historyPathExtension = "txt"
 
     private let rootDirectory: URL
     private let fileNameFormatter: DateFormatter
@@ -73,8 +65,8 @@ public final class SnapshotStore: SnapshotStoring {
         rootDirectory.appendingPathComponent(Self.tabSnapshotsDirectoryName)
     }
 
-    private var contentSnapshotsDirectory: URL {
-        rootDirectory.appendingPathComponent(Self.contentSnapshotsDirectoryName)
+    private var legacyContentSnapshotsDirectory: URL {
+        rootDirectory.appendingPathComponent(Self.legacyContentSnapshotsDirectoryName)
     }
 
     public func listWindowSnapshots() -> [SnapshotReference] {
@@ -91,10 +83,6 @@ public final class SnapshotStore: SnapshotStoring {
         locked { inFileOrder(references(of: .tab)) }
     }
 
-    public func listContentSnapshots() -> [SnapshotReference] {
-        locked { inFileOrder(references(of: .content)) }
-    }
-
     public func readWindowSnapshot(id: UUID) throws -> WindowSnapshot {
         try locked { try decode(at: try resolve(.window, id: id), id: id) }
     }
@@ -109,35 +97,6 @@ public final class SnapshotStore: SnapshotStoring {
 
     public func readTabSnapshot(at reference: SnapshotReference) throws -> TabSnapshot {
         try locked { try decode(at: reference, id: reference.id) }
-    }
-
-    public func readContentSnapshot(id: UUID) throws -> TabContentSnapshot {
-        try locked {
-            let reference = try resolve(.content, id: id)
-            guard let tabId = reference.tabId,
-                  let data = fileManager.contents(atPath: reference.fileURL.path) else {
-                throw SnapshotStoreError.snapshotUnreadable(id)
-            }
-            return TabContentSnapshot(
-                id: id,
-                tabId: tabId,
-                createdAt: reference.createdAt,
-                terminalHistory: try terminalHistory(in: data, at: reference.fileURL, id: id)
-            )
-        }
-    }
-
-    private func terminalHistory(in data: Data, at url: URL, id: UUID) throws -> String {
-        guard url.pathExtension == Self.snapshotPathExtension else {
-            guard let history = String(data: data, encoding: .utf8) else {
-                throw SnapshotStoreError.snapshotUnreadable(id)
-            }
-            return history
-        }
-        guard let legacy = try? decoder.decode(LegacyContentSnapshot.self, from: data) else {
-            throw SnapshotStoreError.snapshotUnreadable(id)
-        }
-        return legacy.terminalHistory
     }
 
     public func writeWindowSnapshot(_ snapshot: WindowSnapshot) throws {
@@ -173,33 +132,6 @@ public final class SnapshotStore: SnapshotStoring {
         }
     }
 
-    public func writeContentSnapshot(_ snapshot: TabContentSnapshot) throws {
-        try locked {
-            let data = Data(snapshot.terminalHistory.utf8)
-            let url = try writeData(
-                data,
-                to: contentSnapshotsDirectory.appendingPathComponent(snapshot.tabId.uuidString),
-                fileName: fileName(
-                    id: snapshot.id,
-                    createdAt: snapshot.createdAt,
-                    pathExtension: Self.historyPathExtension
-                )
-            )
-            guard try writtenByteCount(at: url) == data.count else {
-                throw SnapshotStoreError.snapshotUnreadable(snapshot.id)
-            }
-            addToIndex(
-                SnapshotReference(
-                    id: snapshot.id,
-                    tabId: snapshot.tabId,
-                    createdAt: snapshot.createdAt,
-                    fileURL: url
-                ),
-                in: .content
-            )
-        }
-    }
-
     public func deleteSnapshot(at reference: SnapshotReference) throws {
         try locked {
             try fileManager.removeItem(at: reference.fileURL)
@@ -212,11 +144,15 @@ public final class SnapshotStore: SnapshotStoring {
 
     public func removeEmptyTabDirectories() {
         locked {
-            for parent in [tabSnapshotsDirectory, contentSnapshotsDirectory] {
-                for directory in childDirectories(of: parent) where childURLs(of: directory).isEmpty {
-                    try? fileManager.removeItem(at: directory)
-                }
+            for directory in childDirectories(of: tabSnapshotsDirectory) where childURLs(of: directory).isEmpty {
+                try? fileManager.removeItem(at: directory)
             }
+        }
+    }
+
+    public func deleteLegacyContentSnapshots() {
+        locked {
+            try? fileManager.removeItem(at: legacyContentSnapshotsDirectory)
         }
     }
 
@@ -267,11 +203,6 @@ public final class SnapshotStore: SnapshotStoring {
                 tabSnapshotsDirectory,
                 pathExtensions: [Self.snapshotPathExtension]
             )
-        case .content:
-            return referencesInTabDirectories(
-                contentSnapshotsDirectory,
-                pathExtensions: [Self.historyPathExtension, Self.snapshotPathExtension]
-            )
         }
     }
 
@@ -292,10 +223,6 @@ public final class SnapshotStore: SnapshotStoring {
         fileName: String
     ) throws -> URL {
         try writeData(try encoder.encode(snapshot), to: directory, fileName: fileName)
-    }
-
-    private func writtenByteCount(at url: URL) throws -> Int? {
-        try url.resourceValues(forKeys: [.fileSizeKey]).fileSize
     }
 
     @discardableResult
@@ -319,12 +246,8 @@ public final class SnapshotStore: SnapshotStoring {
         return decoder
     }
 
-    private func fileName(
-        id: UUID,
-        createdAt: Date,
-        pathExtension: String = SnapshotStore.snapshotPathExtension
-    ) -> String {
-        "\(id.uuidString)_\(fileNameFormatter.string(from: createdAt)).\(pathExtension)"
+    private func fileName(id: UUID, createdAt: Date) -> String {
+        "\(id.uuidString)_\(fileNameFormatter.string(from: createdAt)).\(Self.snapshotPathExtension)"
     }
 
     private func referencesInFlatDirectory(_ directory: URL) -> [SnapshotReference] {

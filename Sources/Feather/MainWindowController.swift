@@ -48,8 +48,7 @@ final class MainWindowController: NSWindowController, NSWindowDelegate {
         let restorer = TabRestorer(
             tabController: tabController,
             store: store,
-            agentSessionReader: agentSessionReader,
-            clock: clock
+            agentSessionReader: agentSessionReader
         )
         workspace = Workspace(
             tabController: tabController,
@@ -57,6 +56,7 @@ final class MainWindowController: NSWindowController, NSWindowDelegate {
             notifier: Notifier(),
             confirmationPresenter: confirmSheet,
             failurePresenter: confirmSheet,
+            store: store,
             snapshotRecorder: SnapshotRecorder(
                 store: store,
                 clock: clock,
@@ -66,6 +66,11 @@ final class MainWindowController: NSWindowController, NSWindowDelegate {
             snapshotCollector: SnapshotCollector(store: store, clock: clock),
             backgroundRunner: DispatchBackgroundRunner(),
             snapshotBrowserPresenter: SnapshotBrowserPresenter(
+                store: store,
+                restorer: restorer,
+                failurePresenter: confirmSheet
+            ),
+            sessionBrowserPresenter: SessionBrowserPresenter(
                 store: store,
                 restorer: restorer,
                 failurePresenter: confirmSheet
@@ -178,7 +183,10 @@ final class MainWindowController: NSWindowController, NSWindowDelegate {
     }
 
     @objc func openSnapshotBrowser(_ sender: Any?) {
-        let browser = SnapshotBrowserViewController(presenter: workspace.snapshotBrowserPresenter)
+        let browser = SnapshotBrowserViewController(
+            windowPresenter: workspace.snapshotBrowserPresenter,
+            sessionPresenter: workspace.sessionBrowserPresenter
+        )
         window?.contentViewController?.presentAsSheet(browser)
     }
 

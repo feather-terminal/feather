@@ -1,23 +1,18 @@
 import Foundation
 
 public final class TabRestorer {
-    private static let separatorLine = "———— restored by Feather ————"
-
     private let tabController: TabController
     private let store: SnapshotStoring
     private let agentSessionReader: AgentSessionReading
-    private let clock: Clock
 
     public init(
         tabController: TabController,
         store: SnapshotStoring,
-        agentSessionReader: AgentSessionReading,
-        clock: Clock
+        agentSessionReader: AgentSessionReading
     ) {
         self.tabController = tabController
         self.store = store
         self.agentSessionReader = agentSessionReader
-        self.clock = clock
     }
 
     public func restoreWindow(windowSnapshotId: UUID) throws {
@@ -30,7 +25,6 @@ public final class TabRestorer {
     @discardableResult
     public func restoreTab(tabSnapshotId: UUID) throws -> TerminalTab {
         let tabSnapshot = try store.readTabSnapshot(id: tabSnapshotId)
-        let content = try store.readContentSnapshot(id: tabSnapshot.contentSnapshotId)
         let resumableSession = tabSnapshot.agentSession.flatMap {
             agentSessionReader.hasTranscript(for: $0) ? $0 : nil
         }
@@ -39,32 +33,17 @@ public final class TabRestorer {
             id: tabSnapshot.tabId,
             title: tabSnapshot.name,
             directory: tabSnapshot.workingDirectory,
-            replayedHistory: replayedHistory(
-                of: content.terminalHistory,
-                agentSession: tabSnapshot.agentSession,
-                isResumable: resumableSession != nil
-            ),
             lastActiveAt: tabSnapshot.lastActiveAt
         )
         if let resumableSession {
             tab.resumableAgentSession = resumableSession
             tab.isAwaitingFirstVisit = true
             tab.session.sendLine(resumableSession.resumeCommand)
+        } else if let goneSession = tabSnapshot.agentSession {
+            tab.session.sendLine(
+                "echo \"The \(goneSession.displayName) session in this tab is gone — its transcript no longer exists.\""
+            )
         }
-        tab.lastContentSnapshotId = tabSnapshot.contentSnapshotId
-        tab.lastContentSnapshotAt = clock.now()
         return tab
-    }
-
-    private func replayedHistory(
-        of terminalHistory: String,
-        agentSession: AgentSession?,
-        isResumable: Bool
-    ) -> String {
-        var lines = [TerminalHistory.convertingNewlinesForReplay(terminalHistory), Self.separatorLine]
-        if let agentSession, !isResumable {
-            lines.append("The \(agentSession.displayName) session in this tab is gone — its transcript no longer exists.")
-        }
-        return lines.joined(separator: "\r\n") + "\r\n"
     }
 }

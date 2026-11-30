@@ -38,7 +38,6 @@ public final class TabController {
             id: identifierGenerator.nextIdentifier(),
             title: "Tab \(spawnedCount)",
             directory: directory,
-            replayedHistory: nil,
             restoredActivityAt: nil
         )
     }
@@ -48,7 +47,6 @@ public final class TabController {
         id: UUID,
         title: String,
         directory: String?,
-        replayedHistory: String,
         lastActiveAt: Date?
     ) -> TerminalTab {
         let unusedId = tabs.contains(where: { $0.id == id }) ? identifierGenerator.nextIdentifier() : id
@@ -57,7 +55,6 @@ public final class TabController {
             id: unusedId,
             title: title,
             directory: existingDirectory,
-            replayedHistory: replayedHistory,
             restoredActivityAt: lastActiveAt
         )
     }
@@ -67,7 +64,6 @@ public final class TabController {
         id: UUID,
         title: String,
         directory: String,
-        replayedHistory: String?,
         restoredActivityAt: Date?
     ) -> TerminalTab {
         let session = terminalSessionFactory.makeTerminalSession()
@@ -79,9 +75,6 @@ public final class TabController {
             lastSeenAt: clock.now(),
             restoredActivityAt: restoredActivityAt
         )
-        if let replayedHistory {
-            session.replayHistory(replayedHistory)
-        }
         session.startShell(in: directory)
         tabs.append(tab)
         activeIndex = tabs.count - 1

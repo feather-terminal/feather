@@ -72,68 +72,6 @@ final class LiveTerminalSession: TerminalSession, TerminalViewProviding {
         }
     }
 
-    func replayHistory(_ text: String) {
-        featherTerminalView.feed(text: text)
-    }
-
-    func readHistory() -> [HistoryLine] {
-        let terminal = featherTerminalView.getTerminal()
-        var lines: [HistoryLine] = []
-        var row = terminal.buffer.totalLinesTrimmed
-        while let line = terminal.getScrollInvariantLine(row: row) {
-            lines.append(historyLine(of: line))
-            row += 1
-        }
-        return lines
-    }
-
-    private func historyLine(of line: BufferLine) -> HistoryLine {
-        var cells: [HistoryCell] = []
-        for column in 0..<line.getTrimmedLength() {
-            let cell = line[column]
-            guard cell.width > 0 else { continue }
-            let character = cell.getCharacter()
-            cells.append(HistoryCell(
-                character: character == "\u{0}" ? " " : character,
-                attribute: historyAttribute(of: cell.attribute)
-            ))
-        }
-        return HistoryLine(cells: cells, isWrapped: line.isWrapped)
-    }
-
-    private func historyAttribute(of attribute: Attribute) -> HistoryAttribute {
-        HistoryAttribute(
-            foreground: historyColor(of: attribute.fg),
-            background: historyColor(of: attribute.bg),
-            style: historyStyle(of: attribute.style)
-        )
-    }
-
-    private func historyColor(of color: Attribute.Color) -> HistoryColor {
-        switch color {
-        case .defaultColor, .defaultInvertedColor: .defaultColor
-        case .ansi256(let code): .palette(code)
-        case .trueColor(let red, let green, let blue): .trueColor(red: red, green: green, blue: blue)
-        }
-    }
-
-    private func historyStyle(of style: CharacterStyle) -> HistoryStyle {
-        let stylesByCharacterStyle: [(CharacterStyle, HistoryStyle)] = [
-            (.bold, .bold),
-            (.dim, .dim),
-            (.italic, .italic),
-            (.underline, .underline),
-            (.blink, .blink),
-            (.inverse, .inverse),
-            (.invisible, .invisible),
-            (.crossedOut, .crossedOut)
-        ]
-        return stylesByCharacterStyle.reduce(into: HistoryStyle()) { result, pair in
-            guard style.contains(pair.0) else { return }
-            result.insert(pair.1)
-        }
-    }
-
     func startShell(in directory: String) {
         let shell = ProcessInfo.processInfo.environment["SHELL"] ?? "/bin/zsh"
         featherTerminalView.startProcess(

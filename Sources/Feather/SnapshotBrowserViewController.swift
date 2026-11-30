@@ -13,11 +13,20 @@ final class SnapshotBrowserViewController: NSViewController {
         static let when = "when"
         static let tabs = "tabs"
         static let name = "name"
+        static let agent = "agent"
         static let snapshot = "snapshot"
         static let lastActive = "lastActive"
     }
 
-    private let presenter: SnapshotBrowserPresenter
+    private let windowPresenter: SnapshotBrowserPresenter
+    private let sessionBrowser: SessionBrowserViewController
+    private let modeControl = NSSegmentedControl(
+        labels: ["Restore Window", "Restore Session"],
+        trackingMode: .selectOne,
+        target: nil,
+        action: nil
+    )
+    private let windowPaneView = NSView()
     private let windowTableView = NSTableView()
     private let tabTableView = NSTableView()
     private let dateFormatter = SnapshotBrowserViewController.makeDateFormatter()
@@ -27,9 +36,11 @@ final class SnapshotBrowserViewController: NSViewController {
         action: #selector(loadMoreWindowSnapshots)
     )
     private var isRenderingRows = false
+    private var hasLoadedWindowSnapshots = false
 
-    init(presenter: SnapshotBrowserPresenter) {
-        self.presenter = presenter
+    init(windowPresenter: SnapshotBrowserPresenter, sessionPresenter: SessionBrowserPresenter) {
+        self.windowPresenter = windowPresenter
+        self.sessionBrowser = SessionBrowserViewController(presenter: sessionPresenter)
         super.init(nibName: nil, bundle: nil)
     }
 
@@ -49,29 +60,59 @@ final class SnapshotBrowserViewController: NSViewController {
         view = NSView(frame: NSRect(origin: .zero, size: Theme.snapshotBrowserSize))
         preferredContentSize = Theme.snapshotBrowserSize
 
-        let tables = makeSplitView()
-        let buttons = makeButtonRow()
-        view.addSubview(tables)
-        view.addSubview(buttons)
+        modeControl.translatesAutoresizingMaskIntoConstraints = false
+        modeControl.target = self
+        modeControl.action = #selector(modeChanged)
+        modeControl.selectedSegment = 0
+
+        buildWindowPane()
+        addChild(sessionBrowser)
+        sessionBrowser.view.translatesAutoresizingMaskIntoConstraints = false
+        sessionBrowser.view.isHidden = true
+
+        view.addSubview(modeControl)
+        view.addSubview(windowPaneView)
+        view.addSubview(sessionBrowser.view)
 
         NSLayoutConstraint.activate([
-            tables.topAnchor.constraint(equalTo: view.topAnchor, constant: Theme.snapshotBrowserSpacing),
-            tables.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: Theme.snapshotBrowserSpacing),
-            tables.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -Theme.snapshotBrowserSpacing),
-            tables.bottomAnchor.constraint(equalTo: buttons.topAnchor, constant: -Theme.snapshotBrowserSpacing),
-            buttons.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: Theme.snapshotBrowserSpacing),
-            buttons.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -Theme.snapshotBrowserSpacing),
-            buttons.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -Theme.snapshotBrowserSpacing),
-            buttons.heightAnchor.constraint(
-                equalToConstant: Theme.snapshotBrowserButtonRowHeight - 2 * Theme.snapshotBrowserSpacing
-            )
+            modeControl.topAnchor.constraint(equalTo: view.topAnchor, constant: Theme.snapshotBrowserSpacing),
+            modeControl.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: Theme.snapshotBrowserSpacing),
+            modeControl.heightAnchor.constraint(equalToConstant: Theme.snapshotBrowserModeRowHeight)
         ])
+
+        for pane in [windowPaneView, sessionBrowser.view] {
+            NSLayoutConstraint.activate([
+                pane.topAnchor.constraint(
+                    equalTo: modeControl.bottomAnchor, constant: Theme.snapshotBrowserSpacing
+                ),
+                pane.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+                pane.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+                pane.bottomAnchor.constraint(equalTo: view.bottomAnchor)
+            ])
+        }
     }
 
     override func viewWillAppear() {
         super.viewWillAppear()
-        presenter.onRowsChanged = { [weak self] in self?.renderRows() }
-        presenter.loadWindowSnapshots()
+        loadWindowSnapshotsIfNeeded()
+    }
+
+    @objc private func modeChanged() {
+        let showingSessions = modeControl.selectedSegment == 1
+        windowPaneView.isHidden = showingSessions
+        sessionBrowser.view.isHidden = !showingSessions
+        if showingSessions {
+            sessionBrowser.loadSessions()
+        } else {
+            loadWindowSnapshotsIfNeeded()
+        }
+    }
+
+    private func loadWindowSnapshotsIfNeeded() {
+        guard !hasLoadedWindowSnapshots else { return }
+        hasLoadedWindowSnapshots = true
+        windowPresenter.onRowsChanged = { [weak self] in self?.renderRows() }
+        windowPresenter.loadWindowSnapshots()
         renderRows()
     }
 
@@ -80,9 +121,9 @@ final class SnapshotBrowserViewController: NSViewController {
         defer { isRenderingRows = false }
         windowTableView.reloadData()
         tabTableView.reloadData()
-        loadMoreButton.isEnabled = presenter.canLoadMoreWindowSnapshots
-        select(rowAt: presenter.windowRows.firstIndex(where: \.isSelected), in: windowTableView)
-        select(rowAt: presenter.tabRows.firstIndex(where: \.isSelected), in: tabTableView)
+        loadMoreButton.isEnabled = windowPresenter.canLoadMoreWindowSnapshots
+        select(rowAt: windowPresenter.windowRows.firstIndex(where: \.isSelected), in: windowTableView)
+        select(rowAt: windowPresenter.tabRows.firstIndex(where: \.isSelected), in: tabTableView)
     }
 
     private func select(rowAt index: Int?, in tableView: NSTableView) {
@@ -91,6 +132,37 @@ final class SnapshotBrowserViewController: NSViewController {
             return
         }
         tableView.selectRowIndexes(IndexSet(integer: index), byExtendingSelection: false)
+    }
+
+    private func buildWindowPane() {
+        windowPaneView.translatesAutoresizingMaskIntoConstraints = false
+        let tables = makeSplitView()
+        let buttons = makeButtonRow()
+        windowPaneView.addSubview(tables)
+        windowPaneView.addSubview(buttons)
+
+        NSLayoutConstraint.activate([
+            tables.topAnchor.constraint(equalTo: windowPaneView.topAnchor),
+            tables.leadingAnchor.constraint(
+                equalTo: windowPaneView.leadingAnchor, constant: Theme.snapshotBrowserSpacing
+            ),
+            tables.trailingAnchor.constraint(
+                equalTo: windowPaneView.trailingAnchor, constant: -Theme.snapshotBrowserSpacing
+            ),
+            tables.bottomAnchor.constraint(equalTo: buttons.topAnchor, constant: -Theme.snapshotBrowserSpacing),
+            buttons.leadingAnchor.constraint(
+                equalTo: windowPaneView.leadingAnchor, constant: Theme.snapshotBrowserSpacing
+            ),
+            buttons.trailingAnchor.constraint(
+                equalTo: windowPaneView.trailingAnchor, constant: -Theme.snapshotBrowserSpacing
+            ),
+            buttons.bottomAnchor.constraint(
+                equalTo: windowPaneView.bottomAnchor, constant: -Theme.snapshotBrowserSpacing
+            ),
+            buttons.heightAnchor.constraint(
+                equalToConstant: Theme.snapshotBrowserButtonRowHeight - 2 * Theme.snapshotBrowserSpacing
+            )
+        ])
     }
 
     private func makeSplitView() -> NSView {
@@ -116,6 +188,11 @@ final class SnapshotBrowserViewController: NSViewController {
                     identifier: ColumnIdentifier.name,
                     title: "Tab",
                     width: Theme.snapshotBrowserNameColumnWidth
+                ),
+                Column(
+                    identifier: ColumnIdentifier.agent,
+                    title: "Agent",
+                    width: Theme.snapshotBrowserAgentColumnWidth
                 ),
                 Column(
                     identifier: ColumnIdentifier.snapshot,
@@ -182,27 +259,27 @@ final class SnapshotBrowserViewController: NSViewController {
     }
 
     @objc private func loadMoreWindowSnapshots() {
-        presenter.loadMoreWindowSnapshots()
+        windowPresenter.loadMoreWindowSnapshots()
     }
 
     @objc private func restoreTab() {
-        presenter.restoreSelectedTab()
+        windowPresenter.restoreSelectedTab()
         closeBrowser()
     }
 
     @objc private func restoreAll() {
-        presenter.restoreSelectedWindow()
+        windowPresenter.restoreSelectedWindow()
         closeBrowser()
     }
 
-    @objc private func closeBrowser() {
+    @objc func closeBrowser() {
         presentingViewController?.dismiss(self)
     }
 }
 
 extension SnapshotBrowserViewController: NSTableViewDataSource {
     func numberOfRows(in tableView: NSTableView) -> Int {
-        tableView === windowTableView ? presenter.windowRows.count : presenter.tabRows.count
+        tableView === windowTableView ? windowPresenter.windowRows.count : windowPresenter.tabRows.count
     }
 }
 
@@ -211,9 +288,9 @@ extension SnapshotBrowserViewController: NSTableViewDelegate {
         guard !isRenderingRows, let tableView = notification.object as? NSTableView,
               tableView.selectedRow >= 0 else { return }
         if tableView === windowTableView {
-            presenter.selectWindowSnapshot(at: tableView.selectedRow)
+            windowPresenter.selectWindowSnapshot(at: tableView.selectedRow)
         } else {
-            presenter.selectTabSnapshot(at: tableView.selectedRow)
+            windowPresenter.selectTabSnapshot(at: tableView.selectedRow)
         }
     }
 
@@ -233,16 +310,17 @@ extension SnapshotBrowserViewController: NSTableViewDelegate {
     private func text(in tableView: NSTableView, column: NSTableColumn?, row: Int) -> String {
         guard let identifier = column?.identifier.rawValue else { return "" }
         if tableView === windowTableView {
-            let state = presenter.windowRows[row]
+            let state = windowPresenter.windowRows[row]
             switch identifier {
             case ColumnIdentifier.when: return dateFormatter.string(from: state.createdAt)
             case ColumnIdentifier.tabs: return "\(state.tabCount)"
             default: return ""
             }
         }
-        let state = presenter.tabRows[row]
+        let state = windowPresenter.tabRows[row]
         switch identifier {
         case ColumnIdentifier.name: return state.name
+        case ColumnIdentifier.agent: return state.agentDisplayName
         case ColumnIdentifier.snapshot: return dateFormatter.string(from: state.createdAt)
         case ColumnIdentifier.lastActive: return state.lastActiveAt.map(dateFormatter.string(from:)) ?? "—"
         default: return ""

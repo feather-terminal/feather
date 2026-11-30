@@ -1,2 +1,0 @@
-bart@feather ~ % ls
-README.md

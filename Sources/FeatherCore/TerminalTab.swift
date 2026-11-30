@@ -12,8 +12,6 @@ public final class TerminalTab {
     public var lastSeenAt: Date
     public var isAwaitingFirstVisit = false
     public var restoredActivityAt: Date?
-    public var lastContentSnapshotAt: Date?
-    public var lastContentSnapshotId: UUID?
     public var resumableAgentSession: AgentSession?
 
     public init(
@@ -41,11 +39,6 @@ extension TerminalTab {
     public var lastActivityAt: Date {
         guard let sessionActivityAt else { return activityOriginAt }
         return max(activityOriginAt, sessionActivityAt)
-    }
-
-    public var hasChangedSinceLastContentSnapshot: Bool {
-        guard let lastContentSnapshotAt, lastContentSnapshotId != nil else { return true }
-        return lastActivityAt > lastContentSnapshotAt
     }
 
     public func markSeen(at date: Date) {

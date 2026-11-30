@@ -10,9 +10,7 @@ public protocol TerminalSession: AnyObject {
     var onBell: (() -> Void)? { get set }
     var onNotify: ((String) -> Void)? { get set }
 
-    func replayHistory(_ text: String)
     func startShell(in directory: String)
-    func readHistory() -> [HistoryLine]
     func sendLine(_ text: String)
     func terminate()
 }
