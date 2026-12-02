@@ -44,13 +44,16 @@ public enum Theme {
     public static let searchBarSize = NSSize(width: 320, height: 32)
     public static let searchBarMargin: CGFloat = 12
 
-    public static let snapshotBrowserSize = NSSize(width: 820, height: 460)
+    public static let snapshotBrowserSize = NSSize(width: 820, height: 500)
     public static let snapshotBrowserSpacing: CGFloat = 12
+    public static let snapshotBrowserModeRowHeight: CGFloat = 24
     public static let snapshotBrowserButtonRowHeight: CGFloat = 56
     public static let snapshotBrowserWindowPaneWidth: CGFloat = 300
     public static let snapshotBrowserNameColumnWidth: CGFloat = 160
     public static let snapshotBrowserDateColumnWidth: CGFloat = 140
     public static let snapshotBrowserCountColumnWidth: CGFloat = 70
+    public static let snapshotBrowserAgentColumnWidth: CGFloat = 80
+    public static let snapshotBrowserDirectoryColumnWidth: CGFloat = 220
 
     public static let windowSize = NSSize(width: 2200, height: 1400)
     public static let windowMinSize = NSSize(width: 520, height: 320)

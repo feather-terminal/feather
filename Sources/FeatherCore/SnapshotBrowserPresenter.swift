@@ -10,6 +10,7 @@ public struct WindowSnapshotRowState: Equatable {
 public struct TabSnapshotRowState: Equatable {
     public let id: UUID
     public let name: String
+    public let agentDisplayName: String
     public let createdAt: Date
     public let lastActiveAt: Date?
     public let isSelected: Bool
@@ -51,6 +52,7 @@ public final class SnapshotBrowserPresenter {
             TabSnapshotRowState(
                 id: snapshot.id,
                 name: snapshot.name,
+                agentDisplayName: snapshot.agentSession?.displayName ?? "—",
                 createdAt: snapshot.createdAt,
                 lastActiveAt: snapshot.lastActiveAt,
                 isSelected: index == selectedTabIndex

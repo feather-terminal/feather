@@ -33,6 +33,13 @@ public enum AgentSession: Equatable {
         }
     }
 
+    public var dedupeKey: String {
+        switch self {
+        case .claude(let session): "claude:\(session.sessionId)"
+        case .codex(let session): "codex:\(session.sessionId.uuidString)"
+        }
+    }
+
     public var resumeCommand: String {
         switch self {
         case .claude(let session):

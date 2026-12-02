@@ -23,13 +23,12 @@ struct SnapshotTests {
     }
 
     @Test
-    func closingATabWritesItsTabAndContentSnapshot() throws {
+    func closingATabWritesItsTabSnapshot() throws {
         // Given
         let app = WorkspaceUnderTest(scenario: "closing-a-tab")
         app.start()
         app.workspace.openTab()
         app.session(ofTabAt: 0).workingDirectory = "/Users/tester/projects/feather"
-        app.session(ofTabAt: 0).history = "bart@feather ~ % ls\nREADME.md\n"
 
         // When
         app.closeTab(at: 0)
@@ -126,24 +125,7 @@ struct SnapshotTests {
     }
 
     @Test
-    func anUntouchedTabReusesItsContentSnapshotAcrossHourlySnapshots() throws {
-        // Given
-        let app = WorkspaceUnderTest()
-        app.start()
-        app.workspace.openTab()
-
-        // When
-        app.clock.advance(by: Tuning.snapshotInterval * 2)
-
-        // Then
-        let tabSnapshots = try app.store.listTabSnapshots().map { try app.store.readTabSnapshot(id: $0.id) }
-        #expect(tabSnapshots.count == 2)
-        #expect(Set(tabSnapshots.map(\.contentSnapshotId)).count == 1)
-        #expect(app.store.listContentSnapshots().count == 1)
-    }
-
-    @Test
-    func aTabThatStartedClaudeWithoutTouchingItsHistoryStillRecordsTheSession() throws {
+    func aTabThatStartedClaudeIsRecordedOnTheNextHourlySnapshot() throws {
         // Given
         let app = WorkspaceUnderTest()
         app.start()
@@ -164,33 +146,63 @@ struct SnapshotTests {
         // Then
         let tabSnapshots = try app.store.listTabSnapshots().map { try app.store.readTabSnapshot(id: $0.id) }
         #expect(tabSnapshots.map(\.claudeSession?.sessionId) == [nil, session.sessionId])
-        #expect(Set(tabSnapshots.map(\.contentSnapshotId)).count == 1)
     }
 
     @Test
-    func anUntouchedTabKeepsTheTimeItWasOpenedAsItsLastActiveTime() throws {
+    func aTabWithNoAgentHasNoLastActiveTime() throws {
+        // Given
+        let app = WorkspaceUnderTest()
+        app.start()
+        app.workspace.openTab()
+
+        // When
+        app.clock.advance(by: Tuning.snapshotInterval)
+
+        // Then
+        let tabSnapshots = try app.store.listTabSnapshots().map { try app.store.readTabSnapshot(id: $0.id) }
+        #expect(tabSnapshots.map(\.lastActiveAt) == [nil])
+    }
+
+    @Test
+    func aTabWithAnAgentKeepsTheTimeItWasOpenedAsItsLastActiveTime() throws {
         // Given
         let app = WorkspaceUnderTest()
         app.start()
         app.workspace.openTab()
         let openedAt = app.clock.now()
+        app.session(ofTabAt: 0).shellProcessIdentifier = 4242
+        app.claudeSessionReader.sessionsByShellProcessIdentifier[4242] = ClaudeSession(
+            sessionId: "874c2fd1-6528-4160-8452-d655ecd863cc",
+            workingDirectory: "/Users/tester/projects/notes",
+            transcriptPath: "/Users/tester/.claude/projects/-Users-tester/874c2fd1.jsonl"
+        )
+        app.claudeSessionReader.transcriptPathsThatExist = [
+            "/Users/tester/.claude/projects/-Users-tester/874c2fd1.jsonl"
+        ]
 
         // When
         app.clock.advance(by: Tuning.snapshotInterval * 2)
 
         // Then
         let tabSnapshots = try app.store.listTabSnapshots().map { try app.store.readTabSnapshot(id: $0.id) }
-        let content = try app.store.readContentSnapshot(id: tabSnapshots[0].contentSnapshotId)
         #expect(tabSnapshots.map(\.lastActiveAt) == [openedAt, openedAt])
-        #expect(content.createdAt != openedAt)
     }
 
     @Test
-    func aTabThatWentQuietLongBeforeTheSnapshotIsLastActiveWhenItWentQuiet() throws {
+    func aTabWithAnAgentThatWentQuietLongBeforeTheSnapshotIsLastActiveWhenItWentQuiet() throws {
         // Given
         let app = WorkspaceUnderTest()
         app.start()
         app.workspace.openTab()
+        app.session(ofTabAt: 0).shellProcessIdentifier = 4242
+        app.claudeSessionReader.sessionsByShellProcessIdentifier[4242] = ClaudeSession(
+            sessionId: "874c2fd1-6528-4160-8452-d655ecd863cc",
+            workingDirectory: "/Users/tester/projects/notes",
+            transcriptPath: "/Users/tester/.claude/projects/-Users-tester/874c2fd1.jsonl"
+        )
+        app.claudeSessionReader.transcriptPathsThatExist = [
+            "/Users/tester/.claude/projects/-Users-tester/874c2fd1.jsonl"
+        ]
         app.clock.advance(by: 60)
         let wentQuietAt = app.clock.now()
         app.session(ofTabAt: 0).lastOutputAt = wentQuietAt
@@ -200,47 +212,7 @@ struct SnapshotTests {
 
         // Then
         let tabSnapshots = try app.store.listTabSnapshots().map { try app.store.readTabSnapshot(id: $0.id) }
-        let content = try app.store.readContentSnapshot(id: tabSnapshots[0].contentSnapshotId)
         #expect(tabSnapshots.map(\.lastActiveAt) == [wentQuietAt])
-        #expect(content.createdAt != wentQuietAt)
-    }
-
-    @Test
-    func aRestoredTabThatNobodyTouchedKeepsTheLastActiveTimeItWasSnapshottedWith() throws {
-        // Given
-        let app = WorkspaceUnderTest()
-        app.start()
-        app.workspace.openTab()
-        let openedAt = app.clock.now()
-        app.clock.advance(by: Tuning.snapshotInterval)
-        app.closeTab(at: 0)
-        app.clock.advance(by: Tuning.snapshotInterval)
-
-        // When
-        try app.restorer.restoreTab(tabSnapshotId: app.store.listTabSnapshots()[0].id)
-        app.workspace.recordWindowSnapshot()
-
-        // Then
-        let tabSnapshots = try app.store.listTabSnapshots().map { try app.store.readTabSnapshot(id: $0.id) }
-        #expect(tabSnapshots.count == 3)
-        #expect(Set(tabSnapshots.map(\.lastActiveAt)) == [openedAt])
-    }
-
-    @Test
-    func aRestoredTabThatNobodyTouchedReusesItsContentSnapshot() throws {
-        // Given
-        let app = WorkspaceUnderTest()
-        app.start()
-        app.workspace.openTab()
-        app.closeTab(at: 0)
-        app.clock.advance(by: Tuning.snapshotInterval)
-
-        // When
-        try app.restorer.restoreTab(tabSnapshotId: app.store.listTabSnapshots()[0].id)
-        app.workspace.recordWindowSnapshot()
-
-        // Then
-        #expect(app.store.listContentSnapshots().count == 1)
     }
 
     @Test
@@ -250,6 +222,15 @@ struct SnapshotTests {
         app.start()
         app.workspace.openTab()
         let openedAt = app.clock.now()
+        app.session(ofTabAt: 0).shellProcessIdentifier = 4242
+        app.claudeSessionReader.sessionsByShellProcessIdentifier[4242] = ClaudeSession(
+            sessionId: "874c2fd1-6528-4160-8452-d655ecd863cc",
+            workingDirectory: "/Users/tester/projects/notes",
+            transcriptPath: "/Users/tester/.claude/projects/-Users-tester/874c2fd1.jsonl"
+        )
+        app.claudeSessionReader.transcriptPathsThatExist = [
+            "/Users/tester/.claude/projects/-Users-tester/874c2fd1.jsonl"
+        ]
 
         // When
         app.clock.advance(by: Tuning.startupQuietPeriod)
@@ -259,30 +240,6 @@ struct SnapshotTests {
         // Then
         let tabSnapshots = try app.store.listTabSnapshots().map { try app.store.readTabSnapshot(id: $0.id) }
         #expect(tabSnapshots.map(\.lastActiveAt) == [openedAt])
-    }
-
-    private func rewriteAsLegacyJson(at url: URL, terminalHistory: String) throws {
-        let legacy = ["terminalHistory": terminalHistory, "workingDirectory": "/Users/tester"]
-        let data = try JSONSerialization.data(withJSONObject: legacy)
-        try data.write(to: url.deletingPathExtension().appendingPathExtension("json"))
-        try FileManager.default.removeItem(at: url)
-    }
-
-    @Test
-    func aTabThatOnlyReceivedUserInputGetsANewContentSnapshot() {
-        // Given
-        let app = WorkspaceUnderTest()
-        app.start()
-        app.workspace.openTab()
-        app.clock.advance(by: Tuning.snapshotInterval)
-        app.clock.advance(by: 1)
-
-        // When
-        app.session(ofTabAt: 0).lastInputAt = app.clock.now()
-        app.clock.advance(by: Tuning.snapshotInterval)
-
-        // Then
-        #expect(app.store.listContentSnapshots().count == 2)
     }
 
     @Test
@@ -306,7 +263,7 @@ struct SnapshotTests {
     }
 
     @Test
-    func restoringATabBringsBackItsNameIdentifierHistoryAndDirectory() throws {
+    func restoringATabBringsBackItsNameIdentifierAndDirectory() throws {
         // Given
         let app = WorkspaceUnderTest()
         app.start()
@@ -314,7 +271,6 @@ struct SnapshotTests {
         let originalTabId = app.workspace.tabs[0].id
         app.renameTab(at: 0, to: "notes")
         app.session(ofTabAt: 0).workingDirectory = "/Users/tester/projects/notes"
-        app.session(ofTabAt: 0).history = "make build"
         app.closeTab(at: 0)
 
         // When
@@ -323,26 +279,8 @@ struct SnapshotTests {
         // Then
         #expect(app.workspace.tabs.map(\.id) == [originalTabId])
         #expect(app.workspace.tabs.map(\.title) == ["notes"])
-        #expect(app.session(ofTabAt: 0).replayedHistory == ["make build\r\n———— restored by Feather ————\r\n"])
+        #expect(app.session(ofTabAt: 0).sentLines == [])
         #expect(app.session(ofTabAt: 0).startedDirectories == ["/Users/tester/projects/notes"])
-    }
-
-    @Test
-    func restoringAMultiLineHistoryPutsEveryLineBackAtTheLeftMargin() throws {
-        // Given
-        let app = WorkspaceUnderTest()
-        app.start()
-        app.workspace.openTab()
-        app.session(ofTabAt: 0).history = "make build\nBuilding...\nDone."
-        app.closeTab(at: 0)
-
-        // When
-        try app.restorer.restoreTab(tabSnapshotId: app.store.listTabSnapshots()[0].id)
-
-        // Then
-        #expect(app.session(ofTabAt: 0).replayedHistory == [
-            "make build\r\nBuilding...\r\nDone.\r\n———— restored by Feather ————\r\n"
-        ])
     }
 
     @Test
@@ -384,8 +322,6 @@ struct SnapshotTests {
         #expect(app.workspace.tabs[1].id != originalTabId)
 
         // When
-        app.session(ofTabAt: 0).lastInputAt = app.clock.now().addingTimeInterval(1)
-        app.session(ofTabAt: 1).lastInputAt = app.clock.now().addingTimeInterval(1)
         app.workspace.recordWindowSnapshot()
 
         // Then
@@ -418,7 +354,7 @@ struct SnapshotTests {
     }
 
     @Test
-    func restoringATabWhoseTranscriptIsGoneSaysSoAndSendsNothing() throws {
+    func restoringATabWhoseTranscriptIsGoneSaysSoAndLaunchesNothing() throws {
         // Given
         let app = WorkspaceUnderTest()
         app.start()
@@ -435,10 +371,9 @@ struct SnapshotTests {
         try app.restorer.restoreTab(tabSnapshotId: app.store.listTabSnapshots()[0].id)
 
         // Then
-        #expect(app.session(ofTabAt: 0).sentLines == [])
-        #expect(app.session(ofTabAt: 0).replayedHistory[0].hasSuffix(
-            "The Claude session in this tab is gone — its transcript no longer exists.\r\n"
-        ))
+        #expect(app.session(ofTabAt: 0).sentLines == [
+            "echo \"The Claude session in this tab is gone — its transcript no longer exists.\""
+        ])
     }
 
     @Test
@@ -477,42 +412,14 @@ struct SnapshotTests {
     }
 
     @Test
-    func browsingSnapshotsReadsNoTabContent() {
-        // Given
-        let app = WorkspaceUnderTest()
-        app.start()
-        app.workspace.openTab()
-        app.workspace.openTab()
-        app.workspace.recordWindowSnapshot()
-        app.store.contentSnapshotReadCount = 0
-
-        // When
-        app.workspace.snapshotBrowserPresenter.loadWindowSnapshots()
-        app.workspace.snapshotBrowserPresenter.selectWindowSnapshot(at: 0)
-
-        // Then
-        #expect(app.workspace.snapshotBrowserPresenter.windowRows.map(\.tabCount) == [2])
-        #expect(app.workspace.snapshotBrowserPresenter.tabRows.map(\.name) == ["Tab 1", "Tab 2"])
-        #expect(app.store.contentSnapshotReadCount == 0)
-
-        // When
-        app.workspace.snapshotBrowserPresenter.restoreSelectedTab()
-
-        // Then
-        #expect(app.store.contentSnapshotReadCount == 1)
-    }
-
-    @Test
-    func collectingDropsExpiredSnapshotsAndKeepsReferencedContent() throws {
+    func collectingDropsExpiredSnapshots() throws {
         // Given
         let app = WorkspaceUnderTest()
         app.start()
         app.workspace.openTab()
         app.workspace.stop()
         app.workspace.recordWindowSnapshot()
-        let expiredContentSnapshotIds = Set(app.store.listContentSnapshots().map(\.id))
         app.clock.advance(by: Tuning.snapshotRetention + Tuning.snapshotInterval)
-        app.session(ofTabAt: 0).lastInputAt = app.clock.now()
         app.workspace.recordWindowSnapshot()
 
         // When
@@ -521,69 +428,58 @@ struct SnapshotTests {
         // Then
         #expect(app.store.listWindowSnapshots().count == 1)
         #expect(app.store.listTabSnapshots().count == 1)
-        let surviving = Set(app.store.listContentSnapshots().map(\.id))
-        #expect(surviving.count == 1)
-        #expect(surviving.isDisjoint(with: expiredContentSnapshotIds))
     }
 
     @Test
-    func aContentDirectoryHoldingOnlyHistorySurvivesCollection() throws {
+    func startingDeletesAnyLegacyScrollbackLeftOverFromAnOlderVersion() throws {
+        // Given
+        let app = WorkspaceUnderTest()
+        let legacyDirectory = app.snapshotRootDirectory.appendingPathComponent("tab_content_snapshots")
+        try FileManager.default.createDirectory(at: legacyDirectory, withIntermediateDirectories: true)
+        try Data("old scrollback".utf8).write(to: legacyDirectory.appendingPathComponent("leftover.txt"))
+
+        // When
+        app.start()
+
+        // Then
+        #expect(!FileManager.default.fileExists(atPath: legacyDirectory.path))
+    }
+
+    @Test
+    func reorderingTabsWritesNoSnapshot() {
         // Given
         let app = WorkspaceUnderTest()
         app.start()
         app.workspace.openTab()
-        app.workspace.stop()
-        app.workspace.recordWindowSnapshot()
-        let contentSnapshotIds = Set(app.store.listContentSnapshots().map(\.id))
-        #expect(!contentSnapshotIds.isEmpty)
+        app.workspace.openTab()
+        app.workspace.openTab()
 
         // When
-        SnapshotCollector(store: app.store, clock: app.clock).collect()
+        app.workspace.moveTab(fromIndex: 0, toIndex: 2)
 
         // Then
-        #expect(Set(app.store.listContentSnapshots().map(\.id)) == contentSnapshotIds)
+        #expect(app.store.listWindowSnapshots().isEmpty)
+        #expect(app.store.listTabSnapshots().isEmpty)
     }
 
     @Test
-    func aContentSnapshotWrittenAsJsonIsStillReadable() throws {
+    func aSnapshotTakenAfterReorderingTabsReflectsTheNewOrder() throws {
         // Given
         let app = WorkspaceUnderTest()
         app.start()
         app.workspace.openTab()
-        app.session(ofTabAt: 0).history = "bart@feather ~ % ls"
-        app.workspace.stop()
-        app.workspace.recordWindowSnapshot()
-        let reference = app.store.listContentSnapshots()[0]
-
-        // When
-        try rewriteAsLegacyJson(at: reference.fileURL, terminalHistory: "bart@feather ~ % ls")
-
-        // Then
-        let content = try app.store.readContentSnapshot(id: reference.id)
-        #expect(content.terminalHistory == "bart@feather ~ % ls")
-        #expect(content.tabId == app.store.listContentSnapshots()[0].tabId)
-    }
-
-    @Test
-    func aTabSnapshotThatCannotBeReadCostsNoContent() throws {
-        // Given
-        let app = WorkspaceUnderTest()
-        app.start()
         app.workspace.openTab()
-        app.workspace.stop()
-        app.workspace.recordWindowSnapshot()
-        app.clock.advance(by: Tuning.snapshotRetention + Tuning.snapshotInterval)
-        app.session(ofTabAt: 0).lastInputAt = app.clock.now()
-        app.workspace.recordWindowSnapshot()
-        let contentSnapshotIds = Set(app.store.listContentSnapshots().map(\.id))
-        #expect(!contentSnapshotIds.isEmpty)
-        let survivingTabSnapshot = try #require(app.store.listTabSnapshots().last)
-        try Data("not a tab snapshot".utf8).write(to: survivingTabSnapshot.fileURL)
+        app.workspace.openTab()
 
         // When
-        SnapshotCollector(store: app.store, clock: app.clock).collect()
+        app.workspace.moveTab(fromIndex: 0, toIndex: 2)
+        app.workspace.recordWindowSnapshot()
 
         // Then
-        #expect(Set(app.store.listContentSnapshots().map(\.id)) == contentSnapshotIds)
+        let references = app.store.listWindowSnapshots()
+        #expect(references.count == 1)
+        let window = try app.store.readWindowSnapshot(id: references[0].id)
+        let names = try window.tabSnapshotIds.map { try app.store.readTabSnapshot(id: $0).name }
+        #expect(names == ["Tab 2", "Tab 3", "Tab 1"])
     }
 }

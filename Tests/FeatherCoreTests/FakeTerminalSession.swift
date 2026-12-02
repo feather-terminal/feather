@@ -11,28 +11,13 @@ final class FakeTerminalSession: TerminalSession {
     var onBell: (() -> Void)?
     var onNotify: ((String) -> Void)?
 
-    var history = ""
-    var replayedHistory: [String] = []
     var startedDirectories: [String] = []
     var sentLines: [String] = []
     var isTerminated = false
 
-    func replayHistory(_ text: String) {
-        replayedHistory.append(text)
-    }
-
     func startShell(in directory: String) {
         startedDirectories.append(directory)
         workingDirectory = directory
-    }
-
-    func readHistory() -> [HistoryLine] {
-        history.split(separator: "\n", omittingEmptySubsequences: false).map { line in
-            HistoryLine(
-                cells: line.map { HistoryCell(character: $0, attribute: .plain) },
-                isWrapped: false
-            )
-        }
     }
 
     func sendLine(_ text: String) {

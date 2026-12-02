@@ -10,9 +10,8 @@ struct CodexSnapshotTests {
     )
 
     @Test
-    func restoreCodexTabHistoryAndForkSession() throws {
+    func restoreCodexTabForksSession() throws {
         let app = makeWorkspace()
-        app.session(ofTabAt: 0).history = "saved terminal output"
         app.closeTab(at: 0)
         let snapshot = try app.store.readTabSnapshot(id: app.store.listTabSnapshots()[0].id)
         #expect(snapshot.codexSession == Self.session)
@@ -20,7 +19,6 @@ struct CodexSnapshotTests {
         let tab = try app.restorer.restoreTab(tabSnapshotId: snapshot.id)
         #expect(tab.resumableAgentSession == .codex(Self.session))
         #expect(tab.isAwaitingFirstVisit)
-        #expect(app.session(ofTabAt: 0).replayedHistory[0].contains("saved terminal output"))
         #expect(app.session(ofTabAt: 0).sentLines == [
             "cd /Users/tester/projects/feather && codex fork --no-daemon 874c2fd1-6528-4160-8452-d655ecd863cc"
         ])
@@ -49,14 +47,13 @@ struct CodexSnapshotTests {
         app.closeTab(at: 0)
         app.codexSessionReader.transcriptPathsThatExist = []
         try app.restorer.restoreTab(tabSnapshotId: app.store.listTabSnapshots()[0].id)
-        #expect(app.session(ofTabAt: 0).sentLines.isEmpty)
-        #expect(app.session(ofTabAt: 0).replayedHistory[0].contains(
-            "The Codex session in this tab is gone — its transcript no longer exists."
-        ))
+        #expect(app.session(ofTabAt: 0).sentLines == [
+            "echo \"The Codex session in this tab is gone — its transcript no longer exists.\""
+        ])
     }
 
     @Test
-    func recordCodexSessionWithoutHistoryChanges() throws {
+    func recordCodexSessionAcrossHourlySnapshots() throws {
         let app = WorkspaceUnderTest()
         app.start()
         app.workspace.openTab()
@@ -67,7 +64,6 @@ struct CodexSnapshotTests {
         app.workspace.recordWindowSnapshot()
         let snapshots = try app.store.listTabSnapshots().map { try app.store.readTabSnapshot(id: $0.id) }
         #expect(snapshots.map(\.codexSession) == [nil, Self.session])
-        #expect(snapshots[0].contentSnapshotId == snapshots[1].contentSnapshotId)
     }
 
     @Test
@@ -100,7 +96,6 @@ struct CodexSnapshotTests {
 
         #expect(decoded.codexSession == nil)
         #expect(decoded.tabId == snapshot.tabId)
-        #expect(decoded.contentSnapshotId == snapshot.contentSnapshotId)
     }
 
     @Test

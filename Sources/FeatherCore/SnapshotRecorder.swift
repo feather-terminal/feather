@@ -1,10 +1,5 @@
 import Foundation
 
-private struct RecordedContentSnapshot {
-    let id: UUID
-    let createdAt: Date
-}
-
 public final class SnapshotRecorder {
     private let store: SnapshotStoring
     private let clock: Clock
@@ -25,7 +20,6 @@ public final class SnapshotRecorder {
 
     @discardableResult
     public func recordTab(_ tab: TerminalTab) throws -> TabSnapshot {
-        let content = try recordContentIfChanged(of: tab)
         let workingDirectory = tab.workingDirectory ?? ""
         let agentSession = readResumableAgentSession(of: tab, workingDirectory: workingDirectory)
         let snapshot = TabSnapshot(
@@ -33,8 +27,7 @@ public final class SnapshotRecorder {
             tabId: tab.id,
             name: tab.title,
             createdAt: clock.now(),
-            lastActiveAt: tab.lastActivityAt,
-            contentSnapshotId: content.id,
+            lastActiveAt: agentSession != nil ? tab.lastActivityAt : nil,
             workingDirectory: workingDirectory,
             claudeSession: agentSession?.claudeSession,
             codexSession: agentSession?.codexSession
@@ -55,24 +48,6 @@ public final class SnapshotRecorder {
         try store.writeWindowSnapshot(snapshot)
         _ = try store.readWindowSnapshot(id: snapshot.id)
         return snapshot
-    }
-
-    private func recordContentIfChanged(of tab: TerminalTab) throws -> RecordedContentSnapshot {
-        if let lastContentSnapshotId = tab.lastContentSnapshotId,
-           let lastContentSnapshotAt = tab.lastContentSnapshotAt,
-           !tab.hasChangedSinceLastContentSnapshot {
-            return RecordedContentSnapshot(id: lastContentSnapshotId, createdAt: lastContentSnapshotAt)
-        }
-        let snapshot = TabContentSnapshot(
-            id: identifierGenerator.nextIdentifier(),
-            tabId: tab.id,
-            createdAt: clock.now(),
-            terminalHistory: TerminalHistory.ansiText(of: tab.session.readHistory())
-        )
-        try store.writeContentSnapshot(snapshot)
-        tab.lastContentSnapshotId = snapshot.id
-        tab.lastContentSnapshotAt = snapshot.createdAt
-        return RecordedContentSnapshot(id: snapshot.id, createdAt: snapshot.createdAt)
     }
 
     private func readResumableAgentSession(of tab: TerminalTab, workingDirectory: String) -> AgentSession? {
