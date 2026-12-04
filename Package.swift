@@ -15,7 +15,13 @@ let package = Package(
 
         .target(
             name: "Runtime",
-            swiftSettings: [.swiftLanguageMode(.v5), .unsafeFlags(["-enable-testing"], .when(configuration: .debug)), .unsafeFlags(["-warnings-as-errors"]), .unsafeFlags(["-strict-concurrency=complete"])]
+            swiftSettings: [
+                .swiftLanguageMode(.v5),
+                .unsafeFlags(["-enable-testing"], .when(configuration: .debug)),
+                .unsafeFlags(["-warnings-as-errors"]),
+                .unsafeFlags(["-strict-concurrency=complete"]),
+                .enableUpcomingFeature("ExistentialAny")
+            ]
         ),
         .target(
             name: "Tuning",
