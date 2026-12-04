@@ -31,6 +31,70 @@ struct SnapshotTests {
     }
 
     @Test
+    func startingAnAgentSessionWritesAWindowSnapshot() throws {
+        try InstructionRunner.run([
+            startApplication(),
+            openTab(),
+            setTabShellProcessIdentifierAtIndex(0, to: 4242),
+            injectClaudeSessionWithTranscriptForTabAtIndex(0, sessionId: "874c2fd1-6528-4160-8452-d655ecd863cc", workingDirectory: "/Users/tester/projects/notes"),
+            setTabForegroundCommandRunningAtIndex(0),
+            advanceClockByCommandPollIntervals(1),
+            expectWindowSnapshotCount(1),
+            expectLastTabSnapshotHasClaudeSessionWithId("874c2fd1-6528-4160-8452-d655ecd863cc")
+        ])
+    }
+
+    @Test
+    func startingAgentSessionsInTwoTabsDuringTheSamePollWritesOnlyOneSnapshot() throws {
+        try InstructionRunner.run([
+            startApplication(),
+            openTab(),
+            openTab(),
+            setTabShellProcessIdentifierAtIndex(0, to: 4242),
+            injectClaudeSessionWithTranscriptForTabAtIndex(0, sessionId: "874c2fd1-6528-4160-8452-d655ecd863cc", workingDirectory: "/Users/tester/projects/notes"),
+            setTabShellProcessIdentifierAtIndex(1, to: 4343),
+            injectClaudeSessionWithTranscriptForTabAtIndex(1, sessionId: "1a0b0f2e-0000-4000-8000-000000000001", workingDirectory: "/Users/tester/projects/other"),
+            setTabForegroundCommandRunningAtIndex(0),
+            setTabForegroundCommandRunningAtIndex(1),
+            advanceClockByCommandPollIntervals(1),
+            expectWindowSnapshotCount(1)
+        ])
+    }
+
+    @Test
+    func startingAnOrdinaryForegroundCommandWritesNoSnapshot() throws {
+        try InstructionRunner.run([
+            startApplication(),
+            openTab(),
+            setTabForegroundCommandRunningAtIndex(0),
+            advanceClockByCommandPollIntervals(1),
+            expectNoWindowSnapshotsExist()
+        ])
+    }
+
+    @Test
+    func renamingATabWritesAWindowSnapshotCoveringEveryTab() throws {
+        try InstructionRunner.run([
+            startApplication(),
+            openTab(),
+            openTab(),
+            renameTabAtIndex(0, to: "notes"),
+            expectWindowSnapshotCount(1),
+            expectLastWindowSnapshotTabNames(["notes", "Tab 2"])
+        ])
+    }
+
+    @Test
+    func renamingATabToBlankWritesNoSnapshot() throws {
+        try InstructionRunner.run([
+            startApplication(),
+            openTab(),
+            renameTabAtIndex(0, to: "   "),
+            expectNoWindowSnapshotsExist()
+        ])
+    }
+
+    @Test
     func quittingWritesOneWindowSnapshotNamingEveryTabInSidebarOrder() throws {
         try InstructionRunner.run([
             setTimeZoneOffsetSeconds(2 * 3600),
@@ -76,37 +140,11 @@ struct SnapshotTests {
     }
 
     @Test
-    func everyHourlySnapshotNamesEveryTabInSidebarOrder() throws {
-        try InstructionRunner.run([
-            startApplication(),
-            openTab(),
-            openTab(),
-            openTab(),
-            advanceClockBySnapshotIntervals(2),
-            expectWindowSnapshotCount(2),
-            expectAllWindowSnapshotTabNames(["Tab 1", "Tab 2", "Tab 3"])
-        ])
-    }
-
-    @Test
-    func aTabThatStartedClaudeIsRecordedOnTheNextHourlySnapshot() throws {
-        try InstructionRunner.run([
-            startApplication(),
-            openTab(),
-            advanceClockBySnapshotIntervals(1),
-            setTabShellProcessIdentifierAtIndex(0, to: 4242),
-            injectClaudeSessionWithTranscriptForTabAtIndex(0, sessionId: "874c2fd1-6528-4160-8452-d655ecd863cc", workingDirectory: "/Users/tester/projects/notes"),
-            advanceClockBySnapshotIntervals(1),
-            expectTabSnapshotsClaudeSessionIds([nil, "874c2fd1-6528-4160-8452-d655ecd863cc"])
-        ])
-    }
-
-    @Test
     func aTabWithNoAgentHasNoLastActiveTime() throws {
         try InstructionRunner.run([
             startApplication(),
             openTab(),
-            advanceClockBySnapshotIntervals(1),
+            recordWindowSnapshot(),
             expectTabSnapshotsLastActiveAtOffsetsFromStart([nil])
         ])
     }
@@ -118,7 +156,8 @@ struct SnapshotTests {
             openTab(),
             setTabShellProcessIdentifierAtIndex(0, to: 4242),
             injectClaudeSessionWithTranscriptForTabAtIndex(0, sessionId: "874c2fd1-6528-4160-8452-d655ecd863cc", workingDirectory: "/Users/tester/projects/notes"),
-            advanceClockBySnapshotIntervals(2),
+            recordWindowSnapshot(),
+            recordWindowSnapshot(),
             expectTabSnapshotsLastActiveAtOffsetsFromStart([0, 0])
         ])
     }
@@ -132,7 +171,7 @@ struct SnapshotTests {
             injectClaudeSessionWithTranscriptForTabAtIndex(0, sessionId: "874c2fd1-6528-4160-8452-d655ecd863cc", workingDirectory: "/Users/tester/projects/notes"),
             advanceClockByCommandPollIntervals(6),
             setTabLastOutputTimeToNowAtIndex(0),
-            advanceClockBySnapshotIntervals(1),
+            recordWindowSnapshot(),
             expectTabSnapshotsLastActiveAtOffsetsFromStart([60])
         ])
     }
@@ -146,7 +185,7 @@ struct SnapshotTests {
             injectClaudeSessionWithTranscriptForTabAtIndex(0, sessionId: "874c2fd1-6528-4160-8452-d655ecd863cc", workingDirectory: "/Users/tester/projects/notes"),
             advanceClockByTimeInterval(2.0),
             setTabLastOutputTimeToNowAtIndex(0),
-            advanceClockBySnapshotIntervals(1),
+            recordWindowSnapshot(),
             expectTabSnapshotsLastActiveAtOffsetsFromStart([0])
         ])
     }
@@ -169,8 +208,8 @@ struct SnapshotTests {
         try InstructionRunner.run([
             startApplication(),
             openTab(),
-            renameTabAtIndex(0, to: "notes"),
             setTabWorkingDirectoryAtIndex(0, to: "/Users/tester/projects/notes"),
+            renameTabAtIndex(0, to: "notes"),
             closeTabAtIndex(0),
             acceptOpenConfirmation(),
             restoreTabFromSnapshotAtIndex(0),

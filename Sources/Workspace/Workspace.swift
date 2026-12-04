@@ -19,7 +19,6 @@ public final class Workspace {
     private let snapshotCollector: SnapshotCollector
     private let backgroundRunner: BackgroundRunning
     private let clock: Clock
-    private var scheduledSnapshotTask: ScheduledTask?
 
     public let snapshotBrowserPresenter: SnapshotBrowserPresenter
     public let sessionBrowserPresenter: SessionBrowserPresenter
@@ -96,6 +95,11 @@ public final class Workspace {
         attentionMonitor.onWentIdle = { [weak self] tab in
             self?.reportAttention(for: tab, body: "Waiting for input.")
         }
+        attentionMonitor.onForegroundCommandsStarted = { [weak self] tabs in
+            guard let self else { return }
+            guard tabs.contains(where: { self.snapshotRecorder.hasResumableAgentSession(in: $0) }) else { return }
+            self.recordWindowSnapshot()
+        }
 
         tabController.onTabSpawned = { [weak self] tab in
             tab.session.onBell = { [weak self] in
@@ -103,6 +107,9 @@ public final class Workspace {
             }
             tab.session.onNotify = { [weak self] message in
                 self?.reportAttention(for: tab, body: message)
+            }
+            tab.session.onExitCommandTyped = { [weak self] in
+                _ = self?.recordSnapshotBeforeClosing(tab)
             }
         }
         tabController.onTabsChanged = { [weak self] in self?.publishSidebar() }
@@ -113,11 +120,6 @@ public final class Workspace {
 
         backgroundRunner.run { [snapshotCollector] in snapshotCollector.collect() }
         attentionMonitor.start()
-        if Tuning.automaticSnapshotsEnabled {
-            scheduledSnapshotTask = clock.scheduleRepeating(every: Tuning.snapshotInterval) { [weak self] in
-                self?.recordWindowSnapshot()
-            }
-        }
     }
 
     public func openTab() {
@@ -138,7 +140,8 @@ public final class Workspace {
     }
 
     public func renameTab(_ tab: TerminalTab, to title: String) {
-        tabController.renameTab(tab, to: title)
+        guard tabController.renameTab(tab, to: title) else { return }
+        recordWindowSnapshot()
     }
 
     public func applicationBecameActive() {
@@ -196,8 +199,6 @@ public final class Workspace {
     }
 
     public func stop() {
-        scheduledSnapshotTask?.cancel()
-        scheduledSnapshotTask = nil
         attentionMonitor.stop()
     }
 
