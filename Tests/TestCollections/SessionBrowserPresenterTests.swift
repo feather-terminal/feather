@@ -23,7 +23,7 @@ struct SessionBrowserPresenterTests {
             setTabShellProcessIdentifierAtIndex(0, to: 4242),
             injectClaudeSessionWithTranscriptForTabAtIndex(0, sessionId: "874c2fd1-6528-4160-8452-d655ecd863cc", workingDirectory: "/Users/tester/projects/notes"),
             recordWindowSnapshot(),
-            advanceClockBySnapshotIntervals(1),
+            advanceClockByTimeInterval(3600),
             recordWindowSnapshot(),
             loadSessions(),
             expectSessionBrowserRowCount(1),
