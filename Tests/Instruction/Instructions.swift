@@ -107,7 +107,7 @@ public struct TerminateAllTabsImmediatelyInstruction: Instruction {
     }
 }
 
-public struct StartRealProcessTreeInstruction: Instruction {
+public struct StartRealProcessTreeInstruction: @preconcurrency Instruction {
     public init() {}
     @MainActor
     public func run(in context: ExecutionContext) throws {
@@ -122,7 +122,7 @@ public struct ExpectRealProcessTreeIsRunningInstruction: Instruction {
     }
 }
 
-public struct TerminateRealProcessTreeInstruction: Instruction {
+public struct TerminateRealProcessTreeInstruction: @preconcurrency Instruction {
     public init() {}
     @MainActor
     public func run(in context: ExecutionContext) throws {
@@ -1411,7 +1411,7 @@ public struct AssertStandaloneTerminalViewHasNoActiveSelectionInstruction: Instr
     }
 }
 
-public struct CreateTerminalSearchSessionOnStandaloneTerminalViewInstruction: Instruction {
+public struct CreateTerminalSearchSessionOnStandaloneTerminalViewInstruction: @preconcurrency Instruction {
     public init() {}
 
     @MainActor
@@ -1420,7 +1420,7 @@ public struct CreateTerminalSearchSessionOnStandaloneTerminalViewInstruction: In
     }
 }
 
-public struct ResumeTerminalSearchSessionWithTermInstruction: Instruction {
+public struct ResumeTerminalSearchSessionWithTermInstruction: @preconcurrency Instruction {
     let term: String
 
     public init(term: String) {
@@ -1433,7 +1433,7 @@ public struct ResumeTerminalSearchSessionWithTermInstruction: Instruction {
     }
 }
 
-public struct SearchLookForInstruction: Instruction {
+public struct SearchLookForInstruction: @preconcurrency Instruction {
     let term: String
 
     public init(term: String) {
@@ -1446,7 +1446,7 @@ public struct SearchLookForInstruction: Instruction {
     }
 }
 
-public struct SearchNextInstruction: Instruction {
+public struct SearchNextInstruction: @preconcurrency Instruction {
     public init() {}
 
     @MainActor
@@ -1455,7 +1455,7 @@ public struct SearchNextInstruction: Instruction {
     }
 }
 
-public struct SearchPreviousInstruction: Instruction {
+public struct SearchPreviousInstruction: @preconcurrency Instruction {
     public init() {}
 
     @MainActor
@@ -1464,7 +1464,7 @@ public struct SearchPreviousInstruction: Instruction {
     }
 }
 
-public struct SearchEndInstruction: Instruction {
+public struct SearchEndInstruction: @preconcurrency Instruction {
     public init() {}
 
     @MainActor
@@ -1473,7 +1473,7 @@ public struct SearchEndInstruction: Instruction {
     }
 }
 
-public struct AssertSearchSummaryInstruction: Instruction {
+public struct AssertSearchSummaryInstruction: @preconcurrency Instruction {
     let expectedIndex: Int
     let expectedTotal: Int
 
@@ -1488,7 +1488,7 @@ public struct AssertSearchSummaryInstruction: Instruction {
     }
 }
 
-public struct AssertStandaloneTerminalViewSelectionEqualsInstruction: Instruction {
+public struct AssertStandaloneTerminalViewSelectionEqualsInstruction: @preconcurrency Instruction {
     let expectedText: String
 
     public init(text: String) {
