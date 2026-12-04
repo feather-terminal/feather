@@ -15,7 +15,7 @@ let package = Package(
 
         .target(
             name: "Runtime",
-            swiftSettings: [.swiftLanguageMode(.v5), .unsafeFlags(["-enable-testing"], .when(configuration: .debug)), .unsafeFlags(["-warnings-as-errors"])]
+            swiftSettings: [.swiftLanguageMode(.v5), .unsafeFlags(["-enable-testing"], .when(configuration: .debug)), .unsafeFlags(["-warnings-as-errors"]), .unsafeFlags(["-strict-concurrency=complete"])]
         ),
         .target(
             name: "Tuning",
