@@ -1,16 +1,5 @@
 import AppKit
 
-public extension KeyModifiers {
-    init(_ flags: NSEvent.ModifierFlags) {
-        var modifiers: KeyModifiers = []
-        if flags.contains(.command) { modifiers.insert(.command) }
-        if flags.contains(.shift) { modifiers.insert(.shift) }
-        if flags.contains(.option) { modifiers.insert(.option) }
-        if flags.contains(.control) { modifiers.insert(.control) }
-        self = modifiers
-    }
-}
-
 public extension ShortcutBindings {
     /// The action currently bound to `event`, by comparing `event`'s own modifier flags and base
     /// character directly against each binding, rather than going through AppKit's own
