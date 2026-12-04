@@ -86,8 +86,6 @@ public final class Workspace {
     }
 
     public func start() {
-        store.deleteLegacyContentSnapshots()
-
         attentionMonitor.isWatching = { [weak self] tab in
             guard let self else { return false }
             return isApplicationFocused() && tab === tabController.activeTab

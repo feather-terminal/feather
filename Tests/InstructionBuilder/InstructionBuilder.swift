@@ -10,10 +10,6 @@ public func setTimeZoneOffsetSeconds(_ seconds: Int) -> Instruction {
     SetTimeZoneOffsetSecondsInstruction(seconds: seconds)
 }
 
-public func seedLegacyScrollbackLeftover() -> Instruction {
-    SeedLegacyScrollbackLeftoverInstruction()
-}
-
 public func openTab() -> Instruction {
     OpenTabInstruction()
 }
@@ -96,10 +92,6 @@ public func expectTabStartedDirectoriesAtIndex(_ index: Int, equal directories: 
 
 public func expectNoWindowSnapshotsExist() -> Instruction {
     ExpectNoWindowSnapshotsExistInstruction()
-}
-
-public func expectLegacyScrollbackDirectoryWasDeleted() -> Instruction {
-    ExpectLegacyScrollbackDirectoryWasDeletedInstruction()
 }
 
 public func expectMatchesFixture(scenario: String) -> Instruction {

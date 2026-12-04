@@ -315,15 +315,6 @@ struct SnapshotTests {
     }
 
     @Test
-    func startingDeletesAnyLegacyScrollbackLeftOverFromAnOlderVersion() throws {
-        try InstructionRunner.run([
-            seedLegacyScrollbackLeftover(),
-            startApplication(),
-            expectLegacyScrollbackDirectoryWasDeleted()
-        ])
-    }
-
-    @Test
     func theBrowserRestoresTheSelectedWindowOnlyAfterOneIsSelected() throws {
         try InstructionRunner.run([
             startApplication(),

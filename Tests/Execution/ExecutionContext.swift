@@ -129,10 +129,6 @@ private final class InstrumentedStore: SnapshotStoring {
     func removeEmptyTabDirectories() {
         underlyingStore.removeEmptyTabDirectories()
     }
-
-    func deleteLegacyContentSnapshots() {
-        underlyingStore.deleteLegacyContentSnapshots()
-    }
 }
 
 public final class ExecutionContext {
@@ -253,12 +249,6 @@ public final class ExecutionContext {
         workspace.isApplicationFocused = { [weak self] in self?.isApplicationFocused ?? false }
         workspace.onSidebarChanged = { [weak self] rows in self?.sidebarRows = rows }
         workspace.start()
-    }
-
-    public func seedLegacyScrollbackLeftover() {
-        let legacyDirectory = snapshotRootDirectory.appendingPathComponent("tab_content_snapshots")
-        try? FileManager.default.createDirectory(at: legacyDirectory, withIntermediateDirectories: true)
-        try? Data("old scrollback".utf8).write(to: legacyDirectory.appendingPathComponent("leftover.txt"))
     }
 
     public func openTab() {
@@ -519,13 +509,6 @@ public final class ExecutionContext {
         let actual = try session(ofTabAt: index).startedDirectories
         guard actual == expected else {
             throw ExecutionError("expected started directories \(expected) but got \(actual)")
-        }
-    }
-
-    public func assertLegacyScrollbackDirectoryWasDeleted() throws {
-        let legacyDirectory = snapshotRootDirectory.appendingPathComponent("tab_content_snapshots")
-        guard !FileManager.default.fileExists(atPath: legacyDirectory.path) else {
-            throw ExecutionError("expected legacy scrollback directory to be deleted but it still exists")
         }
     }
 
