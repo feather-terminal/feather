@@ -9,6 +9,7 @@ public protocol TerminalSession: AnyObject {
     var isForegroundCommandRunning: Bool { get }
     var onBell: (() -> Void)? { get set }
     var onNotify: ((String) -> Void)? { get set }
+    var onExitCommandTyped: (() -> Void)? { get set }
 
     func startShell(in directory: String)
     func sendLine(_ text: String)

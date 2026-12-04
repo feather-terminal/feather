@@ -73,7 +73,7 @@ struct CodexSnapshotTests {
     }
 
     @Test
-    func recordCodexSessionAcrossHourlySnapshots() throws {
+    func recordCodexSessionAcrossWindowSnapshots() throws {
         try InstructionRunner.run([
             startApplication(),
             openTab(),
