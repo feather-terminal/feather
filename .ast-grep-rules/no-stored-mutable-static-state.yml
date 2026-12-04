@@ -1,0 +1,19 @@
+id: no-stored-mutable-static-state
+language: Swift
+severity: error
+files:
+  - Sources/**/*.swift
+ignores:
+  - Sources/Settings/Theme.swift
+  - Sources/Snapshots/Services/SnapshotLocation.swift
+  - Sources/UIFontPreference/UIFontPreference.swift
+  - Sources/Tuning/Tuning.swift
+message: >-
+  A stored `static var` is process-wide mutable state with no synchronization story. If this
+  is meant to be a persisted setting, back it with a computed property over UserDefaults (see
+  Tuning.swift or UIFontPreference.swift for the existing pattern) instead of a stored static.
+rule:
+  any:
+    - pattern: static var $NAME = $VAL
+    - pattern: 'static var $NAME: $TYPE = $VAL'
+    - pattern: 'static var $NAME: $TYPE'
