@@ -227,7 +227,9 @@ struct TabLifecycleTests {
             expectQuitAccepted(),
             expectConfirmationPrompts([
                 expectConfirmationPrompt(message: "Close Feather?", detail: "2 tabs will be closed.")
-            ])
+            ]),
+            expectTabNamedIsTerminated("Tab 1"),
+            expectTabNamedIsTerminated("Tab 2")
         ])
     }
 

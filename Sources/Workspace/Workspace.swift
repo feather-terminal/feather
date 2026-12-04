@@ -171,7 +171,9 @@ public final class Workspace {
             message: "Close Feather?",
             detail: count == 1 ? "1 tab will be closed." : "\(count) tabs will be closed."
         ) { [weak self] in
-            onDecision(self?.recordWindowSnapshot() ?? false)
+            let recorded = self?.recordWindowSnapshot() ?? false
+            self?.tabController.terminateAllTabs()
+            onDecision(recorded)
         } onCancel: {
             onDecision(false)
         }
@@ -186,6 +188,13 @@ public final class Workspace {
         ) { [weak self] in
             self?.recordWindowSnapshot()
         } onCancel: {}
+    }
+
+    /// Kills every tab's shell (and whatever it's running) immediately, bypassing the usual
+    /// close/quit confirmation and snapshotting — for a termination request that gives us no
+    /// time to ask anything, such as a SIGTERM delivered outside the normal AppKit quit flow.
+    public func terminateAllTabsImmediately() {
+        tabController.terminateAllTabs()
     }
 
     public func stop() {

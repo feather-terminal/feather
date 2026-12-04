@@ -46,6 +46,26 @@ public func requestQuit() -> Instruction {
     RequestQuitInstruction()
 }
 
+public func terminateAllTabsImmediately() -> Instruction {
+    TerminateAllTabsImmediatelyInstruction()
+}
+
+public func startRealProcessTree() -> Instruction {
+    StartRealProcessTreeInstruction()
+}
+
+public func expectRealProcessTreeIsRunning() -> Instruction {
+    ExpectRealProcessTreeIsRunningInstruction()
+}
+
+public func terminateRealProcessTree() -> Instruction {
+    TerminateRealProcessTreeInstruction()
+}
+
+public func expectRealProcessTreeWasTerminated() -> Instruction {
+    ExpectRealProcessTreeWasTerminatedInstruction()
+}
+
 public func advanceClockBySnapshotIntervals(_ count: Int) -> Instruction {
     AdvanceClockInstruction(snapshotIntervals: count)
 }

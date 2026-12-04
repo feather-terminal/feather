@@ -153,4 +153,13 @@ public final class TabController {
         onTabsChanged?()
         onActiveTabChanged?()
     }
+
+    /// Terminates every tab's underlying shell without touching `tabs` or firing change
+    /// callbacks — for app-quit, where the window is about to go away rather than being
+    /// torn down tab by tab, but every spawned process still needs to die with it.
+    public func terminateAllTabs() {
+        for tab in tabs {
+            tab.terminate()
+        }
+    }
 }

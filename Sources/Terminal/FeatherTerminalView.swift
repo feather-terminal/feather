@@ -1,5 +1,6 @@
 import AppKit
 import Carbon.HIToolbox
+import Darwin
 import SwiftTerm
 
 public enum ShiftReturn {
@@ -41,5 +42,31 @@ public final class FeatherTerminalView: LocalProcessTerminalView {
     public override func bell(source: Terminal) {
         onBell?()
         super.bell(source: source)
+    }
+
+    /// `LocalProcess.terminate()` only signals the shell's own pid, so a foreground command the
+    /// shell launched (e.g. a running `claude` session) sits in its own process group and never
+    /// receives that signal — it's reparented to launchd and keeps running after the tab closes.
+    /// Real terminals avoid this by hanging up the whole tty's process tree instead of the shell
+    /// alone; we do the same by signaling the foreground process group (if one is active) as well
+    /// as the shell's own group before falling back to the base implementation. SIGHUP goes first
+    /// to give a well-behaved foreground command (or a shell trap) a chance to react normally to
+    /// what looks like a real hangup; SIGKILL follows immediately after to guarantee the process
+    /// actually dies even if SIGHUP was blocked, trapped, or ignored — the whole point here is no
+    /// orphaned processes, not a graceful exit.
+    public func terminateProcessTree() {
+        defer { terminate() }
+        guard let process, process.shellPid > 0 else { return }
+
+        let shellPid = process.shellPid
+        if process.childfd >= 0 {
+            let foregroundGroup = tcgetpgrp(process.childfd)
+            if foregroundGroup > 0, foregroundGroup != shellPid {
+                killpg(foregroundGroup, SIGHUP)
+                killpg(foregroundGroup, SIGKILL)
+            }
+        }
+        killpg(shellPid, SIGHUP)
+        killpg(shellPid, SIGKILL)
     }
 }

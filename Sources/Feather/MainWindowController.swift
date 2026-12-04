@@ -142,6 +142,10 @@ final class MainWindowController: NSWindowController, NSWindowDelegate {
         workspace.requestQuit(onDecision: onDecision)
     }
 
+    func terminateAllSessionsImmediately() {
+        workspace.terminateAllTabsImmediately()
+    }
+
     @objc private func applicationBecameActive() {
         workspace.applicationBecameActive()
     }

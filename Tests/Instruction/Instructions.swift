@@ -100,6 +100,43 @@ public struct RequestQuitInstruction: Instruction {
     }
 }
 
+public struct TerminateAllTabsImmediatelyInstruction: Instruction {
+    public init() {}
+    public func run(in context: ExecutionContext) throws {
+        context.terminateAllTabsImmediately()
+    }
+}
+
+public struct StartRealProcessTreeInstruction: Instruction {
+    public init() {}
+    @MainActor
+    public func run(in context: ExecutionContext) throws {
+        try context.startRealProcessTree()
+    }
+}
+
+public struct ExpectRealProcessTreeIsRunningInstruction: Instruction {
+    public init() {}
+    public func run(in context: ExecutionContext) throws {
+        try context.assertRealProcessTreeIsRunning()
+    }
+}
+
+public struct TerminateRealProcessTreeInstruction: Instruction {
+    public init() {}
+    @MainActor
+    public func run(in context: ExecutionContext) throws {
+        try context.terminateRealProcessTree()
+    }
+}
+
+public struct ExpectRealProcessTreeWasTerminatedInstruction: Instruction {
+    public init() {}
+    public func run(in context: ExecutionContext) throws {
+        try context.assertRealProcessTreeWasTerminated()
+    }
+}
+
 public struct AdvanceClockInstruction: Instruction {
     let snapshotIntervals: Int
     public init(snapshotIntervals: Int) { self.snapshotIntervals = snapshotIntervals }

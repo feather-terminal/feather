@@ -1,6 +1,7 @@
 import Foundation
 import AppKit
 import Carbon.HIToolbox
+import Darwin
 @testable import Runtime
 @testable import Tuning
 @testable import Confirmations
@@ -175,6 +176,8 @@ public final class ExecutionContext {
     private var settingsViewController: NSViewController?
     private var settingsWindow: NSWindow?
     private var processTerminalView: FeatherTerminalView?
+    private var processTreeTestView: FeatherTerminalView?
+    private var processTreeTestChildPid: pid_t?
     private var testWindow: NSWindow?
     private var lastShiftReturnHandled: Bool?
     private var lastReceivedBytes: [UInt8]?
@@ -319,6 +322,10 @@ public final class ExecutionContext {
 
     public func requestQuit() {
         workspace.requestQuit { [weak self] decision in self?.lastQuitDecision = decision }
+    }
+
+    public func terminateAllTabsImmediately() {
+        workspace.terminateAllTabsImmediately()
     }
 
     public func advanceClock(bySnapshotIntervals count: Int) {
@@ -1887,6 +1894,147 @@ public final class ExecutionContext {
         guard variables.contains("TERM=xterm-256color") else {
             throw ExecutionError("expected TERM=xterm-256color in environment variables")
         }
+    }
+
+    // MARK: - Real Process Tree Tests
+    //
+    // `terminateProcessTree()` has to be proven against a real shell and a real foreground
+    // child process — a fake session can't tell us whether the right OS process groups were
+    // actually signaled, since that's an OS-level fact a mock has no way to model.
+
+    /// Starts a real interactive shell (mirroring how `LiveTerminalSession` starts one) and gets
+    /// it to run a nested command as its current foreground job — a stand-in for a tab running
+    /// an interactive command like `claude`, which sits in its own process group, distinct from
+    /// the shell's.
+    public func startRealProcessTree() throws {
+        let directory = URL(fileURLWithPath: NSTemporaryDirectory())
+            .appendingPathComponent("feather-process-tree-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        let childPidPath = directory.appendingPathComponent("child.pid").path
+
+        // Swift Testing doesn't guarantee this test body runs on the real main thread, but
+        // creating an NSView and starting a process on it does need to be — off the main thread
+        // this intermittently crashes the whole process with AppKit's "unexpected thread"
+        // exception (its input-method/remote-view bridging asserts on it), rather than failing
+        // just this one test.
+        var shellPid: pid_t = 0
+        Self.runOnMainThread {
+            let view = FeatherTerminalView(frame: NSRect(x: 0, y: 0, width: 400, height: 200))
+            self.processTreeTestView = view
+            // `set -m` turns on job control in this non-interactive shell (the same monitor mode
+            // an interactive login shell gets for free), so the nested `sh` below runs as a
+            // genuine foreground job in its own process group — mirroring a real tab running
+            // something like `claude` — without needing to type input into an interactive shell
+            // after the fact and race its startup.
+            view.startProcess(
+                executable: "/bin/bash",
+                args: ["-c", "set -m; sh -c 'echo $$ > \(childPidPath); exec sleep 60'"]
+            )
+            shellPid = view.process?.shellPid ?? 0
+        }
+
+        guard shellPid > 0 else {
+            throw ExecutionError("failed to start the test shell")
+        }
+        try Self.waitUntilRunning(shellPid)
+
+        let childPid = try Self.waitForPid(atPath: childPidPath)
+        try Self.waitUntilRunning(childPid)
+        processTreeTestChildPid = childPid
+    }
+
+    public func assertRealProcessTreeIsRunning() throws {
+        let (shellPid, childPid) = try realProcessTreePids()
+        guard Self.isProcessAlive(shellPid) else {
+            throw ExecutionError("expected test shell \(shellPid) to still be running")
+        }
+        guard Self.isProcessAlive(childPid) else {
+            throw ExecutionError("expected foreground child \(childPid) to still be running")
+        }
+    }
+
+    public func terminateRealProcessTree() throws {
+        guard let view = processTreeTestView else {
+            throw ExecutionError("no real process tree was started")
+        }
+        Self.runOnMainThread {
+            view.terminateProcessTree()
+        }
+    }
+
+    public func assertRealProcessTreeWasTerminated() throws {
+        let (shellPid, childPid) = try realProcessTreePids()
+        try Self.waitUntilTerminated(shellPid)
+        try Self.waitUntilTerminated(childPid)
+    }
+
+    private func realProcessTreePids() throws -> (shellPid: pid_t, childPid: pid_t) {
+        guard let shellPid = processTreeTestView?.process?.shellPid, let childPid = processTreeTestChildPid else {
+            throw ExecutionError("no real process tree was started")
+        }
+        return (shellPid, childPid)
+    }
+
+    private static func waitForPid(atPath path: String, timeout: TimeInterval = 5) throws -> pid_t {
+        let deadline = Date().addingTimeInterval(timeout)
+        while Date() < deadline {
+            if let contents = try? String(contentsOfFile: path, encoding: .utf8),
+               let pid = pid_t(contents.trimmingCharacters(in: .whitespacesAndNewlines)), pid > 0 {
+                return pid
+            }
+            Thread.sleep(forTimeInterval: 0.025)
+        }
+        throw ExecutionError("timeout waiting for child pid file at \(path)")
+    }
+
+    /// `kill(pid, 0)` alone can't tell a truly-running process from a zombie: our test process
+    /// is the real parent of the shell but nothing here pumps the main run loop, so neither
+    /// SwiftTerm's own exit monitor nor anyone else ever calls `waitpid` to reap it — a killed
+    /// process would sit as a zombie (process table entry intact) and `kill(pid, 0)` would keep
+    /// reporting it as alive forever. Reading its BSD process state distinguishes "exited, just
+    /// not yet reaped" (SZOMB) from genuinely still running.
+    private static func isProcessAlive(_ pid: pid_t) -> Bool {
+        guard kill(pid, 0) == 0 else { return false }
+        var info = proc_bsdinfo()
+        let size = Int32(MemoryLayout<proc_bsdinfo>.size)
+        let written = withUnsafeMutablePointer(to: &info) {
+            proc_pidinfo(pid, PROC_PIDTBSDINFO, 0, $0, size)
+        }
+        // `proc_pidinfo` fails with ESRCH specifically for zombies, even though `kill(pid, 0)`
+        // still reports them present (their process-table slot hasn't been reaped yet) — so a
+        // failure here, after `kill` already succeeded, means zombie, not "still running."
+        guard written == size else { return false }
+        let zombieState: UInt32 = 5 // SZOMB, from <sys/proc.h>
+        return info.pbi_status != zombieState
+    }
+
+    /// Swift Testing doesn't guarantee a test body runs on the real OS main thread (only
+    /// `--no-parallel` ordering), but SwiftTerm's view asserts on it in debug builds — so any
+    /// call into it that isn't already provably on the main thread has to be marshaled there.
+    private static func runOnMainThread(_ work: () -> Void) {
+        if Thread.isMainThread {
+            work()
+        } else {
+            DispatchQueue.main.sync(execute: work)
+        }
+    }
+
+    private static func waitUntilRunning(_ pid: pid_t, timeout: TimeInterval = 5) throws {
+        let deadline = Date().addingTimeInterval(timeout)
+        while Date() < deadline {
+            if isProcessAlive(pid) { return }
+            Thread.sleep(forTimeInterval: 0.025)
+        }
+        throw ExecutionError("timeout waiting for process \(pid) to start")
+    }
+
+    private static func waitUntilTerminated(_ pid: pid_t, timeout: TimeInterval = 5) throws {
+        let deadline = Date().addingTimeInterval(timeout)
+        while Date() < deadline {
+            if !isProcessAlive(pid) { return }
+            Thread.sleep(forTimeInterval: 0.025)
+        }
+        throw ExecutionError("timeout waiting for process \(pid) to terminate")
     }
 
     public func feedTerminalWithKittyEnableSequence() throws {

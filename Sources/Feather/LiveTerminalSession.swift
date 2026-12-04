@@ -90,7 +90,7 @@ final class LiveTerminalSession: TerminalSession, TerminalViewProviding {
     }
 
     func terminate() {
-        featherTerminalView.terminate()
+        featherTerminalView.terminateProcessTree()
     }
 }
 
