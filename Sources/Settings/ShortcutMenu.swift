@@ -19,6 +19,18 @@ public enum ShortcutMenu {
         guard let item = NSApp.mainMenu?.deepItem(withIdentifier: identifier(for: action)) else { return }
         apply(ShortcutBindings.binding(for: action), to: item)
     }
+
+    /// Invokes `action`'s menu item directly through the responder chain, the same way AppKit
+    /// would if the item's key equivalent had matched. Used so a shortcut can fire from
+    /// `ShortcutBindings.action(matching:)` without depending on AppKit's own key-equivalent
+    /// matching.
+    @discardableResult
+    public static func trigger(_ action: ShortcutAction) -> Bool {
+        guard let item = NSApp.mainMenu?.deepItem(withIdentifier: identifier(for: action)),
+              let selector = item.action
+        else { return false }
+        return NSApp.sendAction(selector, to: item.target, from: item)
+    }
 }
 
 extension KeyModifiers {
@@ -29,15 +41,6 @@ extension KeyModifiers {
         if contains(.option) { flags.insert(.option) }
         if contains(.control) { flags.insert(.control) }
         return flags
-    }
-
-    init(_ flags: NSEvent.ModifierFlags) {
-        var modifiers: KeyModifiers = []
-        if flags.contains(.command) { modifiers.insert(.command) }
-        if flags.contains(.shift) { modifiers.insert(.shift) }
-        if flags.contains(.option) { modifiers.insert(.option) }
-        if flags.contains(.control) { modifiers.insert(.control) }
-        self = modifiers
     }
 }
 

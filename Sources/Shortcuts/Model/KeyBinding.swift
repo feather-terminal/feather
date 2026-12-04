@@ -1,4 +1,4 @@
-import Foundation
+import AppKit
 
 public struct KeyModifiers: OptionSet, Equatable {
     public let rawValue: Int
@@ -8,6 +8,15 @@ public struct KeyModifiers: OptionSet, Equatable {
     public static let shift = KeyModifiers(rawValue: 1 << 1)
     public static let option = KeyModifiers(rawValue: 1 << 2)
     public static let control = KeyModifiers(rawValue: 1 << 3)
+
+    public init(_ flags: NSEvent.ModifierFlags) {
+        var modifiers: KeyModifiers = []
+        if flags.contains(.command) { modifiers.insert(.command) }
+        if flags.contains(.shift) { modifiers.insert(.shift) }
+        if flags.contains(.option) { modifiers.insert(.option) }
+        if flags.contains(.control) { modifiers.insert(.control) }
+        self = modifiers
+    }
 }
 
 /// A single key plus modifiers, e.g. ⌘T. `key` is the lowercased character a key produces with no

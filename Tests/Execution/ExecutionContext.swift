@@ -1484,6 +1484,40 @@ public final class ExecutionContext {
         }
     }
 
+    /// Builds a synthetic key-down `NSEvent` carrying exactly `characters` as both `characters`
+    /// and `charactersIgnoringModifiers` (there is no dead-key composition involved here) under
+    /// `modifiers`, the way a real key press on some other keyboard layout would — e.g. an AZERTY
+    /// "$" key pressed with no Shift held — and checks which `ShortcutAction`, if any,
+    /// `ShortcutBindings.action(matching:)` reports for it.
+    public func assertActionMatchingEvent(characters: String, modifiers: [String], expectedAction: String?) throws {
+        let flags = try keyModifiers(fromNames: modifiers).nsEventModifierFlags
+        let event = NSEvent.keyEvent(
+            with: .keyDown,
+            location: .zero,
+            modifierFlags: flags,
+            timestamp: 0,
+            windowNumber: 0,
+            context: nil,
+            characters: characters,
+            charactersIgnoringModifiers: characters,
+            isARepeat: false,
+            keyCode: 0
+        )!
+
+        let actualAction = ShortcutBindings.action(matching: event)
+
+        if let expectedAction = expectedAction {
+            let expectedActionEnum = try shortcutAction(forName: expectedAction)
+            guard actualAction == expectedActionEnum else {
+                throw ExecutionError("expected event \"\(characters)\"+\(modifiers) to match \"\(expectedAction)\" but got \(String(describing: actualAction))")
+            }
+        } else {
+            guard actualAction == nil else {
+                throw ExecutionError("expected event \"\(characters)\"+\(modifiers) to match no action but got \(String(describing: actualAction))")
+            }
+        }
+    }
+
     // MARK: - Private
 
     private func shortcutAction(forName name: String) throws -> ShortcutAction {

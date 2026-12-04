@@ -53,4 +53,46 @@ struct ShortcutBindingsTests {
             expectActionBoundToKey(key: "9", modifiers: ["command", "option"], expectedAction: nil, excluding: "newTab")
         ])
     }
+
+    // On AZERTY the "$" key needs no Shift, unlike on a US keyboard, so a binding recorded there
+    // never carries a shift modifier — matching must honor that instead of assuming Shift is
+    // always needed to produce "$".
+    @Test
+    func anEventMatchesABindingRecordedWithoutShiftForAShiftedUSCharacter() throws {
+        try InstructionRunner.run([
+            setShortcutActionBinding("renameTab", key: "$", modifiers: ["command"]),
+            expectActionMatchingEvent(characters: "$", modifiers: ["command"], expectedAction: "renameTab")
+        ])
+    }
+
+    @Test
+    func anEventMissingARequiredModifierDoesNotMatch() throws {
+        try InstructionRunner.run([
+            setShortcutActionBinding("renameTab", key: "$", modifiers: ["command", "shift"]),
+            expectActionMatchingEvent(characters: "$", modifiers: ["command"], expectedAction: nil)
+        ])
+    }
+
+    @Test
+    func anEventWithAnExtraModifierDoesNotMatch() throws {
+        try InstructionRunner.run([
+            setShortcutActionBinding("renameTab", key: "$", modifiers: ["command"]),
+            expectActionMatchingEvent(characters: "$", modifiers: ["command", "shift"], expectedAction: nil)
+        ])
+    }
+
+    @Test
+    func anEventWithNoModifiersNeverMatchesAnything() throws {
+        try InstructionRunner.run([
+            expectActionMatchingEvent(characters: "t", modifiers: [], expectedAction: nil)
+        ])
+    }
+
+    @Test
+    func anUnboundActionIsNeverMatched() throws {
+        try InstructionRunner.run([
+            clearShortcutActionBinding("renameTab"),
+            expectActionMatchingEvent(characters: "r", modifiers: ["command", "shift"], expectedAction: nil)
+        ])
+    }
 }

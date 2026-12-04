@@ -25,7 +25,7 @@ public enum ShortcutAction: String, CaseIterable, Equatable {
         switch self {
         case .newTab: return KeyBinding(key: "t", modifiers: .command)
         case .closeTab: return KeyBinding(key: "w", modifiers: .command)
-        case .renameTab: return KeyBinding(key: "$", modifiers: [.command, .shift])
+        case .renameTab: return KeyBinding(key: "r", modifiers: [.command, .shift])
         case .openSnapshot: return KeyBinding(key: "o", modifiers: .command)
         case .saveSnapshot: return KeyBinding(key: "s", modifiers: .command)
         case .openSettings: return KeyBinding(key: ",", modifiers: .command)

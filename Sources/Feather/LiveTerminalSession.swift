@@ -106,6 +106,11 @@ final class LiveTerminalSessionFactory: TerminalSessionFactory {
         terminalView.nativeForegroundColor = Theme.terminalForeground
         terminalView.nativeBackgroundColor = Theme.terminalBackground
         terminalView.caretColor = Theme.caret
+        // SwiftTerm defaults this to `true`, which hijacks every Option-held keypress into an
+        // ESC-prefixed Meta sequence before macOS's text input system gets a chance to run dead-key
+        // composition. That breaks typing on any layout (AZERTY and most other European ones) where
+        // Option is the modifier used to compose ordinary punctuation like ~, |, @, {, }, [, ].
+        terminalView.optionAsMetaKey = false
         terminalView.getTerminal().changeScrollback(Tuning.scrollbackLines)
         Self.registerNotificationHandlers(on: terminalView)
         return LiveTerminalSession(featherTerminalView: terminalView)
