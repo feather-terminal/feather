@@ -1,6 +1,12 @@
 import AppKit
-import FeatherSettings
-import FeatherCore
+import Settings
+import Runtime
+import TabModel
+import TabController
+import AgentSessions
+import Snapshots
+import Attention
+import Workspace
 
 final class MainWindowController: NSWindowController, NSWindowDelegate {
     private let confirmSheet = ConfirmSheet()
@@ -29,7 +35,7 @@ final class MainWindowController: NSWindowController, NSWindowDelegate {
             clock: clock,
             fallbackDirectory: FileManager.default.homeDirectoryForCurrentUser.path
         )
-        let store = SnapshotStore(rootDirectory: Tuning.snapshotRoot, timeZone: .current)
+        let store = SnapshotStore(rootDirectory: SnapshotLocation.root, timeZone: .current)
         let processTreeReader = LiveProcessTreeReader()
         let claudeSessionReader = ClaudeSessionReader(
             claudeRootDirectory: FileManager.default.homeDirectoryForCurrentUser
@@ -134,6 +140,10 @@ final class MainWindowController: NSWindowController, NSWindowDelegate {
 
     func requestQuit(onDecision: @escaping (Bool) -> Void) {
         workspace.requestQuit(onDecision: onDecision)
+    }
+
+    func terminateAllSessionsImmediately() {
+        workspace.terminateAllTabsImmediately()
     }
 
     @objc private func applicationBecameActive() {

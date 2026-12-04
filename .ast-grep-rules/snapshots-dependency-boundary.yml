@@ -1,0 +1,17 @@
+id: snapshots-dependency-boundary
+language: Swift
+severity: error
+files:
+  - Sources/Snapshots/**/*.swift
+message: >-
+  Snapshots may only depend on ['AgentModel', 'AgentSessions', 'TabModel', 'TabController', 'Tuning', 'Runtime', 'Confirmations'] — found an import outside its
+  declared Package.swift dependencies.
+rule:
+  any:
+    - pattern: "import SidebarModel"
+    - pattern: "import UIFontPreference"
+    - pattern: "import Shortcuts"
+    - pattern: "import Attention"
+    - pattern: "import Workspace"
+    - pattern: "import Terminal"
+    - pattern: "import Settings"

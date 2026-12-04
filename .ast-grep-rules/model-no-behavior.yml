@@ -1,0 +1,10 @@
+id: model-no-behavior
+language: Swift
+severity: error
+files:
+  - Sources/*/Model/**/*.swift
+rule:
+  kind: function_declaration
+message: >-
+  Model files must contain only data (stored/computed properties, initializers) — no methods.
+  Behavior belongs in the matching Services (or top-level) file instead.

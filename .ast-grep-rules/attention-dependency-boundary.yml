@@ -1,0 +1,20 @@
+id: attention-dependency-boundary
+language: Swift
+severity: error
+files:
+  - Sources/Attention/**/*.swift
+message: >-
+  Attention may only depend on ['TabController', 'TabModel', 'Runtime', 'Tuning'] — found an import outside its
+  declared Package.swift dependencies.
+rule:
+  any:
+    - pattern: "import Confirmations"
+    - pattern: "import SidebarModel"
+    - pattern: "import UIFontPreference"
+    - pattern: "import Shortcuts"
+    - pattern: "import AgentModel"
+    - pattern: "import AgentSessions"
+    - pattern: "import Snapshots"
+    - pattern: "import Workspace"
+    - pattern: "import Terminal"
+    - pattern: "import Settings"

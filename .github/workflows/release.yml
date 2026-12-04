@@ -16,6 +16,9 @@ jobs:
         with:
           fetch-depth: 0 # full history, so build-app.sh can compute the version
 
+      - name: Install ast-grep
+        run: brew install ast-grep
+
       - name: Run tests
         run: bash scripts/test.sh
 

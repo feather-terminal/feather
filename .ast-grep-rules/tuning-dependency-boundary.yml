@@ -1,0 +1,24 @@
+id: tuning-dependency-boundary
+language: Swift
+severity: error
+files:
+  - Sources/Tuning/**/*.swift
+message: >-
+  Tuning may only depend on nothing — found an import outside its
+  declared Package.swift dependencies.
+rule:
+  any:
+    - pattern: "import Runtime"
+    - pattern: "import Confirmations"
+    - pattern: "import SidebarModel"
+    - pattern: "import UIFontPreference"
+    - pattern: "import Shortcuts"
+    - pattern: "import AgentModel"
+    - pattern: "import AgentSessions"
+    - pattern: "import TabModel"
+    - pattern: "import TabController"
+    - pattern: "import Snapshots"
+    - pattern: "import Attention"
+    - pattern: "import Workspace"
+    - pattern: "import Terminal"
+    - pattern: "import Settings"

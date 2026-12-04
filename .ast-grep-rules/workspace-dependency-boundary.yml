@@ -1,0 +1,16 @@
+id: workspace-dependency-boundary
+language: Swift
+severity: error
+files:
+  - Sources/Workspace/**/*.swift
+message: >-
+  Workspace may only depend on ['Runtime', 'Tuning', 'Confirmations', 'SidebarModel', 'TabModel', 'TabController', 'Attention', 'Snapshots'] — found an import outside its
+  declared Package.swift dependencies.
+rule:
+  any:
+    - pattern: "import UIFontPreference"
+    - pattern: "import Shortcuts"
+    - pattern: "import AgentModel"
+    - pattern: "import AgentSessions"
+    - pattern: "import Terminal"
+    - pattern: "import Settings"

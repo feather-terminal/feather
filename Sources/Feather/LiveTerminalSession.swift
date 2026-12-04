@@ -1,8 +1,10 @@
 import AppKit
-import FeatherSettings
+import Settings
 import Darwin
-import FeatherCore
-import FeatherTerminal
+import TabModel
+import TabController
+import Tuning
+import Terminal
 import SwiftTerm
 
 protocol TerminalViewProviding {
@@ -88,7 +90,7 @@ final class LiveTerminalSession: TerminalSession, TerminalViewProviding {
     }
 
     func terminate() {
-        featherTerminalView.terminate()
+        featherTerminalView.terminateProcessTree()
     }
 }
 

@@ -1,0 +1,16 @@
+id: test-collections-type-must-end-in-tests
+language: Swift
+severity: error
+files:
+  - Tests/TestCollections/**/*.swift
+rule:
+  kind: class_declaration
+  inside:
+    kind: source_file
+  not:
+    has:
+      field: name
+      regex: Tests$
+message: >-
+  Every top-level type in TestCollections must have a name ending in "Tests" —
+  auxiliary/fixture code belongs in Execution instead.
