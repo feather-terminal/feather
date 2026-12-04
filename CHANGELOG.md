@@ -6,6 +6,11 @@ All notable changes to Feather are documented here. Format follows
 
 ## [Unreleased]
 
+### Removed
+
+- The startup cleanup of the `tab_content_snapshots` directory left over by versions prior to
+  0.4.0, which no longer applies.
+
 ## [0.4.0]
 
 ### Changed
