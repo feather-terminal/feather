@@ -10,10 +10,6 @@ public func setTimeZoneOffsetSeconds(_ seconds: Int) -> Instruction {
     SetTimeZoneOffsetSecondsInstruction(seconds: seconds)
 }
 
-public func seedLegacyScrollbackLeftover() -> Instruction {
-    SeedLegacyScrollbackLeftoverInstruction()
-}
-
 public func openTab() -> Instruction {
     OpenTabInstruction()
 }
@@ -66,10 +62,6 @@ public func expectRealProcessTreeWasTerminated() -> Instruction {
     ExpectRealProcessTreeWasTerminatedInstruction()
 }
 
-public func advanceClockBySnapshotIntervals(_ count: Int) -> Instruction {
-    AdvanceClockInstruction(snapshotIntervals: count)
-}
-
 public func moveTab(fromIndex: Int, toIndex: Int) -> Instruction {
     MoveTabInstruction(fromIndex: fromIndex, toIndex: toIndex)
 }
@@ -96,10 +88,6 @@ public func expectTabStartedDirectoriesAtIndex(_ index: Int, equal directories: 
 
 public func expectNoWindowSnapshotsExist() -> Instruction {
     ExpectNoWindowSnapshotsExistInstruction()
-}
-
-public func expectLegacyScrollbackDirectoryWasDeleted() -> Instruction {
-    ExpectLegacyScrollbackDirectoryWasDeletedInstruction()
 }
 
 public func expectMatchesFixture(scenario: String) -> Instruction {

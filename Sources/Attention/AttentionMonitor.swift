@@ -12,6 +12,7 @@ public final class AttentionMonitor {
     public var isWatching: ((TerminalTab) -> Bool)?
     public var onCommandFinished: ((TerminalTab) -> Void)?
     public var onWentIdle: ((TerminalTab) -> Void)?
+    public var onForegroundCommandsStarted: (([TerminalTab]) -> Void)?
 
     public init(tabController: TabController, clock: Clock) {
         self.tabController = tabController
@@ -30,12 +31,21 @@ public final class AttentionMonitor {
     }
 
     private func poll() {
+        // Collected across the whole tick, rather than reported tab by tab, so a caller that
+        // reacts to a newly started command (e.g. snapshotting the window) sees every tab that
+        // started one in this same tick as a single batch — not as one call per tab, which for a
+        // window with several tabs starting agents at once would mean one redundant snapshot per
+        // tab instead of one for the whole tick.
+        var tabsWithNewForegroundCommand: [TerminalTab] = []
         for tab in tabController.tabs {
-            pollTab(tab)
+            pollTab(tab, tabsWithNewForegroundCommand: &tabsWithNewForegroundCommand)
+        }
+        if !tabsWithNewForegroundCommand.isEmpty {
+            onForegroundCommandsStarted?(tabsWithNewForegroundCommand)
         }
     }
 
-    private func pollTab(_ tab: TerminalTab) {
+    private func pollTab(_ tab: TerminalTab, tabsWithNewForegroundCommand: inout [TerminalTab]) {
         if isWatching?(tab) == true {
             tab.markSeen(at: clock.now())
         }
@@ -45,6 +55,7 @@ public final class AttentionMonitor {
         if tab.session.isForegroundCommandRunning {
             if tab.commandStartedAt == nil {
                 tab.commandStartedAt = clock.now()
+                tabsWithNewForegroundCommand.append(tab)
             }
             pollRunningTab(tab)
             return

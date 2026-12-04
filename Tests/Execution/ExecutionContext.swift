@@ -129,10 +129,6 @@ private final class InstrumentedStore: SnapshotStoring {
     func removeEmptyTabDirectories() {
         underlyingStore.removeEmptyTabDirectories()
     }
-
-    func deleteLegacyContentSnapshots() {
-        underlyingStore.deleteLegacyContentSnapshots()
-    }
 }
 
 public final class ExecutionContext {
@@ -255,12 +251,6 @@ public final class ExecutionContext {
         workspace.start()
     }
 
-    public func seedLegacyScrollbackLeftover() {
-        let legacyDirectory = snapshotRootDirectory.appendingPathComponent("tab_content_snapshots")
-        try? FileManager.default.createDirectory(at: legacyDirectory, withIntermediateDirectories: true)
-        try? Data("old scrollback".utf8).write(to: legacyDirectory.appendingPathComponent("leftover.txt"))
-    }
-
     public func openTab() {
         workspace.openTab()
         if let tab = workspace.tabs.last, let session = tab.session as? FakeTerminalSession {
@@ -282,8 +272,21 @@ public final class ExecutionContext {
 
     public func renameTab(atIndex index: Int, to title: String) throws {
         let tab = try tab(atIndex: index)
+        let previousTabSnapshotCount = store.listTabSnapshots().count
+        let previousWindowSnapshotCount = store.listWindowSnapshots().count
+
         workspace.renameTab(tab, to: title)
         tabIdsBySpawnName[title] = tab.id
+
+        let currentTabSnapshotCount = store.listTabSnapshots().count
+        let currentWindowSnapshotCount = store.listWindowSnapshots().count
+
+        if currentTabSnapshotCount > previousTabSnapshotCount, let tabSnapshot = store.listTabSnapshots().last {
+            lastTabSnapshotId = tabSnapshot.id
+        }
+        if currentWindowSnapshotCount > previousWindowSnapshotCount, let windowSnapshot = store.listWindowSnapshots().last {
+            lastWindowSnapshotId = windowSnapshot.id
+        }
     }
 
     public func answerOpenConfirmation(accept: Bool) throws {
@@ -326,10 +329,6 @@ public final class ExecutionContext {
 
     public func terminateAllTabsImmediately() {
         workspace.terminateAllTabsImmediately()
-    }
-
-    public func advanceClock(bySnapshotIntervals count: Int) {
-        clock.advance(by: Tuning.snapshotInterval * Double(count))
     }
 
     public func moveTab(fromIndex: Int, toIndex: Int) {
@@ -444,19 +443,36 @@ public final class ExecutionContext {
     }
 
     public func advanceClock(byCommandPollIntervals count: Int) {
-        clock.advance(by: Tuning.commandPollInterval * Double(count))
+        advanceClock(byTimeInterval: Tuning.commandPollInterval * Double(count))
     }
 
     public func advanceClock(byAttentionDebounces count: Int) {
-        clock.advance(by: Tuning.attentionDebounce * Double(count))
+        advanceClock(byTimeInterval: Tuning.attentionDebounce * Double(count))
     }
 
     public func advanceClock(byCommandNotifyThresholds count: Int) {
-        clock.advance(by: Tuning.commandNotifyThreshold * Double(count))
+        advanceClock(byTimeInterval: Tuning.commandNotifyThreshold * Double(count))
     }
 
     public func advanceClock(byTimeInterval interval: TimeInterval) {
+        // Routed through here rather than calling `clock.advance` directly so that a poll tick
+        // crossed along the way — e.g. AttentionMonitor noticing an agent just started — still
+        // updates `lastTabSnapshotId`/`lastWindowSnapshotId` for `expectLastTabSnapshot...`/
+        // `expectLastWindowSnapshot...` assertions, the same as `renameTab`/`answerOpenConfirmation`.
+        let previousTabSnapshotCount = store.listTabSnapshots().count
+        let previousWindowSnapshotCount = store.listWindowSnapshots().count
+
         clock.advance(by: interval)
+
+        let currentTabSnapshotCount = store.listTabSnapshots().count
+        let currentWindowSnapshotCount = store.listWindowSnapshots().count
+
+        if currentTabSnapshotCount > previousTabSnapshotCount, let tabSnapshot = store.listTabSnapshots().last {
+            lastTabSnapshotId = tabSnapshot.id
+        }
+        if currentWindowSnapshotCount > previousWindowSnapshotCount, let windowSnapshot = store.listWindowSnapshots().last {
+            lastWindowSnapshotId = windowSnapshot.id
+        }
     }
 
     public func loadSessions() {
@@ -519,13 +535,6 @@ public final class ExecutionContext {
         let actual = try session(ofTabAt: index).startedDirectories
         guard actual == expected else {
             throw ExecutionError("expected started directories \(expected) but got \(actual)")
-        }
-    }
-
-    public func assertLegacyScrollbackDirectoryWasDeleted() throws {
-        let legacyDirectory = snapshotRootDirectory.appendingPathComponent("tab_content_snapshots")
-        guard !FileManager.default.fileExists(atPath: legacyDirectory.path) else {
-            throw ExecutionError("expected legacy scrollback directory to be deleted but it still exists")
         }
     }
 

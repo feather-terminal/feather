@@ -31,13 +31,6 @@ public struct SetTimeZoneOffsetSecondsInstruction: Instruction {
     }
 }
 
-public struct SeedLegacyScrollbackLeftoverInstruction: Instruction {
-    public init() {}
-    public func run(in context: ExecutionContext) throws {
-        context.seedLegacyScrollbackLeftover()
-    }
-}
-
 public struct OpenTabInstruction: Instruction {
     public init() {}
     public func run(in context: ExecutionContext) throws {
@@ -137,14 +130,6 @@ public struct ExpectRealProcessTreeWasTerminatedInstruction: Instruction {
     }
 }
 
-public struct AdvanceClockInstruction: Instruction {
-    let snapshotIntervals: Int
-    public init(snapshotIntervals: Int) { self.snapshotIntervals = snapshotIntervals }
-    public func run(in context: ExecutionContext) throws {
-        context.advanceClock(bySnapshotIntervals: snapshotIntervals)
-    }
-}
-
 public struct MoveTabInstruction: Instruction {
     let fromIndex: Int
     let toIndex: Int
@@ -205,13 +190,6 @@ public struct ExpectNoWindowSnapshotsExistInstruction: Instruction {
     public init() {}
     public func run(in context: ExecutionContext) throws {
         try context.assertNoWindowSnapshotsExist()
-    }
-}
-
-public struct ExpectLegacyScrollbackDirectoryWasDeletedInstruction: Instruction {
-    public init() {}
-    public func run(in context: ExecutionContext) throws {
-        try context.assertLegacyScrollbackDirectoryWasDeleted()
     }
 }
 

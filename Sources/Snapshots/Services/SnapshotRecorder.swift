@@ -22,6 +22,13 @@ public final class SnapshotRecorder {
         self.agentSessionReader = agentSessionReader
     }
 
+    /// Whether this tab's foreground process is currently a resumable Claude/Codex session —
+    /// checked on an agent's startup so callers can snapshot the window right away, instead of
+    /// waiting for the process tree to still contain it later (e.g. at close/quit time).
+    public func hasResumableAgentSession(in tab: TerminalTab) -> Bool {
+        readResumableAgentSession(of: tab, workingDirectory: tab.workingDirectory ?? "") != nil
+    }
+
     @discardableResult
     public func recordTab(_ tab: TerminalTab) throws -> TabSnapshot {
         let workingDirectory = tab.workingDirectory ?? ""
