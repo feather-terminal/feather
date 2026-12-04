@@ -1,0 +1,18 @@
+id: no-raw-io-outside-services
+language: Swift
+severity: error
+files:
+  - Sources/Shortcuts/**/*.swift
+  - Sources/Snapshots/**/*.swift
+ignores:
+  - Sources/Shortcuts/Services/**/*.swift
+  - Sources/Snapshots/Services/**/*.swift
+message: >-
+  This module uses a Model/Services split — raw I/O (FileManager, Process, URLSession,
+  NotificationCenter.default.post) belongs in Services/, not at the module's top level.
+rule:
+  any:
+    - pattern: FileManager.default
+    - pattern: Process()
+    - pattern: 'URLSession.$X'
+    - pattern: NotificationCenter.default.post($$$)
