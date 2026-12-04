@@ -6,6 +6,23 @@ All notable changes to Feather are documented here. Format follows
 
 ## [Unreleased]
 
+## [0.4.0]
+
+### Changed
+
+- Snapshots no longer capture a tab's terminal transcript — only which agent (Claude/Codex) was
+  running, in which directory, under what tab name. Restoring a plain shell tab recreates its
+  name and working directory; restoring an agent tab still resumes/forks the session.
+- "Open Snapshot" now offers two views: Restore Window (as before, minus scrollback, plus an
+  Agent column) and Restore Session — a flat list of every agent session, deduped by session id,
+  most-recently-active first.
+
+### Fixed
+
+- Closing a tab, quitting, or otherwise terminating Feather could leave the shell — and anything
+  it was running in the foreground, like a `claude` session — running in the background
+  indefinitely, orphaned to launchd.
+
 ## [0.3.0]
 
 ### Added
