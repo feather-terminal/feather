@@ -11,5 +11,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Install ast-grep
+        run: brew install ast-grep
+
       - name: Run tests
         run: bash scripts/test.sh

@@ -1,10 +1,11 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
-if command -v ast-grep >/dev/null 2>&1; then
-    ast-grep scan
-else
-    echo "warning: ast-grep not installed — skipping dependency/naming checks" >&2
+if ! command -v ast-grep >/dev/null 2>&1; then
+    echo "error: ast-grep not installed — dependency/naming/architecture checks cannot run" >&2
+    echo "install it with: brew install ast-grep" >&2
+    exit 1
 fi
+ast-grep scan
 bash scripts/check-test-collections-independence.sh
 swift run FeatherCoreTestRunner --no-parallel "$@"
