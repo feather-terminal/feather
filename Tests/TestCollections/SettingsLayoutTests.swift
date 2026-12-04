@@ -18,29 +18,41 @@ struct SettingsLayoutTests {
 
     @Test
     func theSnapshotsTabHasAHitTestableResetButton() throws {
-        try InstructionRunner.run([
-            createSettingsViewController(tabName: "snapshots"),
-            attachSettingsViewControllerToWindow(),
-            expectSettingsViewHeightGreaterThan(Self.minimumSaneHeight),
-            expectSettingsResetButtonIsHitTestable()
-        ])
+        try run(
+            givenWhen(
+                createSettingsViewController(tabName: "snapshots"),
+                attachSettingsViewControllerToWindow()
+            ),
+            then(
+                assertThatSettingsViewHeightGreaterThan(Self.minimumSaneHeight),
+                assertThatSettingsResetButtonIsHitTestable()
+            )
+        )
     }
 
     @Test
     func theKeyboardShortcutsTabHasANonZeroHeight() throws {
-        try InstructionRunner.run([
-            createSettingsViewController(tabName: "keyboardShortcuts"),
-            attachSettingsViewControllerToWindow(),
-            expectSettingsViewHeightGreaterThan(Self.minimumSaneHeight)
-        ])
+        try run(
+            givenWhen(
+                createSettingsViewController(tabName: "keyboardShortcuts"),
+                attachSettingsViewControllerToWindow()
+            ),
+            then(
+                assertThatSettingsViewHeightGreaterThan(Self.minimumSaneHeight)
+            )
+        )
     }
 
     @Test
     func theAppearanceTabHasANonZeroHeight() throws {
-        try InstructionRunner.run([
-            createSettingsViewController(tabName: "appearance"),
-            attachSettingsViewControllerToWindow(),
-            expectSettingsViewHeightGreaterThan(Self.minimumSaneHeight)
-        ])
+        try run(
+            givenWhen(
+                createSettingsViewController(tabName: "appearance"),
+                attachSettingsViewControllerToWindow()
+            ),
+            then(
+                assertThatSettingsViewHeightGreaterThan(Self.minimumSaneHeight)
+            )
+        )
     }
 }

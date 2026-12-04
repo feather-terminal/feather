@@ -6,97 +6,129 @@ import InstructionBuilder
 struct TerminalSearchTests {
     @Test
     func aTermIsCountedAcrossEveryLineItAppearsOn() throws {
-        try InstructionRunner.run([
-            createStandaloneTerminalView(),
-            feedStandaloneTerminalViewWithText("alpha\r\nbeta\r\nalpha\r\n"),
-            openNewSearchSessionOnStandaloneTerminalView(),
-            searchLookFor("alpha"),
-            expectSearchIndexIs(1, totalMatches: 2)
-        ])
+        try run(
+            givenWhen(
+                createStandaloneTerminalView(),
+                feedStandaloneTerminalViewWithText("alpha\r\nbeta\r\nalpha\r\n"),
+                openNewSearchSessionOnStandaloneTerminalView(),
+                searchLookFor("alpha")
+            ),
+            then(
+                assertThatSearchIndexIs(1, totalMatches: 2)
+            )
+        )
     }
 
     @Test
     func steppingForwardMovesToTheNextMatch() throws {
-        try InstructionRunner.run([
-            createStandaloneTerminalView(),
-            feedStandaloneTerminalViewWithText("alpha\r\nbeta\r\nalpha\r\n"),
-            openNewSearchSessionOnStandaloneTerminalView(),
-            searchLookFor("alpha"),
-            searchNext(),
-            expectSearchIndexIs(2, totalMatches: 2)
-        ])
+        try run(
+            givenWhen(
+                createStandaloneTerminalView(),
+                feedStandaloneTerminalViewWithText("alpha\r\nbeta\r\nalpha\r\n"),
+                openNewSearchSessionOnStandaloneTerminalView(),
+                searchLookFor("alpha"),
+                searchNext()
+            ),
+            then(
+                assertThatSearchIndexIs(2, totalMatches: 2)
+            )
+        )
     }
 
     @Test
     func steppingBackwardsReturnsToTheEarlierMatch() throws {
-        try InstructionRunner.run([
-            createStandaloneTerminalView(),
-            feedStandaloneTerminalViewWithText("alpha\r\nbeta\r\nalpha\r\n"),
-            openNewSearchSessionOnStandaloneTerminalView(),
-            searchLookFor("alpha"),
-            searchNext(),
-            searchPrevious(),
-            expectSearchIndexIs(1, totalMatches: 2)
-        ])
+        try run(
+            givenWhen(
+                createStandaloneTerminalView(),
+                feedStandaloneTerminalViewWithText("alpha\r\nbeta\r\nalpha\r\n"),
+                openNewSearchSessionOnStandaloneTerminalView(),
+                searchLookFor("alpha"),
+                searchNext(),
+                searchPrevious()
+            ),
+            then(
+                assertThatSearchIndexIs(1, totalMatches: 2)
+            )
+        )
     }
 
     @Test
     func aTermThatIsNowhereOnScreenReportsNoMatches() throws {
-        try InstructionRunner.run([
-            createStandaloneTerminalView(),
-            feedStandaloneTerminalViewWithText("alpha\r\nbeta\r\n"),
-            openNewSearchSessionOnStandaloneTerminalView(),
-            searchLookFor("gamma"),
-            expectSearchIndexIs(0, totalMatches: 0)
-        ])
+        try run(
+            givenWhen(
+                createStandaloneTerminalView(),
+                feedStandaloneTerminalViewWithText("alpha\r\nbeta\r\n"),
+                openNewSearchSessionOnStandaloneTerminalView(),
+                searchLookFor("gamma")
+            ),
+            then(
+                assertThatSearchIndexIs(0, totalMatches: 0)
+            )
+        )
     }
 
     @Test
     func aFoundMatchIsSelectedInTheTerminal() throws {
-        try InstructionRunner.run([
-            createStandaloneTerminalView(),
-            feedStandaloneTerminalViewWithText("alpha\r\nbeta\r\n"),
-            openNewSearchSessionOnStandaloneTerminalView(),
-            searchLookFor("beta"),
-            expectStandaloneTerminalViewSelectionEquals("beta")
-        ])
+        try run(
+            givenWhen(
+                createStandaloneTerminalView(),
+                feedStandaloneTerminalViewWithText("alpha\r\nbeta\r\n"),
+                openNewSearchSessionOnStandaloneTerminalView(),
+                searchLookFor("beta")
+            ),
+            then(
+                assertThatStandaloneTerminalViewSelectionEquals("beta")
+            )
+        )
     }
 
     @Test
     func endingTheSearchDropsTheHighlight() throws {
-        try InstructionRunner.run([
-            createStandaloneTerminalView(),
-            feedStandaloneTerminalViewWithText("alpha\r\nbeta\r\n"),
-            openNewSearchSessionOnStandaloneTerminalView(),
-            searchLookFor("beta"),
-            searchEnd(),
-            expectStandaloneTerminalViewHasNoActiveSelection()
-        ])
+        try run(
+            givenWhen(
+                createStandaloneTerminalView(),
+                feedStandaloneTerminalViewWithText("alpha\r\nbeta\r\n"),
+                openNewSearchSessionOnStandaloneTerminalView(),
+                searchLookFor("beta"),
+                searchEnd()
+            ),
+            then(
+                assertThatStandaloneTerminalViewHasNoActiveSelection()
+            )
+        )
     }
 
     @Test
     func aSearchPickedBackUpKeepsItsMatchesAndItsHighlight() throws {
-        try InstructionRunner.run([
-            createStandaloneTerminalView(),
-            feedStandaloneTerminalViewWithText("alpha\r\nbeta\r\nalpha\r\n"),
-            openNewSearchSessionOnStandaloneTerminalView(),
-            searchLookFor("alpha"),
-            resumeSearchSessionWithTermOnStandaloneTerminalView("alpha"),
-            expectSearchIndexIs(1, totalMatches: 2),
-            expectStandaloneTerminalViewSelectionEquals("alpha")
-        ])
+        try run(
+            givenWhen(
+                createStandaloneTerminalView(),
+                feedStandaloneTerminalViewWithText("alpha\r\nbeta\r\nalpha\r\n"),
+                openNewSearchSessionOnStandaloneTerminalView(),
+                searchLookFor("alpha"),
+                resumeSearchSessionWithTermOnStandaloneTerminalView("alpha")
+            ),
+            then(
+                assertThatSearchIndexIs(1, totalMatches: 2),
+                assertThatStandaloneTerminalViewSelectionEquals("alpha")
+            )
+        )
     }
 
     @Test
     func aSearchPickedBackUpStepsOnFromTheMatchItLeftOff() throws {
-        try InstructionRunner.run([
-            createStandaloneTerminalView(),
-            feedStandaloneTerminalViewWithText("alpha\r\nbeta\r\nalpha\r\n"),
-            openNewSearchSessionOnStandaloneTerminalView(),
-            searchLookFor("alpha"),
-            resumeSearchSessionWithTermOnStandaloneTerminalView("alpha"),
-            searchNext(),
-            expectSearchIndexIs(2, totalMatches: 2)
-        ])
+        try run(
+            givenWhen(
+                createStandaloneTerminalView(),
+                feedStandaloneTerminalViewWithText("alpha\r\nbeta\r\nalpha\r\n"),
+                openNewSearchSessionOnStandaloneTerminalView(),
+                searchLookFor("alpha"),
+                resumeSearchSessionWithTermOnStandaloneTerminalView("alpha"),
+                searchNext()
+            ),
+            then(
+                assertThatSearchIndexIs(2, totalMatches: 2)
+            )
+        )
     }
 }

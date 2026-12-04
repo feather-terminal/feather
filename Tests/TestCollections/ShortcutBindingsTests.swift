@@ -8,50 +8,70 @@ import InstructionBuilder
 struct ShortcutBindingsTests {
     @Test
     func anActionNeverConfiguredReportsItsDefaultBinding() throws {
-        try InstructionRunner.run([
-            expectShortcutActionBindingIsDefault("newTab")
-        ])
+        try run(
+            then(
+                assertThatShortcutActionBindingIsDefault("newTab")
+            )
+        )
     }
 
     @Test
     func settingABindingIsReadBackByTheSameAction() throws {
-        try InstructionRunner.run([
-            setShortcutActionBinding("newTab", key: "k", modifiers: ["command", "shift"]),
-            expectShortcutActionBinding("newTab", key: "k", modifiers: ["command", "shift"])
-        ])
+        try run(
+            givenWhen(
+                setShortcutActionBinding("newTab", key: "k", modifiers: ["command", "shift"])
+            ),
+            then(
+                assertThatShortcutActionBinding("newTab", key: "k", modifiers: ["command", "shift"])
+            )
+        )
     }
 
     @Test
     func unbindingAnActionReportsNoBindingRatherThanFallingBackToTheDefault() throws {
-        try InstructionRunner.run([
-            clearShortcutActionBinding("closeTab"),
-            expectShortcutActionBindingIsNil("closeTab")
-        ])
+        try run(
+            givenWhen(
+                clearShortcutActionBinding("closeTab")
+            ),
+            then(
+                assertThatShortcutActionBindingIsNil("closeTab")
+            )
+        )
     }
 
     @Test
     func resettingAPreviouslyChangedActionRestoresItsDefault() throws {
-        try InstructionRunner.run([
-            setShortcutActionBinding("openSettings", key: "z", modifiers: ["command"]),
-            resetShortcutActionToDefault("openSettings"),
-            expectShortcutActionBindingIsDefault("openSettings")
-        ])
+        try run(
+            givenWhen(
+                setShortcutActionBinding("openSettings", key: "z", modifiers: ["command"]),
+                resetShortcutActionToDefault("openSettings")
+            ),
+            then(
+                assertThatShortcutActionBindingIsDefault("openSettings")
+            )
+        )
     }
 
     @Test
     func theActionAlreadyUsingABindingIsFoundExcludingTheActionAsking() throws {
-        try InstructionRunner.run([
-            setShortcutActionBinding("newTab", key: "p", modifiers: ["command"]),
-            expectActionBoundToKey(key: "p", modifiers: ["command"], expectedAction: "newTab", excluding: "closeTab"),
-            expectActionBoundToKey(key: "p", modifiers: ["command"], expectedAction: nil, excluding: "newTab")
-        ])
+        try run(
+            givenWhen(
+                setShortcutActionBinding("newTab", key: "p", modifiers: ["command"])
+            ),
+            then(
+                assertThatActionBoundToKey(key: "p", modifiers: ["command"], expectedAction: "newTab", excluding: "closeTab"),
+                assertThatActionBoundToKey(key: "p", modifiers: ["command"], expectedAction: nil, excluding: "newTab")
+            )
+        )
     }
 
     @Test
     func aBindingNobodyUsesReportsNoConflict() throws {
-        try InstructionRunner.run([
-            expectActionBoundToKey(key: "9", modifiers: ["command", "option"], expectedAction: nil, excluding: "newTab")
-        ])
+        try run(
+            then(
+                assertThatActionBoundToKey(key: "9", modifiers: ["command", "option"], expectedAction: nil, excluding: "newTab")
+            )
+        )
     }
 
     // On AZERTY the "$" key needs no Shift, unlike on a US keyboard, so a binding recorded there
@@ -59,40 +79,58 @@ struct ShortcutBindingsTests {
     // always needed to produce "$".
     @Test
     func anEventMatchesABindingRecordedWithoutShiftForAShiftedUSCharacter() throws {
-        try InstructionRunner.run([
-            setShortcutActionBinding("renameTab", key: "$", modifiers: ["command"]),
-            expectActionMatchingEvent(characters: "$", modifiers: ["command"], expectedAction: "renameTab")
-        ])
+        try run(
+            givenWhen(
+                setShortcutActionBinding("renameTab", key: "$", modifiers: ["command"])
+            ),
+            then(
+                assertThatActionMatchingEvent(characters: "$", modifiers: ["command"], expectedAction: "renameTab")
+            )
+        )
     }
 
     @Test
     func anEventMissingARequiredModifierDoesNotMatch() throws {
-        try InstructionRunner.run([
-            setShortcutActionBinding("renameTab", key: "$", modifiers: ["command", "shift"]),
-            expectActionMatchingEvent(characters: "$", modifiers: ["command"], expectedAction: nil)
-        ])
+        try run(
+            givenWhen(
+                setShortcutActionBinding("renameTab", key: "$", modifiers: ["command", "shift"])
+            ),
+            then(
+                assertThatActionMatchingEvent(characters: "$", modifiers: ["command"], expectedAction: nil)
+            )
+        )
     }
 
     @Test
     func anEventWithAnExtraModifierDoesNotMatch() throws {
-        try InstructionRunner.run([
-            setShortcutActionBinding("renameTab", key: "$", modifiers: ["command"]),
-            expectActionMatchingEvent(characters: "$", modifiers: ["command", "shift"], expectedAction: nil)
-        ])
+        try run(
+            givenWhen(
+                setShortcutActionBinding("renameTab", key: "$", modifiers: ["command"])
+            ),
+            then(
+                assertThatActionMatchingEvent(characters: "$", modifiers: ["command", "shift"], expectedAction: nil)
+            )
+        )
     }
 
     @Test
     func anEventWithNoModifiersNeverMatchesAnything() throws {
-        try InstructionRunner.run([
-            expectActionMatchingEvent(characters: "t", modifiers: [], expectedAction: nil)
-        ])
+        try run(
+            then(
+                assertThatActionMatchingEvent(characters: "t", modifiers: [], expectedAction: nil)
+            )
+        )
     }
 
     @Test
     func anUnboundActionIsNeverMatched() throws {
-        try InstructionRunner.run([
-            clearShortcutActionBinding("renameTab"),
-            expectActionMatchingEvent(characters: "r", modifiers: ["command", "shift"], expectedAction: nil)
-        ])
+        try run(
+            givenWhen(
+                clearShortcutActionBinding("renameTab")
+            ),
+            then(
+                assertThatActionMatchingEvent(characters: "r", modifiers: ["command", "shift"], expectedAction: nil)
+            )
+        )
     }
 }

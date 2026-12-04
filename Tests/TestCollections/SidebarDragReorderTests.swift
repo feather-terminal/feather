@@ -11,53 +11,77 @@ import InstructionBuilder
 struct SidebarDragReorderTests {
     @Test
     func draggingARowForwardReportsTheCorrectPostRemovalIndex() throws {
-        try InstructionRunner.run([
-            createSidebarWithRowCount(3),
-            createDraggingInfoForSidebarRowAtIndex(0),
-            acceptSidebarDropAboveRow(2),
-            expectSidebarRowMovedFromTo(0, 1)
-        ])
+        try run(
+            givenWhen(
+                createSidebarWithRowCount(3),
+                createDraggingInfoForSidebarRowAtIndex(0),
+                acceptSidebarDropAboveRow(2)
+            ),
+            then(
+                assertThatSidebarRowMovedFromTo(0, 1)
+            )
+        )
     }
 
     @Test
     func draggingARowBackwardReportsTheProposedRowDirectly() throws {
-        try InstructionRunner.run([
-            createSidebarWithRowCount(3),
-            createDraggingInfoForSidebarRowAtIndex(2),
-            acceptSidebarDropAboveRow(0),
-            expectSidebarRowMovedFromTo(2, 0)
-        ])
+        try run(
+            givenWhen(
+                createSidebarWithRowCount(3),
+                createDraggingInfoForSidebarRowAtIndex(2),
+                acceptSidebarDropAboveRow(0)
+            ),
+            then(
+                assertThatSidebarRowMovedFromTo(2, 0)
+            )
+        )
     }
 
     @Test
     func droppingARowBackOnItsOwnPositionIsRejected() throws {
-        try InstructionRunner.run([
-            createSidebarWithRowCount(3),
-            createDraggingInfoForSidebarRowAtIndex(1),
-            acceptSidebarDropAboveRow(1),
-            expectSidebarRowMovedCallbackNotCalled()
-        ])
+        try run(
+            givenWhen(
+                createSidebarWithRowCount(3),
+                createDraggingInfoForSidebarRowAtIndex(1),
+                acceptSidebarDropAboveRow(1)
+            ),
+            then(
+                assertThatSidebarRowMovedCallbackNotCalled()
+            )
+        )
     }
 
     @Test
     func aDropWithNoPasteboardDataIsRejected() throws {
-        try InstructionRunner.run([
-            createSidebarWithRowCount(3),
-            createEmptySidebarDraggingInfo(),
-            acceptSidebarDropAboveRow(1),
-            expectSidebarRowMovedCallbackNotCalled()
-        ])
+        try run(
+            givenWhen(
+                createSidebarWithRowCount(3),
+                createEmptySidebarDraggingInfo(),
+                acceptSidebarDropAboveRow(1)
+            ),
+            then(
+                assertThatSidebarRowMovedCallbackNotCalled()
+            )
+        )
     }
 
     @Test
     func validateDropAlwaysProposesAMove() throws {
-        try InstructionRunner.run([
-            createSidebarWithRowCount(3),
-            createDraggingInfoForSidebarRowAtIndex(0),
-            validateSidebarDropAboveRow(2),
-            expectSidebarDropValidationReturnsMove(),
-            validateSidebarDropOnRow(2),
-            expectSidebarDropValidationReturnsMove()
-        ])
+        try run(
+            given(
+                createSidebarWithRowCount(3),
+                createDraggingInfoForSidebarRowAtIndex(0),
+                validateSidebarDropAboveRow(2)
+            ),
+            then(
+                assertThatSidebarDropValidationReturnsMove()
+            ),
+            when(
+                validateSidebarDropOnRow(2)
+            ),
+            then(
+                assertThatSidebarDropValidationReturnsMove()
+            )
+        )
     }
 }

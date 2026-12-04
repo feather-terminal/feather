@@ -6,76 +6,102 @@ import InstructionBuilder
 struct ShiftReturnTests {
     @Test
     func shiftReturnReachesTheProcessAsEscapeThenCarriageReturn() async throws {
-        try InstructionRunner.run([
-            createProcessTerminalView(),
-            startProcessInTerminalView(),
-            waitForProcessReadiness(),
-            sendShiftReturnToProcess(),
-            expectProcessReceivedBytes([0x1b, 0x0a])
-        ])
+        try run(
+            givenWhen(
+                createProcessTerminalView(),
+                startProcessInTerminalView(),
+                waitForProcessReadiness(),
+                sendShiftReturnToProcess()
+            ),
+            then(
+                assertThatProcessReceivedBytes([0x1b, 0x0a])
+            )
+        )
     }
 
     @Test
     func theShellIsToldWhichTerminalItIsRunningIn() throws {
-        try InstructionRunner.run([
-            expectTerminalEnvironmentVariablesCorrect()
-        ])
+        try run(
+            then(
+                assertThatTerminalEnvironmentVariablesCorrect()
+            )
+        )
     }
 
     @Test
     func shiftReturnIsLeftToTheTerminalOnceTheKittyProtocolIsOn() throws {
-        try InstructionRunner.run([
-            createStandaloneTerminalView(),
-            feedTerminalWithKittyEnableSequence(),
-            sendShiftReturnToTerminalAndStoreResult(),
-            expectLastShiftReturnWasNotHandled()
-        ])
+        try run(
+            givenWhen(
+                createStandaloneTerminalView(),
+                feedTerminalWithKittyEnableSequence(),
+                sendShiftReturnToTerminalAndStoreResult()
+            ),
+            then(
+                assertThatLastShiftReturnWasNotHandled()
+            )
+        )
     }
 
     @Test
     func plainReturnIsLeftToTheTerminal() throws {
-        try InstructionRunner.run([
-            assertShiftReturnNotPressedWithReturnAlone()
-        ])
+        try run(
+            then(
+                assertShiftReturnNotPressedWithReturnAlone()
+            )
+        )
     }
 
     @Test
     func shiftReturnWithCapsLockOnIsStillShiftReturn() throws {
-        try InstructionRunner.run([
-            assertShiftReturnPressedWithReturnShiftAndCapsLock()
-        ])
+        try run(
+            then(
+                assertShiftReturnPressedWithReturnShiftAndCapsLock()
+            )
+        )
     }
 
     @Test
     func shiftReturnCombinedWithAnotherModifierIsLeftToTheTerminal() throws {
-        try InstructionRunner.run([
-            assertShiftReturnNotPressedWithReturnShiftAndCommand(),
-            assertShiftReturnNotPressedWithReturnShiftAndOption(),
-            assertShiftReturnNotPressedWithReturnShiftAndControl()
-        ])
+        try run(
+            then(
+                assertShiftReturnNotPressedWithReturnShiftAndCommand(),
+                assertShiftReturnNotPressedWithReturnShiftAndOption(),
+                assertShiftReturnNotPressedWithReturnShiftAndControl()
+            )
+        )
     }
 
     @Test
     func shiftOnAnotherKeyIsLeftToTheTerminal() throws {
-        try InstructionRunner.run([
-            assertShiftOnAKeyNotPressed()
-        ])
+        try run(
+            then(
+                assertShiftOnAKeyNotPressed()
+            )
+        )
     }
 
     @Test
     func theFocusedTerminalViewIsFoundThroughTheViewHierarchy() throws {
-        try InstructionRunner.run([
-            createWindowWithTerminalView(),
-            expectFocusedTerminalViewFoundInWindow()
-        ])
+        try run(
+            givenWhen(
+                createWindowWithTerminalView()
+            ),
+            then(
+                assertThatFocusedTerminalViewFoundInWindow()
+            )
+        )
     }
 
     @Test
     func aTerminalViewIsNotFoundWhileATextFieldHasFocus() throws {
-        try InstructionRunner.run([
-            createWindowWithTerminalView(),
-            addTextFieldToWindowAndMakeFirstResponder(),
-            expectFocusedTerminalViewNotFoundInWindow()
-        ])
+        try run(
+            givenWhen(
+                createWindowWithTerminalView(),
+                addTextFieldToWindowAndMakeFirstResponder()
+            ),
+            then(
+                assertThatFocusedTerminalViewNotFoundInWindow()
+            )
+        )
     }
 }

@@ -14,208 +14,298 @@ struct CodexSessionTests {
 
     @Test
     func readDescendantTranscript() throws {
-        try InstructionRunner.run([
-            createCodexRootDirectory(),
-            createCodexTranscriptWithSessionId(Self.sessionId, workingDirectory: Self.workingDirectory, startDate: Self.startDate, source: "cli"),
-            configureCodexProcessOpenFilePathsFor(processId: Self.codexProcessIdentifier, toTranscriptIndices: [0]),
-            configureCodexProcessStartDateFor(processId: Self.codexProcessIdentifier, to: Self.startDate),
-            readCodexSessionBelowShellProcessId(Self.shellProcessIdentifier, workingDirectory: "/different/shell/directory"),
-            expectLastCodexSessionIdEqual(Self.sessionId),
-            expectLastCodexSessionWorkingDirectoryEqual(Self.workingDirectory),
-            expectLastCodexSessionTranscriptPathEqualTranscriptAtIndex(0)
-        ])
+        try run(
+            givenWhen(
+                createCodexRootDirectory(),
+                createCodexTranscriptWithSessionId(Self.sessionId, workingDirectory: Self.workingDirectory, startDate: Self.startDate, source: "cli"),
+                configureCodexProcessOpenFilePathsFor(processId: Self.codexProcessIdentifier, toTranscriptIndices: [0]),
+                configureCodexProcessStartDateFor(processId: Self.codexProcessIdentifier, to: Self.startDate),
+                readCodexSessionBelowShellProcessId(Self.shellProcessIdentifier, workingDirectory: "/different/shell/directory")
+            ),
+            then(
+                assertThatLastCodexSessionIdEqual(Self.sessionId),
+                assertThatLastCodexSessionWorkingDirectoryEqual(Self.workingDirectory),
+                assertThatLastCodexSessionTranscriptPathEqualTranscriptAtIndex(0)
+            )
+        )
     }
 
     @Test
     func ignoresSharedDaemonSessionEvenWhenDirectoryAndStartTimeMatch() throws {
-        try InstructionRunner.run([
-            createCodexRootDirectory(),
-            createCodexTranscriptWithSessionId(Self.sessionId, workingDirectory: Self.workingDirectory, startDate: Self.startDate, source: "vscode", originator: "codex-tui"),
-            configureCodexProcessStartDateFor(processId: Self.codexProcessIdentifier, to: Self.startDate),
-            readCodexSessionBelowShellProcessId(Self.shellProcessIdentifier, workingDirectory: Self.workingDirectory),
-            expectLastCodexSessionIsNil()
-        ])
+        try run(
+            givenWhen(
+                createCodexRootDirectory(),
+                createCodexTranscriptWithSessionId(Self.sessionId, workingDirectory: Self.workingDirectory, startDate: Self.startDate, source: "vscode", originator: "codex-tui"),
+                configureCodexProcessStartDateFor(processId: Self.codexProcessIdentifier, to: Self.startDate),
+                readCodexSessionBelowShellProcessId(Self.shellProcessIdentifier, workingDirectory: Self.workingDirectory)
+            ),
+            then(
+                assertThatLastCodexSessionIsNil()
+            )
+        )
     }
 
     @Test
     func rejectMultipleUnassociatedSessions() throws {
-        try InstructionRunner.run([
-            createCodexRootDirectory(),
-            createCodexTranscriptWithSessionId(Self.sessionId, workingDirectory: Self.workingDirectory, startDate: Self.startDate, source: "cli"),
-            createCodexTranscriptWithSessionId(UUID(), workingDirectory: Self.workingDirectory, startDate: Self.startDate, source: "cli"),
-            configureCodexProcessStartDateFor(processId: Self.codexProcessIdentifier, to: Self.startDate),
-            readCodexSessionBelowShellProcessId(Self.shellProcessIdentifier, workingDirectory: Self.workingDirectory),
-            expectLastCodexSessionIsNil()
-        ])
+        try run(
+            givenWhen(
+                createCodexRootDirectory(),
+                createCodexTranscriptWithSessionId(Self.sessionId, workingDirectory: Self.workingDirectory, startDate: Self.startDate, source: "cli"),
+                createCodexTranscriptWithSessionId(UUID(), workingDirectory: Self.workingDirectory, startDate: Self.startDate, source: "cli"),
+                configureCodexProcessStartDateFor(processId: Self.codexProcessIdentifier, to: Self.startDate),
+                readCodexSessionBelowShellProcessId(Self.shellProcessIdentifier, workingDirectory: Self.workingDirectory)
+            ),
+            then(
+                assertThatLastCodexSessionIsNil()
+            )
+        )
     }
 
     @Test
     func ignoreUnassociatedTranscripts() throws {
-        try InstructionRunner.run([
-            createCodexRootDirectory(),
-            createCodexTranscriptWithSessionId(Self.sessionId, workingDirectory: Self.workingDirectory, startDate: Self.startDate.addingTimeInterval(-60), source: "cli"),
-            createCodexTranscriptWithSessionId(UUID(), workingDirectory: "/other/project", startDate: Self.startDate, source: "cli"),
-            createCodexTranscriptWithSessionId(UUID(), workingDirectory: Self.workingDirectory, startDate: Self.startDate, source: "vscode", originator: "codex-extension"),
-            configureCodexProcessStartDateFor(processId: Self.codexProcessIdentifier, to: Self.startDate),
-            readCodexSessionBelowShellProcessId(Self.shellProcessIdentifier, workingDirectory: Self.workingDirectory),
-            expectLastCodexSessionIsNil(),
-            configureCodexProcessArgumentsFor(processId: Self.codexProcessIdentifier, to: ["zsh"]),
-            createCodexTranscriptWithSessionId(UUID(), workingDirectory: Self.workingDirectory, startDate: Self.startDate, source: "cli"),
-            readCodexSessionBelowShellProcessId(Self.shellProcessIdentifier, workingDirectory: Self.workingDirectory),
-            expectLastCodexSessionIsNil()
-        ])
+        try run(
+            given(
+                createCodexRootDirectory(),
+                createCodexTranscriptWithSessionId(Self.sessionId, workingDirectory: Self.workingDirectory, startDate: Self.startDate.addingTimeInterval(-60), source: "cli"),
+                createCodexTranscriptWithSessionId(UUID(), workingDirectory: "/other/project", startDate: Self.startDate, source: "cli"),
+                createCodexTranscriptWithSessionId(UUID(), workingDirectory: Self.workingDirectory, startDate: Self.startDate, source: "vscode", originator: "codex-extension"),
+                configureCodexProcessStartDateFor(processId: Self.codexProcessIdentifier, to: Self.startDate),
+                readCodexSessionBelowShellProcessId(Self.shellProcessIdentifier, workingDirectory: Self.workingDirectory)
+            ),
+            then(
+                assertThatLastCodexSessionIsNil()
+            ),
+            when(
+                configureCodexProcessArgumentsFor(processId: Self.codexProcessIdentifier, to: ["zsh"]),
+                createCodexTranscriptWithSessionId(UUID(), workingDirectory: Self.workingDirectory, startDate: Self.startDate, source: "cli"),
+                readCodexSessionBelowShellProcessId(Self.shellProcessIdentifier, workingDirectory: Self.workingDirectory)
+            ),
+            then(
+                assertThatLastCodexSessionIsNil()
+            )
+        )
     }
 
     @Test
     func readExplicitlyResumedOldSession() throws {
-        try InstructionRunner.run([
-            createCodexRootDirectory(),
-            createCodexTranscriptWithSessionId(Self.sessionId, workingDirectory: Self.workingDirectory, startDate: Self.startDate.addingTimeInterval(-86400), source: "cli"),
-            configureCodexProcessArgumentsFor(processId: Self.codexProcessIdentifier, to: ["codex", "--no-daemon", "resume", Self.sessionId.uuidString.lowercased()]),
-            configureCodexProcessStartDateFor(processId: Self.codexProcessIdentifier, to: Self.startDate),
-            readCodexSessionBelowShellProcessId(Self.shellProcessIdentifier, workingDirectory: Self.workingDirectory),
-            expectLastCodexSessionIdEqual(Self.sessionId)
-        ])
+        try run(
+            givenWhen(
+                createCodexRootDirectory(),
+                createCodexTranscriptWithSessionId(Self.sessionId, workingDirectory: Self.workingDirectory, startDate: Self.startDate.addingTimeInterval(-86400), source: "cli"),
+                configureCodexProcessArgumentsFor(processId: Self.codexProcessIdentifier, to: ["codex", "--no-daemon", "resume", Self.sessionId.uuidString.lowercased()]),
+                configureCodexProcessStartDateFor(processId: Self.codexProcessIdentifier, to: Self.startDate),
+                readCodexSessionBelowShellProcessId(Self.shellProcessIdentifier, workingDirectory: Self.workingDirectory)
+            ),
+            then(
+                assertThatLastCodexSessionIdEqual(Self.sessionId)
+            )
+        )
     }
 
     @Test
     func retainForkParentUntilChildTranscriptOpens() throws {
-        try InstructionRunner.run([
-            createCodexRootDirectory(),
-            createCodexTranscriptWithSessionId(Self.sessionId, workingDirectory: Self.workingDirectory, startDate: Self.startDate.addingTimeInterval(-86400), source: "cli"),
-            configureCodexProcessArgumentsFor(processId: Self.codexProcessIdentifier, to: ["codex", "fork", "--no-daemon", Self.sessionId.uuidString.lowercased()]),
-            configureCodexProcessStartDateFor(processId: Self.codexProcessIdentifier, to: Self.startDate),
-            readCodexSessionBelowShellProcessId(Self.shellProcessIdentifier, workingDirectory: Self.workingDirectory),
-            expectLastCodexSessionIdEqual(Self.sessionId),
-            createCodexTranscriptWithSessionId(Self.forkSessionId, workingDirectory: Self.workingDirectory, startDate: Self.startDate.addingTimeInterval(7200), source: "cli"),
-            readCodexSessionBelowShellProcessId(Self.shellProcessIdentifier, workingDirectory: Self.workingDirectory),
-            expectLastCodexSessionIdEqual(Self.sessionId),
-            configureCodexProcessOpenFilePathsFor(processId: Self.codexProcessIdentifier, toTranscriptIndices: [1]),
-            readCodexSessionBelowShellProcessId(Self.shellProcessIdentifier, workingDirectory: Self.workingDirectory),
-            expectLastCodexSessionIdEqual(Self.forkSessionId),
-            configureCodexProcessTreeDescendantsOf(shellProcessId: Self.shellProcessIdentifier, to: []),
-            readCodexSessionBelowShellProcessId(Self.shellProcessIdentifier, workingDirectory: Self.workingDirectory),
-            expectLastCodexSessionIsNil()
-        ])
+        try run(
+            given(
+                createCodexRootDirectory(),
+                createCodexTranscriptWithSessionId(Self.sessionId, workingDirectory: Self.workingDirectory, startDate: Self.startDate.addingTimeInterval(-86400), source: "cli"),
+                configureCodexProcessArgumentsFor(processId: Self.codexProcessIdentifier, to: ["codex", "fork", "--no-daemon", Self.sessionId.uuidString.lowercased()]),
+                configureCodexProcessStartDateFor(processId: Self.codexProcessIdentifier, to: Self.startDate),
+                readCodexSessionBelowShellProcessId(Self.shellProcessIdentifier, workingDirectory: Self.workingDirectory)
+            ),
+            then(
+                assertThatLastCodexSessionIdEqual(Self.sessionId)
+            ),
+            when(
+                createCodexTranscriptWithSessionId(Self.forkSessionId, workingDirectory: Self.workingDirectory, startDate: Self.startDate.addingTimeInterval(7200), source: "cli"),
+                readCodexSessionBelowShellProcessId(Self.shellProcessIdentifier, workingDirectory: Self.workingDirectory)
+            ),
+            then(
+                assertThatLastCodexSessionIdEqual(Self.sessionId)
+            ),
+            when(
+                configureCodexProcessOpenFilePathsFor(processId: Self.codexProcessIdentifier, toTranscriptIndices: [1]),
+                readCodexSessionBelowShellProcessId(Self.shellProcessIdentifier, workingDirectory: Self.workingDirectory)
+            ),
+            then(
+                assertThatLastCodexSessionIdEqual(Self.forkSessionId)
+            ),
+            when(
+                configureCodexProcessTreeDescendantsOf(shellProcessId: Self.shellProcessIdentifier, to: []),
+                readCodexSessionBelowShellProcessId(Self.shellProcessIdentifier, workingDirectory: Self.workingDirectory)
+            ),
+            then(
+                assertThatLastCodexSessionIsNil()
+            )
+        )
     }
 
     @Test
     func rejectMalformedOrReplacedTranscripts() throws {
-        try InstructionRunner.run([
-            createCodexRootDirectory(),
-            createCodexTranscriptWithSessionId(Self.sessionId, workingDirectory: Self.workingDirectory, startDate: Self.startDate, source: "cli"),
-            configureCodexProcessOpenFilePathsFor(processId: Self.codexProcessIdentifier, toTranscriptIndices: [0]),
-            configureCodexProcessStartDateFor(processId: Self.codexProcessIdentifier, to: Self.startDate),
-            readCodexSessionBelowShellProcessId(Self.shellProcessIdentifier, workingDirectory: Self.workingDirectory),
-            expectLastCodexSessionIdEqual(Self.sessionId),
-            expectCodexReaderHasTranscriptForLastSession(),
-            overwriteCodexTranscriptFileAtIndex(0),
-            expectCodexReaderDoesNotHaveTranscriptForLastSession(),
-            expectReadingCodexSessionBelowShellProcessIdIsNil(Self.shellProcessIdentifier, workingDirectory: Self.workingDirectory),
-            overwriteCodexTranscriptAtFileIndex(0, withNewFile: UUID(), workingDirectory: Self.workingDirectory, startDate: Self.startDate, source: "cli", originator: nil),
-            expectCodexReaderDoesNotHaveTranscriptForLastSession()
-        ])
+        try run(
+            given(
+                createCodexRootDirectory(),
+                createCodexTranscriptWithSessionId(Self.sessionId, workingDirectory: Self.workingDirectory, startDate: Self.startDate, source: "cli"),
+                configureCodexProcessOpenFilePathsFor(processId: Self.codexProcessIdentifier, toTranscriptIndices: [0]),
+                configureCodexProcessStartDateFor(processId: Self.codexProcessIdentifier, to: Self.startDate),
+                readCodexSessionBelowShellProcessId(Self.shellProcessIdentifier, workingDirectory: Self.workingDirectory)
+            ),
+            then(
+                assertThatLastCodexSessionIdEqual(Self.sessionId),
+                assertThatCodexReaderHasTranscriptForLastSession()
+            ),
+            when(
+                overwriteCodexTranscriptFileAtIndex(0)
+            ),
+            then(
+                assertThatCodexReaderDoesNotHaveTranscriptForLastSession(),
+                assertThatReadingCodexSessionBelowShellProcessIdIsNil(Self.shellProcessIdentifier, workingDirectory: Self.workingDirectory)
+            ),
+            when(
+                overwriteCodexTranscriptAtFileIndex(0, withNewFile: UUID(), workingDirectory: Self.workingDirectory, startDate: Self.startDate, source: "cli", originator: nil)
+            ),
+            then(
+                assertThatCodexReaderDoesNotHaveTranscriptForLastSession()
+            )
+        )
     }
 
     @Test
     func readEditorOriginatedTranscriptOpenedByStandaloneCodex() throws {
-        try InstructionRunner.run([
-            createCodexRootDirectory(),
-            createCodexTranscriptWithSessionId(Self.sessionId, workingDirectory: Self.workingDirectory, startDate: Self.startDate, source: "vscode", originator: "codex-tui"),
-            configureCodexProcessArgumentsFor(processId: Self.codexProcessIdentifier, to: ["codex", "--no-daemon"]),
-            configureCodexProcessOpenFilePathsFor(processId: Self.codexProcessIdentifier, toTranscriptIndices: [0]),
-            configureCodexProcessStartDateFor(processId: Self.codexProcessIdentifier, to: Self.startDate),
-            readCodexSessionBelowShellProcessId(Self.shellProcessIdentifier, workingDirectory: Self.workingDirectory),
-            expectLastCodexSessionIdEqual(Self.sessionId)
-        ])
+        try run(
+            givenWhen(
+                createCodexRootDirectory(),
+                createCodexTranscriptWithSessionId(Self.sessionId, workingDirectory: Self.workingDirectory, startDate: Self.startDate, source: "vscode", originator: "codex-tui"),
+                configureCodexProcessArgumentsFor(processId: Self.codexProcessIdentifier, to: ["codex", "--no-daemon"]),
+                configureCodexProcessOpenFilePathsFor(processId: Self.codexProcessIdentifier, toTranscriptIndices: [0]),
+                configureCodexProcessStartDateFor(processId: Self.codexProcessIdentifier, to: Self.startDate),
+                readCodexSessionBelowShellProcessId(Self.shellProcessIdentifier, workingDirectory: Self.workingDirectory)
+            ),
+            then(
+                assertThatLastCodexSessionIdEqual(Self.sessionId)
+            )
+        )
     }
 
     @Test
     func rejectDaemonForkAndResumeArgumentsWithoutOpenTranscript() throws {
-        try InstructionRunner.run([
-            createCodexRootDirectory(),
-            createCodexTranscriptWithSessionId(Self.sessionId, workingDirectory: Self.workingDirectory, startDate: Self.startDate, source: "cli"),
-            configureCodexProcessStartDateFor(processId: Self.codexProcessIdentifier, to: Self.startDate),
-            configureCodexProcessArgumentsFor(processId: Self.codexProcessIdentifier, to: ["codex", "fork", Self.sessionId.uuidString]),
-            readCodexSessionBelowShellProcessId(Self.shellProcessIdentifier, workingDirectory: Self.workingDirectory),
-            expectLastCodexSessionIsNil(),
-            configureCodexProcessArgumentsFor(processId: Self.codexProcessIdentifier, to: ["codex", "resume", Self.sessionId.uuidString]),
-            readCodexSessionBelowShellProcessId(Self.shellProcessIdentifier, workingDirectory: Self.workingDirectory),
-            expectLastCodexSessionIsNil()
-        ])
+        try run(
+            given(
+                createCodexRootDirectory(),
+                createCodexTranscriptWithSessionId(Self.sessionId, workingDirectory: Self.workingDirectory, startDate: Self.startDate, source: "cli"),
+                configureCodexProcessStartDateFor(processId: Self.codexProcessIdentifier, to: Self.startDate),
+                configureCodexProcessArgumentsFor(processId: Self.codexProcessIdentifier, to: ["codex", "fork", Self.sessionId.uuidString]),
+                readCodexSessionBelowShellProcessId(Self.shellProcessIdentifier, workingDirectory: Self.workingDirectory)
+            ),
+            then(
+                assertThatLastCodexSessionIsNil()
+            ),
+            when(
+                configureCodexProcessArgumentsFor(processId: Self.codexProcessIdentifier, to: ["codex", "resume", Self.sessionId.uuidString]),
+                readCodexSessionBelowShellProcessId(Self.shellProcessIdentifier, workingDirectory: Self.workingDirectory)
+            ),
+            then(
+                assertThatLastCodexSessionIsNil()
+            )
+        )
     }
 
     @Test
     func rejectAmbiguousOpenTranscripts() throws {
-        try InstructionRunner.run([
-            createCodexRootDirectory(),
-            createCodexTranscriptWithSessionId(Self.sessionId, workingDirectory: Self.workingDirectory, startDate: Self.startDate, source: "cli"),
-            createCodexTranscriptWithSessionId(UUID(), workingDirectory: Self.workingDirectory, startDate: Self.startDate, source: "cli"),
-            configureCodexProcessOpenFilePathsFor(processId: Self.codexProcessIdentifier, toTranscriptIndices: [0, 1]),
-            configureCodexProcessArgumentsFor(processId: Self.codexProcessIdentifier, to: ["codex", "fork", "--no-daemon", Self.sessionId.uuidString]),
-            configureCodexProcessStartDateFor(processId: Self.codexProcessIdentifier, to: Self.startDate),
-            readCodexSessionBelowShellProcessId(Self.shellProcessIdentifier, workingDirectory: Self.workingDirectory),
-            expectLastCodexSessionIsNil()
-        ])
+        try run(
+            givenWhen(
+                createCodexRootDirectory(),
+                createCodexTranscriptWithSessionId(Self.sessionId, workingDirectory: Self.workingDirectory, startDate: Self.startDate, source: "cli"),
+                createCodexTranscriptWithSessionId(UUID(), workingDirectory: Self.workingDirectory, startDate: Self.startDate, source: "cli"),
+                configureCodexProcessOpenFilePathsFor(processId: Self.codexProcessIdentifier, toTranscriptIndices: [0, 1]),
+                configureCodexProcessArgumentsFor(processId: Self.codexProcessIdentifier, to: ["codex", "fork", "--no-daemon", Self.sessionId.uuidString]),
+                configureCodexProcessStartDateFor(processId: Self.codexProcessIdentifier, to: Self.startDate),
+                readCodexSessionBelowShellProcessId(Self.shellProcessIdentifier, workingDirectory: Self.workingDirectory)
+            ),
+            then(
+                assertThatLastCodexSessionIsNil()
+            )
+        )
     }
 
     @Test
     func deduplicateOpenTranscriptsAndIgnoreSubagents() throws {
-        try InstructionRunner.run([
-            createCodexRootDirectory(),
-            createCodexTranscriptWithSessionId(Self.sessionId, workingDirectory: Self.workingDirectory, startDate: Self.startDate, source: "cli"),
-            createCodexTranscriptWithSessionId(Self.subagentSessionId, workingDirectory: Self.workingDirectory, startDate: Self.startDate, source: "cli"),
-            mutateLastCodexTranscriptAsSubagentForkedFromSessionAtIndex(0),
-            configureCodexProcessTreeDescendantsOf(shellProcessId: Self.shellProcessIdentifier, to: [801, 802]),
-            configureCodexProcessOpenFilePathsFor(processId: 801, toTranscriptIndices: [0, 1]),
-            configureCodexProcessOpenFilePathsFor(processId: 802, toTranscriptIndices: [0]),
-            configureCodexProcessArgumentsFor(processId: 802, to: ["codex", "app-server"]),
-            configureCodexProcessStartDateFor(processId: 801, to: Self.startDate),
-            configureCodexProcessStartDateFor(processId: 802, to: Self.startDate),
-            readCodexSessionBelowShellProcessId(Self.shellProcessIdentifier, workingDirectory: Self.workingDirectory),
-            expectLastCodexSessionIdEqual(Self.sessionId)
-        ])
+        try run(
+            givenWhen(
+                createCodexRootDirectory(),
+                createCodexTranscriptWithSessionId(Self.sessionId, workingDirectory: Self.workingDirectory, startDate: Self.startDate, source: "cli"),
+                createCodexTranscriptWithSessionId(Self.subagentSessionId, workingDirectory: Self.workingDirectory, startDate: Self.startDate, source: "cli"),
+                mutateLastCodexTranscriptAsSubagentForkedFromSessionAtIndex(0),
+                configureCodexProcessTreeDescendantsOf(shellProcessId: Self.shellProcessIdentifier, to: [801, 802]),
+                configureCodexProcessOpenFilePathsFor(processId: 801, toTranscriptIndices: [0, 1]),
+                configureCodexProcessOpenFilePathsFor(processId: 802, toTranscriptIndices: [0]),
+                configureCodexProcessArgumentsFor(processId: 802, to: ["codex", "app-server"]),
+                configureCodexProcessStartDateFor(processId: 801, to: Self.startDate),
+                configureCodexProcessStartDateFor(processId: 802, to: Self.startDate),
+                readCodexSessionBelowShellProcessId(Self.shellProcessIdentifier, workingDirectory: Self.workingDirectory)
+            ),
+            then(
+                assertThatLastCodexSessionIdEqual(Self.sessionId)
+            )
+        )
     }
 
     @Test
     func ignoreTranscriptOpenedByUnrelatedCommand() throws {
-        try InstructionRunner.run([
-            createCodexRootDirectory(),
-            createCodexTranscriptWithSessionId(Self.sessionId, workingDirectory: Self.workingDirectory, startDate: Self.startDate, source: "cli"),
-            configureCodexProcessArgumentsFor(processId: Self.codexProcessIdentifier, to: ["/bin/cat"]),
-            configureCodexProcessOpenFilePathsFor(processId: Self.codexProcessIdentifier, toTranscriptIndices: [0]),
-            configureCodexProcessStartDateFor(processId: Self.codexProcessIdentifier, to: Self.startDate),
-            readCodexSessionBelowShellProcessId(Self.shellProcessIdentifier, workingDirectory: Self.workingDirectory),
-            expectLastCodexSessionIsNil()
-        ])
+        try run(
+            givenWhen(
+                createCodexRootDirectory(),
+                createCodexTranscriptWithSessionId(Self.sessionId, workingDirectory: Self.workingDirectory, startDate: Self.startDate, source: "cli"),
+                configureCodexProcessArgumentsFor(processId: Self.codexProcessIdentifier, to: ["/bin/cat"]),
+                configureCodexProcessOpenFilePathsFor(processId: Self.codexProcessIdentifier, toTranscriptIndices: [0]),
+                configureCodexProcessStartDateFor(processId: Self.codexProcessIdentifier, to: Self.startDate),
+                readCodexSessionBelowShellProcessId(Self.shellProcessIdentifier, workingDirectory: Self.workingDirectory)
+            ),
+            then(
+                assertThatLastCodexSessionIsNil()
+            )
+        )
     }
 
     @Test
     func rejectInvalidShellProcessIdentifiers() throws {
-        try InstructionRunner.run([
-            createCodexRootDirectory(),
-            createCodexTranscriptWithSessionId(Self.sessionId, workingDirectory: Self.workingDirectory, startDate: Self.startDate, source: "cli"),
-            configureCodexProcessOpenFilePathsFor(processId: Self.codexProcessIdentifier, toTranscriptIndices: [0]),
-            configureCodexProcessTreeDescendantsOf(shellProcessId: 0, to: [Self.codexProcessIdentifier]),
-            configureCodexProcessStartDateFor(processId: Self.codexProcessIdentifier, to: Self.startDate),
-            readCodexSessionBelowShellProcessId(0, workingDirectory: Self.workingDirectory),
-            expectLastCodexSessionIsNil(),
-            configureCodexProcessTreeDescendantsOf(shellProcessId: -1, to: [Self.codexProcessIdentifier]),
-            readCodexSessionBelowShellProcessId(-1, workingDirectory: Self.workingDirectory),
-            expectLastCodexSessionIsNil()
-        ])
+        try run(
+            given(
+                createCodexRootDirectory(),
+                createCodexTranscriptWithSessionId(Self.sessionId, workingDirectory: Self.workingDirectory, startDate: Self.startDate, source: "cli"),
+                configureCodexProcessOpenFilePathsFor(processId: Self.codexProcessIdentifier, toTranscriptIndices: [0]),
+                configureCodexProcessTreeDescendantsOf(shellProcessId: 0, to: [Self.codexProcessIdentifier]),
+                configureCodexProcessStartDateFor(processId: Self.codexProcessIdentifier, to: Self.startDate),
+                readCodexSessionBelowShellProcessId(0, workingDirectory: Self.workingDirectory)
+            ),
+            then(
+                assertThatLastCodexSessionIsNil()
+            ),
+            when(
+                configureCodexProcessTreeDescendantsOf(shellProcessId: -1, to: [Self.codexProcessIdentifier]),
+                readCodexSessionBelowShellProcessId(-1, workingDirectory: Self.workingDirectory)
+            ),
+            then(
+                assertThatLastCodexSessionIsNil()
+            )
+        )
     }
 
     @Test
     func readLiveProcessArgumentsAndOpenFiles() throws {
-        try InstructionRunner.run([
-            createCodexRootDirectory(),
-            createCodexTranscriptWithSessionId(Self.sessionId, workingDirectory: Self.workingDirectory, startDate: Self.startDate, source: "cli"),
-            openLastCodexTranscriptFileForReading(),
-            readCodexSessionWithLiveProcessTreeBelowCurrentProcess(workingDirectory: Self.workingDirectory),
-            expectLiveProcessTreeReaderHasNonEmptyArgumentsForCurrentProcess(),
-            expectLiveProcessTreeReaderHasOpenFileMatchingLastCodexTranscript(),
-            closeOpenedCodexTranscriptFile()
-        ])
+        try run(
+            given(
+                createCodexRootDirectory(),
+                createCodexTranscriptWithSessionId(Self.sessionId, workingDirectory: Self.workingDirectory, startDate: Self.startDate, source: "cli"),
+                openLastCodexTranscriptFileForReading(),
+                readCodexSessionWithLiveProcessTreeBelowCurrentProcess(workingDirectory: Self.workingDirectory)
+            ),
+            then(
+                assertThatLiveProcessTreeReaderHasNonEmptyArgumentsForCurrentProcess(),
+                assertThatLiveProcessTreeReaderHasOpenFileMatchingLastCodexTranscript()
+            ),
+            when(
+                closeOpenedCodexTranscriptFile()
+            )
+        )
     }
 }

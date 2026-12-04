@@ -1,0 +1,21 @@
+id: instruction-type-must-end-in-instruction
+language: Swift
+severity: error
+files:
+  - Tests/Instruction/**/*.swift
+rule:
+  kind: class_declaration
+  has:
+    stopBy: end
+    kind: inheritance_specifier
+    has:
+      stopBy: end
+      kind: type_identifier
+      regex: ^(ActionInstruction|AssertionInstruction|InstructionSectionInstruction)$
+  not:
+    has:
+      field: name
+      regex: Instruction$
+message: >-
+  Every instruction type must have a name ending in "Instruction" — the suffix is
+  how a step is recognised as part of the DSL.
