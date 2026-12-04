@@ -181,10 +181,7 @@ let package = Package(
         .target(
             name: "TestCollections",
             dependencies: [
-                "Runtime", "Tuning", "Confirmations", "SidebarModel", "UIFontPreference", "Shortcuts",
-                "AgentModel", "AgentSessions", "TabModel", "TabController", "Snapshots", "Attention", "Workspace",
-                "Terminal", "Settings",
-                "Execution", "InstructionRunner", "InstructionBuilder"
+                "InstructionRunner", "InstructionBuilder"
             ],
             path: "Tests/TestCollections",
             swiftSettings: [
