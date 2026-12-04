@@ -21,6 +21,7 @@ struct CodexSnapshotTests {
             expectLastTabSnapshotHasCodexSessionWithId(Self.sessionId, workingDirectory: Self.workingDirectory, transcriptPath: Self.transcriptPath),
             expectLastTabSnapshotClaudeSessionIsNil(),
             restoreTabFromLastSnapshot(),
+            expectTabAtIndexHasResumeCommandEqual(0, to: "cd /Users/tester/projects/feather && codex fork --no-daemon 874c2fd1-6528-4160-8452-d655ecd863cc"),
             expectTabAtIndexIsAwaitingFirstVisit(0),
             expectTabSentLinesAtIndex(0, equal: [
                 "cd /Users/tester/projects/feather && codex fork --no-daemon 874c2fd1-6528-4160-8452-d655ecd863cc"
