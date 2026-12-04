@@ -1644,7 +1644,7 @@ public final class ExecutionContext {
         }
         let actualSelection = view.getSelection()
         guard actualSelection == expectedText else {
-            throw ExecutionError("expected selection \"\(expectedText)\" but got \"\(actualSelection)\"")
+            throw ExecutionError("expected selection \"\(expectedText)\" but got \"\(actualSelection ?? "nil")\"")
         }
     }
 

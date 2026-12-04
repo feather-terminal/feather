@@ -15,36 +15,38 @@ let package = Package(
 
         .target(
             name: "Runtime",
-            swiftSettings: [.swiftLanguageMode(.v5), .unsafeFlags(["-enable-testing"], .when(configuration: .debug))]
+            swiftSettings: [.swiftLanguageMode(.v5), .unsafeFlags(["-enable-testing"], .when(configuration: .debug)), .unsafeFlags(["-warnings-as-errors"])]
         ),
         .target(
             name: "Tuning",
-            swiftSettings: [.swiftLanguageMode(.v5), .unsafeFlags(["-enable-testing"], .when(configuration: .debug))]
+            swiftSettings: [.swiftLanguageMode(.v5), .unsafeFlags(["-enable-testing"], .when(configuration: .debug)), .unsafeFlags(["-warnings-as-errors"])]
         ),
         .target(
             name: "Confirmations",
-            swiftSettings: [.swiftLanguageMode(.v5), .unsafeFlags(["-enable-testing"], .when(configuration: .debug))]
+            swiftSettings: [.swiftLanguageMode(.v5), .unsafeFlags(["-enable-testing"], .when(configuration: .debug)), .unsafeFlags(["-warnings-as-errors"])]
         ),
         .target(
             name: "SidebarModel",
-            swiftSettings: [.swiftLanguageMode(.v5), .unsafeFlags(["-enable-testing"], .when(configuration: .debug))]
+            swiftSettings: [.swiftLanguageMode(.v5), .unsafeFlags(["-enable-testing"], .when(configuration: .debug)), .unsafeFlags(["-warnings-as-errors"])]
         ),
         .target(
             name: "UIFontPreference",
-            swiftSettings: [.swiftLanguageMode(.v5), .unsafeFlags(["-enable-testing"], .when(configuration: .debug))]
+            swiftSettings: [.swiftLanguageMode(.v5), .unsafeFlags(["-enable-testing"], .when(configuration: .debug)), .unsafeFlags(["-warnings-as-errors"])]
         ),
         .target(
             name: "Shortcuts",
             swiftSettings: [
                 .swiftLanguageMode(.v5),
-                .unsafeFlags(["-enable-testing"], .when(configuration: .debug))
+                .unsafeFlags(["-enable-testing"], .when(configuration: .debug)),
+                .unsafeFlags(["-warnings-as-errors"])
             ]
         ),
         .target(
             name: "AgentModel",
             swiftSettings: [
                 .swiftLanguageMode(.v5),
-                .unsafeFlags(["-enable-testing"], .when(configuration: .debug))
+                .unsafeFlags(["-enable-testing"], .when(configuration: .debug)),
+                .unsafeFlags(["-warnings-as-errors"])
             ]
         ),
 
@@ -55,7 +57,8 @@ let package = Package(
             dependencies: ["AgentModel"],
             swiftSettings: [
                 .swiftLanguageMode(.v5),
-                .unsafeFlags(["-enable-testing"], .when(configuration: .debug))
+                .unsafeFlags(["-enable-testing"], .when(configuration: .debug)),
+                .unsafeFlags(["-warnings-as-errors"])
             ]
         ),
 
@@ -66,7 +69,8 @@ let package = Package(
             dependencies: ["AgentModel", "Tuning"],
             swiftSettings: [
                 .swiftLanguageMode(.v5),
-                .unsafeFlags(["-enable-testing"], .when(configuration: .debug))
+                .unsafeFlags(["-enable-testing"], .when(configuration: .debug)),
+                .unsafeFlags(["-warnings-as-errors"])
             ]
         ),
         .target(
@@ -74,7 +78,8 @@ let package = Package(
             dependencies: ["Runtime", "TabModel"],
             swiftSettings: [
                 .swiftLanguageMode(.v5),
-                .unsafeFlags(["-enable-testing"], .when(configuration: .debug))
+                .unsafeFlags(["-enable-testing"], .when(configuration: .debug)),
+                .unsafeFlags(["-warnings-as-errors"])
             ]
         ),
 
@@ -85,7 +90,8 @@ let package = Package(
             dependencies: ["AgentModel", "AgentSessions", "TabModel", "TabController", "Tuning", "Runtime", "Confirmations"],
             swiftSettings: [
                 .swiftLanguageMode(.v5),
-                .unsafeFlags(["-enable-testing"], .when(configuration: .debug))
+                .unsafeFlags(["-enable-testing"], .when(configuration: .debug)),
+                .unsafeFlags(["-warnings-as-errors"])
             ]
         ),
 
@@ -96,7 +102,8 @@ let package = Package(
             dependencies: ["TabController", "TabModel", "Runtime", "Tuning"],
             swiftSettings: [
                 .swiftLanguageMode(.v5),
-                .unsafeFlags(["-enable-testing"], .when(configuration: .debug))
+                .unsafeFlags(["-enable-testing"], .when(configuration: .debug)),
+                .unsafeFlags(["-warnings-as-errors"])
             ]
         ),
         .target(
@@ -106,7 +113,8 @@ let package = Package(
             ],
             swiftSettings: [
                 .swiftLanguageMode(.v5),
-                .unsafeFlags(["-enable-testing"], .when(configuration: .debug))
+                .unsafeFlags(["-enable-testing"], .when(configuration: .debug)),
+                .unsafeFlags(["-warnings-as-errors"])
             ]
         ),
 
@@ -117,7 +125,8 @@ let package = Package(
             dependencies: ["SwiftTerm"],
             swiftSettings: [
                 .swiftLanguageMode(.v5),
-                .unsafeFlags(["-enable-testing"], .when(configuration: .debug))
+                .unsafeFlags(["-enable-testing"], .when(configuration: .debug)),
+                .unsafeFlags(["-warnings-as-errors"])
             ]
         ),
         .target(
@@ -125,7 +134,8 @@ let package = Package(
             dependencies: ["Shortcuts", "SidebarModel", "UIFontPreference", "Snapshots", "Tuning"],
             swiftSettings: [
                 .swiftLanguageMode(.v5),
-                .unsafeFlags(["-enable-testing"], .when(configuration: .debug))
+                .unsafeFlags(["-enable-testing"], .when(configuration: .debug)),
+                .unsafeFlags(["-warnings-as-errors"])
             ]
         ),
 
@@ -138,7 +148,7 @@ let package = Package(
                 "AgentModel", "AgentSessions", "TabModel", "TabController", "Snapshots", "Attention", "Workspace",
                 "Terminal", "Settings", "SwiftTerm"
             ],
-            swiftSettings: [.swiftLanguageMode(.v5)]
+            swiftSettings: [.swiftLanguageMode(.v5), .unsafeFlags(["-warnings-as-errors"])]
         ),
 
         // MARK: - DSL test infrastructure
@@ -146,7 +156,7 @@ let package = Package(
         .target(
             name: "InstructionInput",
             path: "Tests/InstructionInput",
-            swiftSettings: [.swiftLanguageMode(.v5)]
+            swiftSettings: [.swiftLanguageMode(.v5), .unsafeFlags(["-warnings-as-errors"])]
         ),
         .target(
             name: "Execution",
@@ -158,25 +168,25 @@ let package = Package(
             ],
             path: "Tests/Execution",
             exclude: ["output"],
-            swiftSettings: [.swiftLanguageMode(.v5)]
+            swiftSettings: [.swiftLanguageMode(.v5), .unsafeFlags(["-warnings-as-errors"])]
         ),
         .target(
             name: "Instruction",
             dependencies: ["InstructionInput", "Execution"],
             path: "Tests/Instruction",
-            swiftSettings: [.swiftLanguageMode(.v5)]
+            swiftSettings: [.swiftLanguageMode(.v5), .unsafeFlags(["-warnings-as-errors"])]
         ),
         .target(
             name: "InstructionRunner",
             dependencies: ["Instruction", "Execution"],
             path: "Tests/InstructionRunner",
-            swiftSettings: [.swiftLanguageMode(.v5)]
+            swiftSettings: [.swiftLanguageMode(.v5), .unsafeFlags(["-warnings-as-errors"])]
         ),
         .target(
             name: "InstructionBuilder",
             dependencies: ["Instruction", "InstructionInput"],
             path: "Tests/InstructionBuilder",
-            swiftSettings: [.swiftLanguageMode(.v5)]
+            swiftSettings: [.swiftLanguageMode(.v5), .unsafeFlags(["-warnings-as-errors"])]
         ),
         .target(
             name: "TestCollections",
@@ -186,7 +196,8 @@ let package = Package(
             path: "Tests/TestCollections",
             swiftSettings: [
                 .swiftLanguageMode(.v5),
-                .unsafeFlags(["-F", commandLineToolsFrameworks, "-enable-testing"])
+                .unsafeFlags(["-F", commandLineToolsFrameworks, "-enable-testing"]),
+                .unsafeFlags(["-warnings-as-errors"])
             ],
             linkerSettings: [
                 .unsafeFlags(["-F", commandLineToolsFrameworks])
@@ -198,7 +209,8 @@ let package = Package(
             path: "Tests/FeatherCoreTestRunner",
             swiftSettings: [
                 .swiftLanguageMode(.v5),
-                .unsafeFlags(["-F", commandLineToolsFrameworks])
+                .unsafeFlags(["-F", commandLineToolsFrameworks]),
+                .unsafeFlags(["-warnings-as-errors"])
             ],
             linkerSettings: [
                 .unsafeFlags([
