@@ -31,13 +31,6 @@ public struct SetTimeZoneOffsetSecondsInstruction: Instruction {
     }
 }
 
-public struct SeedLegacyScrollbackLeftoverInstruction: Instruction {
-    public init() {}
-    public func run(in context: ExecutionContext) throws {
-        context.seedLegacyScrollbackLeftover()
-    }
-}
-
 public struct OpenTabInstruction: Instruction {
     public init() {}
     public func run(in context: ExecutionContext) throws {
@@ -197,13 +190,6 @@ public struct ExpectNoWindowSnapshotsExistInstruction: Instruction {
     public init() {}
     public func run(in context: ExecutionContext) throws {
         try context.assertNoWindowSnapshotsExist()
-    }
-}
-
-public struct ExpectLegacyScrollbackDirectoryWasDeletedInstruction: Instruction {
-    public init() {}
-    public func run(in context: ExecutionContext) throws {
-        try context.assertLegacyScrollbackDirectoryWasDeleted()
     }
 }
 

@@ -20,13 +20,11 @@ public protocol SnapshotStoring: AnyObject {
 
     func deleteSnapshot(at reference: SnapshotReference) throws
     func removeEmptyTabDirectories()
-    func deleteLegacyContentSnapshots()
 }
 
 public final class SnapshotStore: SnapshotStoring {
     private static let windowSnapshotsDirectoryName = "window_snapshots"
     private static let tabSnapshotsDirectoryName = "tab_snapshots"
-    private static let legacyContentSnapshotsDirectoryName = "tab_content_snapshots"
     private static let snapshotPathExtension = "json"
 
     private let rootDirectory: URL
@@ -58,10 +56,6 @@ public final class SnapshotStore: SnapshotStoring {
 
     private var tabSnapshotsDirectory: URL {
         rootDirectory.appendingPathComponent(Self.tabSnapshotsDirectoryName)
-    }
-
-    private var legacyContentSnapshotsDirectory: URL {
-        rootDirectory.appendingPathComponent(Self.legacyContentSnapshotsDirectoryName)
     }
 
     public func listWindowSnapshots() -> [SnapshotReference] {
@@ -142,12 +136,6 @@ public final class SnapshotStore: SnapshotStoring {
             for directory in childDirectories(of: tabSnapshotsDirectory) where childURLs(of: directory).isEmpty {
                 try? fileManager.removeItem(at: directory)
             }
-        }
-    }
-
-    public func deleteLegacyContentSnapshots() {
-        locked {
-            try? fileManager.removeItem(at: legacyContentSnapshotsDirectory)
         }
     }
 
