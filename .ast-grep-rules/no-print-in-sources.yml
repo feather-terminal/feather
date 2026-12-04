@@ -1,0 +1,13 @@
+id: no-print-in-sources
+language: Swift
+severity: error
+files:
+  - Sources/**/*.swift
+message: >-
+  Sources must not call print/debugPrint/NSLog — the app has no logging seam for them to
+  go through. Remove the call, or add a real logger if diagnostics are genuinely needed.
+rule:
+  any:
+    - pattern: print($$$)
+    - pattern: debugPrint($$$)
+    - pattern: NSLog($$$)
