@@ -66,10 +66,6 @@ public func expectRealProcessTreeWasTerminated() -> Instruction {
     ExpectRealProcessTreeWasTerminatedInstruction()
 }
 
-public func advanceClockBySnapshotIntervals(_ count: Int) -> Instruction {
-    AdvanceClockInstruction(snapshotIntervals: count)
-}
-
 public func moveTab(fromIndex: Int, toIndex: Int) -> Instruction {
     MoveTabInstruction(fromIndex: fromIndex, toIndex: toIndex)
 }

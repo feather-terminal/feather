@@ -2,8 +2,7 @@ import AppKit
 import Tuning
 import Snapshots
 
-/// Content of the "Snapshots" settings tab: where snapshots are stored, and whether Feather takes
-/// one automatically every hour.
+/// Content of the "Snapshots" settings tab: where snapshots are stored.
 public final class SnapshotsSettingsViewController: NSViewController {
     public init() {
         super.init(nibName: nil, bundle: nil)
@@ -21,12 +20,6 @@ public final class SnapshotsSettingsViewController: NSViewController {
         target: self,
         action: #selector(resetToDefault)
     )
-    private lazy var automaticSnapshotsCheckbox = NSButton(
-        checkboxWithTitle: "Take a snapshot automatically every hour",
-        target: self,
-        action: #selector(toggleAutomaticSnapshots)
-    )
-
     override public func loadView() {
         view = NSView()
 
@@ -50,16 +43,8 @@ public final class SnapshotsSettingsViewController: NSViewController {
         pathRow.orientation = .horizontal
         pathRow.spacing = Theme.settingsSpacing
 
-        let automaticHeading = NSTextField(labelWithString: "Automatic Snapshots")
-        automaticHeading.font = Theme.uiFontBold
-        automaticSnapshotsCheckbox.font = Theme.uiFont
-
-        let note = NSTextField(wrappingLabelWithString: "Changes take effect the next time Feather starts.")
-        note.font = Theme.uiFont(ofSize: 11)
-        note.textColor = .secondaryLabelColor
-
         let stack = NSStackView(views: [
-            locationHeading, pathRow, automaticHeading, automaticSnapshotsCheckbox, note
+            locationHeading, pathRow
         ])
         stack.orientation = .vertical
         stack.alignment = .leading
@@ -78,8 +63,7 @@ public final class SnapshotsSettingsViewController: NSViewController {
             stack.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             stack.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             bottom,
-            pathRow.widthAnchor.constraint(equalTo: stack.widthAnchor),
-            note.widthAnchor.constraint(equalTo: stack.widthAnchor)
+            pathRow.widthAnchor.constraint(equalTo: stack.widthAnchor)
         ])
     }
 
@@ -91,7 +75,6 @@ public final class SnapshotsSettingsViewController: NSViewController {
     private func render() {
         pathField.stringValue = SnapshotLocation.root.path
         resetButton.isEnabled = SnapshotLocation.override != nil
-        automaticSnapshotsCheckbox.state = Tuning.automaticSnapshotsEnabled ? .on : .off
     }
 
     @objc private func choose() {
@@ -113,9 +96,5 @@ public final class SnapshotsSettingsViewController: NSViewController {
     @objc private func resetToDefault() {
         SnapshotLocation.override = nil
         render()
-    }
-
-    @objc private func toggleAutomaticSnapshots() {
-        Tuning.automaticSnapshotsEnabled = automaticSnapshotsCheckbox.state == .on
     }
 }
