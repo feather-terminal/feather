@@ -9,25 +9,35 @@ import InstructionBuilder
 struct UIFontPreferenceTests {
     @Test
     func noOverrideMeansNil() throws {
-        try InstructionRunner.run([
-            expectUIFontPreferenceOverrideIsNil()
-        ])
+        try run(
+            then(
+                assertThatUIFontPreferenceOverrideIsNil()
+            )
+        )
     }
 
     @Test
     func settingAnOverrideIsReadBack() throws {
-        try InstructionRunner.run([
-            setUIFontPreferenceOverride(name: "Helvetica-Bold", size: 15),
-            expectUIFontPreferenceOverride(name: "Helvetica-Bold", size: 15)
-        ])
+        try run(
+            givenWhen(
+                setUIFontPreferenceOverride(name: "Helvetica-Bold", size: 15)
+            ),
+            then(
+                assertThatUIFontPreferenceOverride(name: "Helvetica-Bold", size: 15)
+            )
+        )
     }
 
     @Test
     func clearingAPreviouslySetOverrideReturnsNilAgain() throws {
-        try InstructionRunner.run([
-            setUIFontPreferenceOverride(name: "Helvetica-Bold", size: 15),
-            clearUIFontPreferenceOverride(),
-            expectUIFontPreferenceOverrideIsNil()
-        ])
+        try run(
+            givenWhen(
+                setUIFontPreferenceOverride(name: "Helvetica-Bold", size: 15),
+                clearUIFontPreferenceOverride()
+            ),
+            then(
+                assertThatUIFontPreferenceOverrideIsNil()
+            )
+        )
     }
 }

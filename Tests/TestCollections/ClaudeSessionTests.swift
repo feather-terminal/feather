@@ -13,106 +13,130 @@ struct ClaudeSessionTests {
 
     @Test
     func aRegisteredSessionIsFoundWhenTheProcessStartedWhenTheRegistrySaysInUniversalTime() throws {
-        try InstructionRunner.run([
-            createClaudeRootDirectory(),
-            createRegistryEntryInClaudeRootFor(
-                processIdentifier: Self.claudeProcessIdentifier,
-                sessionId: Self.sessionId,
-                workingDirectory: Self.workingDirectory,
-                processStartDate: "Wed Sep 23 11:49:26 2026"
+        try run(
+            givenWhen(
+                createClaudeRootDirectory(),
+                createRegistryEntryInClaudeRootFor(
+                    processIdentifier: Self.claudeProcessIdentifier,
+                    sessionId: Self.sessionId,
+                    workingDirectory: Self.workingDirectory,
+                    processStartDate: "Wed Sep 23 11:49:26 2026"
+                ),
+                createTranscriptInClaudeRootFor(sessionId: Self.sessionId, inWorkingDirectory: Self.workingDirectory),
+                configureProcessTreeDescendantsOf(shellProcessId: Self.shellProcessIdentifier, to: [Self.claudeProcessIdentifier]),
+                configureProcessStartDateFor(processId: Self.claudeProcessIdentifier, to: Self.processStartDate),
+                readClaudeSessionBelowShellProcessId(Self.shellProcessIdentifier, workingDirectory: Self.workingDirectory)
             ),
-            createTranscriptInClaudeRootFor(sessionId: Self.sessionId, inWorkingDirectory: Self.workingDirectory),
-            configureProcessTreeDescendantsOf(shellProcessId: Self.shellProcessIdentifier, to: [Self.claudeProcessIdentifier]),
-            configureProcessStartDateFor(processId: Self.claudeProcessIdentifier, to: Self.processStartDate),
-            readClaudeSessionBelowShellProcessId(Self.shellProcessIdentifier, workingDirectory: Self.workingDirectory),
-            expectLastClaudeSessionIdEqual(Self.sessionId),
-            expectLastClaudeSessionWorkingDirectoryEqual(Self.workingDirectory)
-        ])
+            then(
+                assertThatLastClaudeSessionIdEqual(Self.sessionId),
+                assertThatLastClaudeSessionWorkingDirectoryEqual(Self.workingDirectory)
+            )
+        )
     }
 
     @Test
     func aRegisteredSessionThatWroteNoTranscriptIsPassedOverForOneThatDid() throws {
         let sessionWithATranscript = "1f1b1f6c-0000-4000-8000-000000000001"
-        try InstructionRunner.run([
-            createClaudeRootDirectory(),
-            createRegistryEntryInClaudeRootFor(
-                processIdentifier: Self.claudeProcessIdentifier,
-                sessionId: Self.sessionId,
-                workingDirectory: Self.workingDirectory,
-                processStartDate: "Wed Sep 23 11:49:26 2026"
+        try run(
+            givenWhen(
+                createClaudeRootDirectory(),
+                createRegistryEntryInClaudeRootFor(
+                    processIdentifier: Self.claudeProcessIdentifier,
+                    sessionId: Self.sessionId,
+                    workingDirectory: Self.workingDirectory,
+                    processStartDate: "Wed Sep 23 11:49:26 2026"
+                ),
+                createRegistryEntryInClaudeRootFor(
+                    processIdentifier: Self.otherClaudeProcessIdentifier,
+                    sessionId: sessionWithATranscript,
+                    workingDirectory: Self.workingDirectory,
+                    processStartDate: "Wed Sep 23 11:49:26 2026"
+                ),
+                createTranscriptInClaudeRootFor(sessionId: sessionWithATranscript, inWorkingDirectory: Self.workingDirectory),
+                configureProcessTreeDescendantsOf(shellProcessId: Self.shellProcessIdentifier, to: [Self.claudeProcessIdentifier, Self.otherClaudeProcessIdentifier]),
+                configureProcessStartDateFor(processId: Self.claudeProcessIdentifier, to: Self.processStartDate),
+                configureProcessStartDateFor(processId: Self.otherClaudeProcessIdentifier, to: Self.processStartDate),
+                readClaudeSessionBelowShellProcessId(Self.shellProcessIdentifier, workingDirectory: Self.workingDirectory)
             ),
-            createRegistryEntryInClaudeRootFor(
-                processIdentifier: Self.otherClaudeProcessIdentifier,
-                sessionId: sessionWithATranscript,
-                workingDirectory: Self.workingDirectory,
-                processStartDate: "Wed Sep 23 11:49:26 2026"
-            ),
-            createTranscriptInClaudeRootFor(sessionId: sessionWithATranscript, inWorkingDirectory: Self.workingDirectory),
-            configureProcessTreeDescendantsOf(shellProcessId: Self.shellProcessIdentifier, to: [Self.claudeProcessIdentifier, Self.otherClaudeProcessIdentifier]),
-            configureProcessStartDateFor(processId: Self.claudeProcessIdentifier, to: Self.processStartDate),
-            configureProcessStartDateFor(processId: Self.otherClaudeProcessIdentifier, to: Self.processStartDate),
-            readClaudeSessionBelowShellProcessId(Self.shellProcessIdentifier, workingDirectory: Self.workingDirectory),
-            expectLastClaudeSessionIdEqual(sessionWithATranscript)
-        ])
+            then(
+                assertThatLastClaudeSessionIdEqual(sessionWithATranscript)
+            )
+        )
     }
 
     @Test
     func aRegisteredSessionWithNoTranscriptIsReportedWhenNoOtherSessionHasOne() throws {
-        try InstructionRunner.run([
-            createClaudeRootDirectory(),
-            createRegistryEntryInClaudeRootFor(
-                processIdentifier: Self.claudeProcessIdentifier,
-                sessionId: Self.sessionId,
-                workingDirectory: Self.workingDirectory,
-                processStartDate: "Wed Sep 23 11:49:26 2026"
+        try run(
+            givenWhen(
+                createClaudeRootDirectory(),
+                createRegistryEntryInClaudeRootFor(
+                    processIdentifier: Self.claudeProcessIdentifier,
+                    sessionId: Self.sessionId,
+                    workingDirectory: Self.workingDirectory,
+                    processStartDate: "Wed Sep 23 11:49:26 2026"
+                ),
+                configureProcessTreeDescendantsOf(shellProcessId: Self.shellProcessIdentifier, to: [Self.claudeProcessIdentifier]),
+                configureProcessStartDateFor(processId: Self.claudeProcessIdentifier, to: Self.processStartDate),
+                readClaudeSessionBelowShellProcessId(Self.shellProcessIdentifier, workingDirectory: Self.workingDirectory)
             ),
-            configureProcessTreeDescendantsOf(shellProcessId: Self.shellProcessIdentifier, to: [Self.claudeProcessIdentifier]),
-            configureProcessStartDateFor(processId: Self.claudeProcessIdentifier, to: Self.processStartDate),
-            readClaudeSessionBelowShellProcessId(Self.shellProcessIdentifier, workingDirectory: Self.workingDirectory),
-            expectLastClaudeSessionIdEqual(Self.sessionId),
-            expectLastClaudeSessionWithoutTranscript()
-        ])
+            then(
+                assertThatLastClaudeSessionIdEqual(Self.sessionId),
+                assertThatLastClaudeSessionWithoutTranscript()
+            )
+        )
     }
 
     @Test
     func aRegisteredSessionIsIgnoredWhenTheProcessStartedAtAnotherTime() throws {
-        try InstructionRunner.run([
-            createClaudeRootDirectory(),
-            createRegistryEntryInClaudeRootFor(
-                processIdentifier: Self.claudeProcessIdentifier,
-                sessionId: Self.sessionId,
-                workingDirectory: Self.workingDirectory,
-                processStartDate: "Wed Sep 23 09:49:26 2026"
+        try run(
+            givenWhen(
+                createClaudeRootDirectory(),
+                createRegistryEntryInClaudeRootFor(
+                    processIdentifier: Self.claudeProcessIdentifier,
+                    sessionId: Self.sessionId,
+                    workingDirectory: Self.workingDirectory,
+                    processStartDate: "Wed Sep 23 09:49:26 2026"
+                ),
+                configureProcessTreeDescendantsOf(shellProcessId: Self.shellProcessIdentifier, to: [Self.claudeProcessIdentifier]),
+                configureProcessStartDateFor(processId: Self.claudeProcessIdentifier, to: Self.processStartDate),
+                readClaudeSessionBelowShellProcessId(Self.shellProcessIdentifier, workingDirectory: Self.workingDirectory)
             ),
-            configureProcessTreeDescendantsOf(shellProcessId: Self.shellProcessIdentifier, to: [Self.claudeProcessIdentifier]),
-            configureProcessStartDateFor(processId: Self.claudeProcessIdentifier, to: Self.processStartDate),
-            readClaudeSessionBelowShellProcessId(Self.shellProcessIdentifier, workingDirectory: Self.workingDirectory),
-            expectLastClaudeSessionIsNil()
-        ])
+            then(
+                assertThatLastClaudeSessionIsNil()
+            )
+        )
     }
 
     @Test
     func anUnregisteredSessionIsFoundByTheBirthDateOfItsEnvironmentDirectory() throws {
-        try InstructionRunner.run([
-            createClaudeRootDirectory(),
-            createSessionEnvironmentDirectoryInClaudeRootFor(sessionId: Self.sessionId),
-            createTranscriptInClaudeRootFor(sessionId: Self.sessionId, inWorkingDirectory: Self.workingDirectory),
-            configureProcessTreeDescendantsOf(shellProcessId: Self.shellProcessIdentifier, to: [Self.claudeProcessIdentifier]),
-            configureProcessStartDateFor(processId: Self.claudeProcessIdentifier, to: Date()),
-            readClaudeSessionBelowShellProcessId(Self.shellProcessIdentifier, workingDirectory: Self.workingDirectory),
-            expectLastClaudeSessionIdEqual(Self.sessionId)
-        ])
+        try run(
+            givenWhen(
+                createClaudeRootDirectory(),
+                createSessionEnvironmentDirectoryInClaudeRootFor(sessionId: Self.sessionId),
+                createTranscriptInClaudeRootFor(sessionId: Self.sessionId, inWorkingDirectory: Self.workingDirectory),
+                configureProcessTreeDescendantsOf(shellProcessId: Self.shellProcessIdentifier, to: [Self.claudeProcessIdentifier]),
+                configureProcessStartDateFor(processId: Self.claudeProcessIdentifier, to: Date()),
+                readClaudeSessionBelowShellProcessId(Self.shellProcessIdentifier, workingDirectory: Self.workingDirectory)
+            ),
+            then(
+                assertThatLastClaudeSessionIdEqual(Self.sessionId)
+            )
+        )
     }
 
     @Test
     func anUnregisteredSessionWithNoTranscriptIsNotGuessedAt() throws {
-        try InstructionRunner.run([
-            createClaudeRootDirectory(),
-            createSessionEnvironmentDirectoryInClaudeRootFor(sessionId: Self.sessionId),
-            configureProcessTreeDescendantsOf(shellProcessId: Self.shellProcessIdentifier, to: [Self.claudeProcessIdentifier]),
-            configureProcessStartDateFor(processId: Self.claudeProcessIdentifier, to: Date()),
-            readClaudeSessionBelowShellProcessId(Self.shellProcessIdentifier, workingDirectory: Self.workingDirectory),
-            expectLastClaudeSessionIsNil()
-        ])
+        try run(
+            givenWhen(
+                createClaudeRootDirectory(),
+                createSessionEnvironmentDirectoryInClaudeRootFor(sessionId: Self.sessionId),
+                configureProcessTreeDescendantsOf(shellProcessId: Self.shellProcessIdentifier, to: [Self.claudeProcessIdentifier]),
+                configureProcessStartDateFor(processId: Self.claudeProcessIdentifier, to: Date()),
+                readClaudeSessionBelowShellProcessId(Self.shellProcessIdentifier, workingDirectory: Self.workingDirectory)
+            ),
+            then(
+                assertThatLastClaudeSessionIsNil()
+            )
+        )
     }
 }

@@ -2,367 +2,399 @@ import Foundation
 import Instruction
 import InstructionInput
 
-public func startApplication() -> Instruction {
+public func given(_ actions: ActionInstruction...) -> ActionListInstruction {
+    ActionListInstruction(actions)
+}
+
+public func given(_ actions: [ActionInstruction]) -> ActionListInstruction {
+    ActionListInstruction(actions)
+}
+
+public func when(_ actions: ActionInstruction...) -> ActionListInstruction {
+    ActionListInstruction(actions)
+}
+
+public func when(_ actions: [ActionInstruction]) -> ActionListInstruction {
+    ActionListInstruction(actions)
+}
+
+public func givenWhen(_ actions: ActionInstruction...) -> ActionListInstruction {
+    ActionListInstruction(actions)
+}
+
+public func givenWhen(_ actions: [ActionInstruction]) -> ActionListInstruction {
+    ActionListInstruction(actions)
+}
+
+public func then(_ assertions: AssertionInstruction...) -> AssertionListInstruction {
+    AssertionListInstruction(assertions)
+}
+
+public func then(_ assertions: [AssertionInstruction]) -> AssertionListInstruction {
+    AssertionListInstruction(assertions)
+}
+
+public func startApplication() -> ActionInstruction {
     StartApplicationInstruction()
 }
 
-public func setTimeZoneOffsetSeconds(_ seconds: Int) -> Instruction {
+public func setTimeZoneOffsetSeconds(_ seconds: Int) -> ActionInstruction {
     SetTimeZoneOffsetSecondsInstruction(seconds: seconds)
 }
 
-public func openTab() -> Instruction {
+public func openTab() -> ActionInstruction {
     OpenTabInstruction()
 }
 
-public func setTabWorkingDirectoryAtIndex(_ index: Int, to directory: String) -> Instruction {
+public func setTabWorkingDirectoryAtIndex(_ index: Int, to directory: String) -> ActionInstruction {
     SetWorkingDirectoryInstruction(index: index, directory: directory)
 }
 
-public func clickTabAtIndex(_ index: Int) -> Instruction {
+public func clickTabAtIndex(_ index: Int) -> ActionInstruction {
     ActivateTabInstruction(index: index)
 }
 
-public func renameTabAtIndex(_ index: Int, to title: String) -> Instruction {
+public func renameTabAtIndex(_ index: Int, to title: String) -> ActionInstruction {
     RenameTabInstruction(index: index, title: title)
 }
 
-public func acceptOpenConfirmation() -> Instruction {
+public func acceptOpenConfirmation() -> ActionInstruction {
     AnswerOpenConfirmationInstruction(accept: true)
 }
 
-public func declineOpenConfirmation() -> Instruction {
+public func declineOpenConfirmation() -> ActionInstruction {
     AnswerOpenConfirmationInstruction(accept: false)
 }
 
-public func closeTabAtIndex(_ index: Int) -> Instruction {
+public func closeTabAtIndex(_ index: Int) -> ActionInstruction {
     CloseTabInstruction(index: index)
 }
 
-public func requestQuit() -> Instruction {
+public func requestQuit() -> ActionInstruction {
     RequestQuitInstruction()
 }
 
-public func terminateAllTabsImmediately() -> Instruction {
+public func terminateAllTabsImmediately() -> ActionInstruction {
     TerminateAllTabsImmediatelyInstruction()
 }
 
-public func startRealProcessTree() -> Instruction {
+public func startRealProcessTree() -> ActionInstruction {
     StartRealProcessTreeInstruction()
 }
 
-public func expectRealProcessTreeIsRunning() -> Instruction {
-    ExpectRealProcessTreeIsRunningInstruction()
+public func assertThatRealProcessTreeIsRunning() -> AssertionInstruction {
+    AssertRealProcessTreeIsRunningInstruction()
 }
 
-public func terminateRealProcessTree() -> Instruction {
+public func terminateRealProcessTree() -> ActionInstruction {
     TerminateRealProcessTreeInstruction()
 }
 
-public func expectRealProcessTreeWasTerminated() -> Instruction {
-    ExpectRealProcessTreeWasTerminatedInstruction()
+public func assertThatRealProcessTreeWasTerminated() -> AssertionInstruction {
+    AssertRealProcessTreeWasTerminatedInstruction()
 }
 
-public func moveTab(fromIndex: Int, toIndex: Int) -> Instruction {
+public func moveTab(fromIndex: Int, toIndex: Int) -> ActionInstruction {
     MoveTabInstruction(fromIndex: fromIndex, toIndex: toIndex)
 }
 
-public func expectSidebarTitles(_ titles: [String]) -> Instruction {
-    ExpectSidebarTitlesInstruction(titles: titles)
+public func assertThatSidebarTitles(_ titles: [String]) -> AssertionInstruction {
+    AssertSidebarTitlesInstruction(titles: titles)
 }
 
-public func expectSidebarSelection(_ selection: [Bool]) -> Instruction {
-    ExpectSidebarSelectionInstruction(selection: selection)
+public func assertThatSidebarSelection(_ selection: [Bool]) -> AssertionInstruction {
+    AssertSidebarSelectionInstruction(selection: selection)
 }
 
-public func expectWindowTitle(_ title: String) -> Instruction {
-    ExpectWindowTitleInstruction(title: title)
+public func assertThatWindowTitle(_ title: String) -> AssertionInstruction {
+    AssertWindowTitleInstruction(title: title)
 }
 
-public func expectTabCount(_ count: Int) -> Instruction {
-    ExpectTabCountInstruction(count: count)
+public func assertThatTabCount(_ count: Int) -> AssertionInstruction {
+    AssertTabCountInstruction(count: count)
 }
 
-public func expectTabStartedDirectoriesAtIndex(_ index: Int, equal directories: [String]) -> Instruction {
-    ExpectStartedDirectoriesInstruction(index: index, directories: directories)
+public func assertThatTabStartedDirectoriesAtIndex(_ index: Int, equal directories: [String]) -> AssertionInstruction {
+    AssertStartedDirectoriesInstruction(index: index, directories: directories)
 }
 
-public func expectNoWindowSnapshotsExist() -> Instruction {
-    ExpectNoWindowSnapshotsExistInstruction()
+public func assertThatNoWindowSnapshotsExist() -> AssertionInstruction {
+    AssertNoWindowSnapshotsExistInstruction()
 }
 
-public func expectMatchesFixture(scenario: String) -> Instruction {
-    ExpectMatchesFixtureInstruction(scenario: scenario)
+public func assertThatMatchesFixture(scenario: String) -> AssertionInstruction {
+    AssertMatchesFixtureInstruction(scenario: scenario)
 }
 
-public func expectNoTabSnapshotsExist() -> Instruction {
-    ExpectNoTabSnapshotsExistInstruction()
+public func assertThatNoTabSnapshotsExist() -> AssertionInstruction {
+    AssertNoTabSnapshotsExistInstruction()
 }
 
-public func expectQuitAccepted() -> Instruction {
-    ExpectQuitDecisionInstruction(decision: true)
+public func assertThatQuitAccepted() -> AssertionInstruction {
+    AssertQuitDecisionInstruction(decision: true)
 }
 
-public func expectQuitDeclined() -> Instruction {
-    ExpectQuitDecisionInstruction(decision: false)
+public func assertThatQuitDeclined() -> AssertionInstruction {
+    AssertQuitDecisionInstruction(decision: false)
 }
 
-public func expectConfirmationPrompts(_ prompts: [ConfirmationPromptExpectation]) -> Instruction {
-    ExpectConfirmationPromptsInstruction(prompts: prompts)
+public func assertThatConfirmationPrompts(_ prompts: [ConfirmationPromptExpectation]) -> AssertionInstruction {
+    AssertConfirmationPromptsInstruction(prompts: prompts)
 }
 
 public func expectConfirmationPrompt(message: String, detail: String) -> ConfirmationPromptExpectation {
     ConfirmationPromptExpectation(message: message, detail: detail)
 }
 
-public func expectTabNamedIsTerminated(_ name: String) -> Instruction {
-    ExpectSessionTerminatedInstruction(name: name, isTerminated: true)
+public func assertThatTabNamedIsTerminated(_ name: String) -> AssertionInstruction {
+    AssertSessionTerminatedInstruction(name: name, isTerminated: true)
 }
 
-public func expectTabNamedIsNotTerminated(_ name: String) -> Instruction {
-    ExpectSessionTerminatedInstruction(name: name, isTerminated: false)
+public func assertThatTabNamedIsNotTerminated(_ name: String) -> AssertionInstruction {
+    AssertSessionTerminatedInstruction(name: name, isTerminated: false)
 }
 
-public func setTabForegroundCommandRunningAtIndex(_ index: Int) -> Instruction {
+public func setTabForegroundCommandRunningAtIndex(_ index: Int) -> ActionInstruction {
     SetTabForegroundCommandRunningInstruction(index: index, value: true)
 }
 
-public func setTabForegroundCommandNotRunningAtIndex(_ index: Int) -> Instruction {
+public func setTabForegroundCommandNotRunningAtIndex(_ index: Int) -> ActionInstruction {
     SetTabForegroundCommandRunningInstruction(index: index, value: false)
 }
 
-public func setTabLastOutputTimeAtIndex(_ index: Int, to date: Date) -> Instruction {
+public func setTabLastOutputTimeAtIndex(_ index: Int, to date: Date) -> ActionInstruction {
     SetTabLastOutputTimeInstruction(index: index, date: date)
 }
 
-public func setTabLastOutputTimeAtIndex(_ index: Int, offset: TimeInterval) -> Instruction {
+public func setTabLastOutputTimeAtIndex(_ index: Int, offset: TimeInterval) -> ActionInstruction {
     SetTabLastOutputTimeRelativeToStartInstruction(index: index, offset: offset)
 }
 
-public func setTabLastOutputTimeToNowAtIndex(_ index: Int) -> Instruction {
+public func setTabLastOutputTimeToNowAtIndex(_ index: Int) -> ActionInstruction {
     SetTabLastOutputTimeToNowInstruction(index: index)
 }
 
-public func setTabLastOutputTimeAtIndex(_ index: Int, offsetFromNow: TimeInterval) -> Instruction {
+public func setTabLastOutputTimeAtIndex(_ index: Int, offsetFromNow: TimeInterval) -> ActionInstruction {
     SetTabLastOutputTimeOffsetFromNowInstruction(index: index, offset: offsetFromNow)
 }
 
-public func setTabShellProcessIdentifierAtIndex(_ index: Int, to identifier: Int32) -> Instruction {
+public func setTabShellProcessIdentifierAtIndex(_ index: Int, to identifier: Int32) -> ActionInstruction {
     SetTabShellProcessIdentifierInstruction(index: index, identifier: identifier)
 }
 
-public func triggerTabBellAtIndex(_ index: Int) -> Instruction {
+public func triggerTabBellAtIndex(_ index: Int) -> ActionInstruction {
     TriggerTabBellInstruction(index: index)
 }
 
-public func triggerTabNotifyAtIndex(_ index: Int, message: String) -> Instruction {
+public func triggerTabNotifyAtIndex(_ index: Int, message: String) -> ActionInstruction {
     TriggerTabNotifyInstruction(index: index, message: message)
 }
 
-public func focusApplication() -> Instruction {
+public func focusApplication() -> ActionInstruction {
     SetApplicationFocusedInstruction(focused: true)
 }
 
-public func unfocusApplication() -> Instruction {
+public func unfocusApplication() -> ActionInstruction {
     SetApplicationFocusedInstruction(focused: false)
 }
 
-public func injectClaudeSessionWithTranscriptForTabAtIndex(_ index: Int, sessionId: String, workingDirectory: String) -> Instruction {
+public func injectClaudeSessionWithTranscriptForTabAtIndex(_ index: Int, sessionId: String, workingDirectory: String) -> ActionInstruction {
     InjectClaudeSessionForTabInstruction(index: index, sessionId: sessionId, workingDirectory: workingDirectory, hasTranscript: true)
 }
 
-public func injectClaudeSessionWithoutTranscriptForTabAtIndex(_ index: Int, sessionId: String, workingDirectory: String) -> Instruction {
+public func injectClaudeSessionWithoutTranscriptForTabAtIndex(_ index: Int, sessionId: String, workingDirectory: String) -> ActionInstruction {
     InjectClaudeSessionForTabInstruction(index: index, sessionId: sessionId, workingDirectory: workingDirectory, hasTranscript: false)
 }
 
-public func advanceClockByCommandPollIntervals(_ count: Int) -> Instruction {
+public func advanceClockByCommandPollIntervals(_ count: Int) -> ActionInstruction {
     AdvanceClockByCommandPollIntervalsInstruction(count: count)
 }
 
-public func advanceClockByAttentionDebounces(_ count: Int) -> Instruction {
+public func advanceClockByAttentionDebounces(_ count: Int) -> ActionInstruction {
     AdvanceClockByAttentionDebouncesInstruction(count: count)
 }
 
-public func advanceClockByCommandNotifyThresholds(_ count: Int) -> Instruction {
+public func advanceClockByCommandNotifyThresholds(_ count: Int) -> ActionInstruction {
     AdvanceClockByCommandNotifyThresholdsInstruction(count: count)
 }
 
-public func advanceClockByTimeInterval(_ interval: TimeInterval) -> Instruction {
+public func advanceClockByTimeInterval(_ interval: TimeInterval) -> ActionInstruction {
     AdvanceClockByTimeIntervalInstruction(interval: interval)
 }
 
-public func expectPostedNotifications(_ notifications: [PostedNotification]) -> Instruction {
-    ExpectPostedNotificationsInstruction(notifications: notifications)
+public func assertThatPostedNotifications(_ notifications: [PostedNotification]) -> AssertionInstruction {
+    AssertPostedNotificationsInstruction(notifications: notifications)
 }
 
 public func expectNotification(title: String, body: String) -> PostedNotification {
     PostedNotification(title: title, body: body)
 }
 
-public func expectTabsAttention(_ attention: [Bool]) -> Instruction {
-    ExpectTabsAttentionInstruction(attention: attention)
+public func assertThatTabsAttention(_ attention: [Bool]) -> AssertionInstruction {
+    AssertTabsAttentionInstruction(attention: attention)
 }
 
-public func saveAndRestoreTabWithClaudeSessionWithTranscriptAtIndex(_ index: Int, sessionId: String, workingDirectory: String) -> Instruction {
+public func saveAndRestoreTabWithClaudeSessionWithTranscriptAtIndex(_ index: Int, sessionId: String, workingDirectory: String) -> ActionInstruction {
     SaveAndRestoreTabWithClaudeSessionInstruction(index: index, sessionId: sessionId, workingDirectory: workingDirectory, hasTranscript: true)
 }
 
-public func saveAndRestoreTabWithClaudeSessionWithoutTranscriptAtIndex(_ index: Int, sessionId: String, workingDirectory: String) -> Instruction {
+public func saveAndRestoreTabWithClaudeSessionWithoutTranscriptAtIndex(_ index: Int, sessionId: String, workingDirectory: String) -> ActionInstruction {
     SaveAndRestoreTabWithClaudeSessionInstruction(index: index, sessionId: sessionId, workingDirectory: workingDirectory, hasTranscript: false)
 }
 
-public func injectCodexSessionWithTranscriptForTabAtIndex(_ index: Int, sessionId: String, workingDirectory: String, transcriptPath: String? = nil) -> Instruction {
+public func injectCodexSessionWithTranscriptForTabAtIndex(_ index: Int, sessionId: String, workingDirectory: String, transcriptPath: String? = nil) -> ActionInstruction {
     InjectCodexSessionForTabInstruction(index: index, sessionId: sessionId, workingDirectory: workingDirectory, transcriptPath: transcriptPath, hasTranscript: true)
 }
 
-public func injectCodexSessionWithoutTranscriptForTabAtIndex(_ index: Int, sessionId: String, workingDirectory: String, transcriptPath: String? = nil) -> Instruction {
+public func injectCodexSessionWithoutTranscriptForTabAtIndex(_ index: Int, sessionId: String, workingDirectory: String, transcriptPath: String? = nil) -> ActionInstruction {
     InjectCodexSessionForTabInstruction(index: index, sessionId: sessionId, workingDirectory: workingDirectory, transcriptPath: transcriptPath, hasTranscript: false)
 }
 
-public func recordWindowSnapshot() -> Instruction {
+public func recordWindowSnapshot() -> ActionInstruction {
     RecordWindowSnapshotInstruction()
 }
 
-public func clearCodexTranscriptPaths() -> Instruction {
+public func clearCodexTranscriptPaths() -> ActionInstruction {
     ClearCodexTranscriptPathsInstruction()
 }
 
-public func restoreTabFromSnapshotWithId(_ snapshotId: UUID) -> Instruction {
+public func restoreTabFromSnapshotWithId(_ snapshotId: UUID) -> ActionInstruction {
     RestoreTabFromSnapshotInstruction(snapshotId: snapshotId)
 }
 
-public func restoreTabFromLastSnapshot() -> Instruction {
+public func restoreTabFromLastSnapshot() -> ActionInstruction {
     RestoreTabFromLastSnapshotInstruction()
 }
 
-public func restoreWindowFromSnapshotWithId(_ snapshotId: UUID) -> Instruction {
+public func restoreWindowFromSnapshotWithId(_ snapshotId: UUID) -> ActionInstruction {
     RestoreWindowFromSnapshotInstruction(snapshotId: snapshotId)
 }
 
-public func restoreWindowFromLastSnapshot() -> Instruction {
+public func restoreWindowFromLastSnapshot() -> ActionInstruction {
     RestoreWindowFromLastSnapshotInstruction()
 }
 
-public func expectTabSentLinesAtIndex(_ index: Int, equal lines: [String]) -> Instruction {
-    ExpectTabSentLinesInstruction(index: index, lines: lines)
+public func assertThatTabSentLinesAtIndex(_ index: Int, equal lines: [String]) -> AssertionInstruction {
+    AssertTabSentLinesInstruction(index: index, lines: lines)
 }
 
-public func expectLastTabSnapshotHasCodexSessionWithId(_ sessionId: String, workingDirectory: String, transcriptPath: String) -> Instruction {
-    ExpectLastTabSnapshotHasCodexSessionInstruction(sessionId: sessionId, workingDirectory: workingDirectory, transcriptPath: transcriptPath)
+public func assertThatLastTabSnapshotHasCodexSessionWithId(_ sessionId: String, workingDirectory: String, transcriptPath: String) -> AssertionInstruction {
+    AssertLastTabSnapshotHasCodexSessionInstruction(sessionId: sessionId, workingDirectory: workingDirectory, transcriptPath: transcriptPath)
 }
 
-public func expectLastTabSnapshotHasNoCodexSession() -> Instruction {
-    ExpectLastTabSnapshotHasCodexSessionInstruction(sessionId: nil, workingDirectory: nil, transcriptPath: nil)
+public func assertThatLastTabSnapshotHasNoCodexSession() -> AssertionInstruction {
+    AssertLastTabSnapshotHasCodexSessionInstruction(sessionId: nil, workingDirectory: nil, transcriptPath: nil)
 }
 
-public func expectLastTabSnapshotClaudeSessionIsNil() -> Instruction {
-    ExpectLastTabSnapshotClaudeSessionIsNilInstruction()
+public func assertThatLastTabSnapshotClaudeSessionIsNil() -> AssertionInstruction {
+    AssertLastTabSnapshotClaudeSessionIsNilInstruction()
 }
 
 public func codexSession(sessionId: String, workingDirectory: String, transcriptPath: String) -> CodexSessionExpectation {
     CodexSessionExpectation(sessionId: sessionId, workingDirectory: workingDirectory, transcriptPath: transcriptPath)
 }
 
-public func expectTabSnapshotsCodexSessions(_ sessions: [CodexSessionExpectation?]) -> Instruction {
-    ExpectTabSnapshotsCodexSessionsInstruction(sessions: sessions)
+public func assertThatTabSnapshotsCodexSessions(_ sessions: [CodexSessionExpectation?]) -> AssertionInstruction {
+    AssertTabSnapshotsCodexSessionsInstruction(sessions: sessions)
 }
 
-public func expectTabAtIndexHasResumeCommandEqual(_ index: Int, to command: String) -> Instruction {
-    ExpectTabAtIndexHasResumeCommandInstruction(index: index, command: command)
+public func assertThatTabAtIndexHasResumeCommandEqual(_ index: Int, to command: String) -> AssertionInstruction {
+    AssertTabAtIndexHasResumeCommandInstruction(index: index, command: command)
 }
 
-public func expectTabAtIndexIsAwaitingFirstVisit(_ index: Int) -> Instruction {
-    ExpectTabAtIndexIsAwaitingFirstVisitInstruction(index: index)
+public func assertThatTabAtIndexIsAwaitingFirstVisit(_ index: Int) -> AssertionInstruction {
+    AssertTabAtIndexIsAwaitingFirstVisitInstruction(index: index)
 }
 
-public func expectLastWindowSnapshotTabCount(_ count: Int) -> Instruction {
-    ExpectLastWindowSnapshotTabCountInstruction(count: count)
+public func assertThatLastWindowSnapshotTabCount(_ count: Int) -> AssertionInstruction {
+    AssertLastWindowSnapshotTabCountInstruction(count: count)
 }
 
-public func expectLastTabSnapshotDecodedWithoutCodexField() -> Instruction {
-    ExpectLastTabSnapshotDecodedWithoutCodexFieldInstruction()
+public func assertThatLastTabSnapshotDecodedWithoutCodexField() -> AssertionInstruction {
+    AssertLastTabSnapshotDecodedWithoutCodexFieldInstruction()
 }
 
-public func expectAgentSessionCodexResumeCommand(sessionId: String, workingDirectory: String, transcriptPath: String, equal expectedCommand: String) -> Instruction {
+public func assertThatAgentSessionCodexResumeCommand(sessionId: String, workingDirectory: String, transcriptPath: String, equal expectedCommand: String) -> AssertionInstruction {
     AssertAgentSessionCodexResumeCommandInstruction(sessionId: sessionId, workingDirectory: workingDirectory, transcriptPath: transcriptPath, expectedCommand: expectedCommand)
 }
 
-public func expectAgentSessionClaudeResumeCommand(sessionId: String, workingDirectory: String, transcriptPath: String, equal expectedCommand: String) -> Instruction {
+public func assertThatAgentSessionClaudeResumeCommand(sessionId: String, workingDirectory: String, transcriptPath: String, equal expectedCommand: String) -> AssertionInstruction {
     AssertAgentSessionClaudeResumeCommandInstruction(sessionId: sessionId, workingDirectory: workingDirectory, transcriptPath: transcriptPath, expectedCommand: expectedCommand)
 }
 
-public func expectLastWindowSnapshotFirstTabHasCodexSessionWithId(_ sessionId: String, workingDirectory: String, transcriptPath: String) -> Instruction {
-    ExpectLastWindowSnapshotFirstTabHasCodexSessionInstruction(sessionId: sessionId, workingDirectory: workingDirectory, transcriptPath: transcriptPath)
+public func assertThatLastWindowSnapshotFirstTabHasCodexSessionWithId(_ sessionId: String, workingDirectory: String, transcriptPath: String) -> AssertionInstruction {
+    AssertLastWindowSnapshotFirstTabHasCodexSessionInstruction(sessionId: sessionId, workingDirectory: workingDirectory, transcriptPath: transcriptPath)
 }
 
-public func requestWindowSnapshot() -> Instruction {
+public func requestWindowSnapshot() -> ActionInstruction {
     RequestWindowSnapshotInstruction()
 }
 
-public func setStoreRefusesWrites() -> Instruction {
+public func setStoreRefusesWrites() -> ActionInstruction {
     SetStoreRefusesWritesInstruction(refusesWrites: true)
 }
 
-public func expectFailureMessages(_ messages: [String]) -> Instruction {
-    ExpectFailureMessagesInstruction(messages: messages)
+public func assertThatFailureMessages(_ messages: [String]) -> AssertionInstruction {
+    AssertFailureMessagesInstruction(messages: messages)
 }
 
-public func stopWorkspace() -> Instruction {
+public func stopWorkspace() -> ActionInstruction {
     StopWorkspaceInstruction()
 }
 
-public func collectExpiredSnapshots() -> Instruction {
+public func collectExpiredSnapshots() -> ActionInstruction {
     CollectExpiredSnapshotsInstruction()
 }
 
-public func expectWindowSnapshotCount(_ count: Int) -> Instruction {
-    ExpectWindowSnapshotCountInstruction(count: count)
+public func assertThatWindowSnapshotCount(_ count: Int) -> AssertionInstruction {
+    AssertWindowSnapshotCountInstruction(count: count)
 }
 
-public func expectTabSnapshotCount(_ count: Int) -> Instruction {
-    ExpectTabSnapshotCountInstruction(count: count)
+public func assertThatTabSnapshotCount(_ count: Int) -> AssertionInstruction {
+    AssertTabSnapshotCountInstruction(count: count)
 }
 
-public func expectLastWindowSnapshotTabNames(_ names: [String]) -> Instruction {
-    ExpectLastWindowSnapshotTabNamesInstruction(names: names)
+public func assertThatLastWindowSnapshotTabNames(_ names: [String]) -> AssertionInstruction {
+    AssertLastWindowSnapshotTabNamesInstruction(names: names)
 }
 
-public func expectAllWindowSnapshotTabNames(_ names: [String]) -> Instruction {
-    ExpectAllWindowSnapshotTabNamesInstruction(names: names)
+public func assertThatAllWindowSnapshotTabNames(_ names: [String]) -> AssertionInstruction {
+    AssertAllWindowSnapshotTabNamesInstruction(names: names)
 }
 
-public func expectTabSnapshotsLastActiveAtOffsetsFromStart(_ offsets: [TimeInterval?]) -> Instruction {
-    ExpectTabSnapshotsLastActiveAtOffsetsFromStartInstruction(offsets: offsets)
+public func assertThatTabSnapshotsLastActiveAtOffsetsFromStart(_ offsets: [TimeInterval?]) -> AssertionInstruction {
+    AssertTabSnapshotsLastActiveAtOffsetsFromStartInstruction(offsets: offsets)
 }
 
-public func expectTabSnapshotsClaudeSessionIds(_ sessionIds: [String?]) -> Instruction {
-    ExpectTabSnapshotsClaudeSessionIdsInstruction(sessionIds: sessionIds)
+public func assertThatTabSnapshotsClaudeSessionIds(_ sessionIds: [String?]) -> AssertionInstruction {
+    AssertTabSnapshotsClaudeSessionIdsInstruction(sessionIds: sessionIds)
 }
 
-public func expectLastTabSnapshotHasClaudeSessionWithId(_ sessionId: String) -> Instruction {
-    ExpectLastTabSnapshotHasClaudeSessionWithIdInstruction(sessionId: sessionId)
+public func assertThatLastTabSnapshotHasClaudeSessionWithId(_ sessionId: String) -> AssertionInstruction {
+    AssertLastTabSnapshotHasClaudeSessionWithIdInstruction(sessionId: sessionId)
 }
 
-public func expectDistinctTabSnapshotIdentityCount(_ count: Int) -> Instruction {
-    ExpectDistinctTabSnapshotIdentityCountInstruction(count: count)
+public func assertThatDistinctTabSnapshotIdentityCount(_ count: Int) -> AssertionInstruction {
+    AssertDistinctTabSnapshotIdentityCountInstruction(count: count)
 }
 
-public func expectTabAtIndexHasIdentitySameAsTabNamed(_ index: Int, _ name: String) -> Instruction {
-    ExpectTabAtIndexHasIdentitySameAsTabNamedInstruction(index: index, name: name)
+public func assertThatTabAtIndexHasIdentitySameAsTabNamed(_ index: Int, _ name: String) -> AssertionInstruction {
+    AssertTabAtIndexHasIdentitySameAsTabNamedInstruction(index: index, name: name)
 }
 
-public func expectTabAtIndexHasIdentityDifferentFromTabNamed(_ index: Int, _ name: String) -> Instruction {
-    ExpectTabAtIndexHasIdentityDifferentFromTabNamedInstruction(index: index, name: name)
+public func assertThatTabAtIndexHasIdentityDifferentFromTabNamed(_ index: Int, _ name: String) -> AssertionInstruction {
+    AssertTabAtIndexHasIdentityDifferentFromTabNamedInstruction(index: index, name: name)
 }
 
-public func restoreTabFromSnapshotAtIndex(_ index: Int) -> Instruction {
+public func restoreTabFromSnapshotAtIndex(_ index: Int) -> ActionInstruction {
     RestoreTabFromSnapshotAtIndexInstruction(index: index)
 }
 
-public func restoreWindowFromSnapshotAtIndex(_ index: Int) -> Instruction {
+public func restoreWindowFromSnapshotAtIndex(_ index: Int) -> ActionInstruction {
     RestoreWindowFromSnapshotAtIndexInstruction(index: index)
 }
 
-public func createClaudeRootDirectory() -> Instruction {
+public func createClaudeRootDirectory() -> ActionInstruction {
     CreateClaudeRootDirectoryInstruction()
 }
 
@@ -371,7 +403,7 @@ public func createRegistryEntryInClaudeRootFor(
     sessionId: String,
     workingDirectory: String,
     processStartDate: String
-) -> Instruction {
+) -> ActionInstruction {
     CreateRegistryEntryInClaudeRootInstruction(
         processIdentifier: processIdentifier,
         sessionId: sessionId,
@@ -380,55 +412,55 @@ public func createRegistryEntryInClaudeRootFor(
     )
 }
 
-public func createSessionEnvironmentDirectoryInClaudeRootFor(sessionId: String) -> Instruction {
+public func createSessionEnvironmentDirectoryInClaudeRootFor(sessionId: String) -> ActionInstruction {
     CreateSessionEnvironmentDirectoryInClaudeRootInstruction(sessionId: sessionId)
 }
 
-public func createTranscriptInClaudeRootFor(sessionId: String, inWorkingDirectory workingDirectory: String) -> Instruction {
+public func createTranscriptInClaudeRootFor(sessionId: String, inWorkingDirectory workingDirectory: String) -> ActionInstruction {
     CreateTranscriptInClaudeRootInstruction(sessionId: sessionId, workingDirectory: workingDirectory)
 }
 
 public func configureProcessTreeDescendantsOf(
     shellProcessId: Int32,
     to descendantProcessIds: [Int32]
-) -> Instruction {
+) -> ActionInstruction {
     ConfigureProcessTreeDescendantsInstruction(shellProcessId: shellProcessId, descendantProcessIds: descendantProcessIds)
 }
 
-public func configureProcessStartDateFor(processId: Int32, to date: Date) -> Instruction {
+public func configureProcessStartDateFor(processId: Int32, to date: Date) -> ActionInstruction {
     ConfigureProcessStartDateInstruction(processId: processId, date: date)
 }
 
 public func readClaudeSessionBelowShellProcessId(
     _ shellProcessId: Int32,
     workingDirectory: String
-) -> Instruction {
+) -> ActionInstruction {
     ReadClaudeSessionBelowShellProcessIdInstruction(shellProcessId: shellProcessId, workingDirectory: workingDirectory)
 }
 
-public func expectLastClaudeSessionIdEqual(_ sessionId: String) -> Instruction {
+public func assertThatLastClaudeSessionIdEqual(_ sessionId: String) -> AssertionInstruction {
     AssertLastClaudeSessionIdInstruction(sessionId: sessionId)
 }
 
-public func expectLastClaudeSessionWorkingDirectoryEqual(_ workingDirectory: String) -> Instruction {
+public func assertThatLastClaudeSessionWorkingDirectoryEqual(_ workingDirectory: String) -> AssertionInstruction {
     AssertLastClaudeSessionWorkingDirectoryInstruction(workingDirectory: workingDirectory)
 }
 
-public func expectLastClaudeSessionIsNil() -> Instruction {
+public func assertThatLastClaudeSessionIsNil() -> AssertionInstruction {
     AssertLastClaudeSessionIsNilInstruction()
 }
 
-public func expectLastClaudeSessionWithTranscript() -> Instruction {
+public func assertThatLastClaudeSessionWithTranscript() -> AssertionInstruction {
     AssertLastClaudeSessionHasTranscriptInstruction(expected: true)
 }
 
-public func expectLastClaudeSessionWithoutTranscript() -> Instruction {
+public func assertThatLastClaudeSessionWithoutTranscript() -> AssertionInstruction {
     AssertLastClaudeSessionHasTranscriptInstruction(expected: false)
 }
 
 // MARK: - Codex Session Reader
 
-public func createCodexRootDirectory() -> Instruction {
+public func createCodexRootDirectory() -> ActionInstruction {
     CreateCodexRootDirectoryInstruction()
 }
 
@@ -438,7 +470,7 @@ public func createCodexTranscriptWithSessionId(
     startDate: Date,
     source: String,
     originator: String? = nil
-) -> Instruction {
+) -> ActionInstruction {
     CreateCodexTranscriptInstruction(
         sessionId: sessionId,
         workingDirectory: workingDirectory,
@@ -448,7 +480,7 @@ public func createCodexTranscriptWithSessionId(
     )
 }
 
-public func overwriteCodexTranscriptAtFileIndex(_ index: Int, withNewFile sessionId: UUID, workingDirectory: String, startDate: Date, source: String, originator: String?) -> Instruction {
+public func overwriteCodexTranscriptAtFileIndex(_ index: Int, withNewFile sessionId: UUID, workingDirectory: String, startDate: Date, source: String, originator: String?) -> ActionInstruction {
     CreateCodexTranscriptInstruction(
         sessionId: sessionId,
         workingDirectory: workingDirectory,
@@ -462,7 +494,7 @@ public func overwriteCodexTranscriptAtFileIndex(_ index: Int, withNewFile sessio
 public func configureCodexProcessTreeDescendantsOf(
     shellProcessId: Int32,
     to descendantProcessIds: [Int32]
-) -> Instruction {
+) -> ActionInstruction {
     ConfigureCodexProcessTreeDescendantsInstruction(
         shellProcessId: shellProcessId,
         descendantProcessIds: descendantProcessIds
@@ -472,392 +504,392 @@ public func configureCodexProcessTreeDescendantsOf(
 public func configureCodexProcessArgumentsFor(
     processId: Int32,
     to arguments: [String]
-) -> Instruction {
+) -> ActionInstruction {
     ConfigureCodexProcessArgumentsInstruction(processId: processId, arguments: arguments)
 }
 
 public func configureCodexProcessOpenFilePathsFor(
     processId: Int32,
     to paths: [String]
-) -> Instruction {
+) -> ActionInstruction {
     ConfigureCodexProcessOpenFilePathsInstruction(processId: processId, paths: paths)
 }
 
 public func configureCodexProcessOpenFilePathsFor(
     processId: Int32,
     toTranscriptIndices indices: [Int]
-) -> Instruction {
+) -> ActionInstruction {
     ConfigureCodexProcessOpenFilePathsByTranscriptIndexInstruction(processId: processId, indices: indices)
 }
 
-public func configureCodexProcessStartDateFor(processId: Int32, to date: Date) -> Instruction {
+public func configureCodexProcessStartDateFor(processId: Int32, to date: Date) -> ActionInstruction {
     ConfigureCodexProcessStartDateInstruction(processId: processId, date: date)
 }
 
 public func readCodexSessionBelowShellProcessId(
     _ shellProcessId: Int32,
     workingDirectory: String
-) -> Instruction {
+) -> ActionInstruction {
     ReadCodexSessionBelowShellProcessIdInstruction(
         shellProcessId: shellProcessId,
         workingDirectory: workingDirectory
     )
 }
 
-public func expectReadingCodexSessionBelowShellProcessIdIsNil(_ shellProcessId: Int32, workingDirectory: String) -> Instruction {
+public func assertThatReadingCodexSessionBelowShellProcessIdIsNil(_ shellProcessId: Int32, workingDirectory: String) -> AssertionInstruction {
     AssertReadingCodexSessionIsNilInstruction(shellProcessId: shellProcessId, workingDirectory: workingDirectory)
 }
 
-public func readCodexSessionWithLiveProcessTreeBelowCurrentProcess(workingDirectory: String) -> Instruction {
+public func readCodexSessionWithLiveProcessTreeBelowCurrentProcess(workingDirectory: String) -> ActionInstruction {
     ReadCodexSessionWithLiveProcessTreeInstruction(workingDirectory: workingDirectory)
 }
 
-public func expectLastCodexSessionIsNil() -> Instruction {
+public func assertThatLastCodexSessionIsNil() -> AssertionInstruction {
     AssertLastCodexSessionIsNilInstruction()
 }
 
-public func expectLastCodexSessionIdEqual(_ sessionId: UUID) -> Instruction {
+public func assertThatLastCodexSessionIdEqual(_ sessionId: UUID) -> AssertionInstruction {
     AssertLastCodexSessionIdInstruction(sessionId: sessionId)
 }
 
-public func expectLastCodexSessionWorkingDirectoryEqual(_ workingDirectory: String) -> Instruction {
+public func assertThatLastCodexSessionWorkingDirectoryEqual(_ workingDirectory: String) -> AssertionInstruction {
     AssertLastCodexSessionWorkingDirectoryInstruction(workingDirectory: workingDirectory)
 }
 
-public func expectLastCodexSessionTranscriptPathEqual(_ transcriptPath: String) -> Instruction {
+public func assertThatLastCodexSessionTranscriptPathEqual(_ transcriptPath: String) -> AssertionInstruction {
     AssertLastCodexSessionTranscriptPathInstruction(transcriptPath: transcriptPath)
 }
 
-public func expectLastCodexSessionTranscriptPathEqualTranscriptAtIndex(_ index: Int) -> Instruction {
+public func assertThatLastCodexSessionTranscriptPathEqualTranscriptAtIndex(_ index: Int) -> AssertionInstruction {
     AssertLastCodexSessionTranscriptPathEqualTranscriptAtIndexInstruction(index: index)
 }
 
-public func expectCodexSessionHasTranscript() -> Instruction {
+public func assertThatCodexSessionHasTranscript() -> AssertionInstruction {
     AssertCodexSessionHasTranscriptInstruction()
 }
 
-public func expectCodexReaderHasTranscriptForLastSession() -> Instruction {
+public func assertThatCodexReaderHasTranscriptForLastSession() -> AssertionInstruction {
     AssertCodexReaderHasTranscriptInstruction()
 }
 
-public func expectCodexReaderDoesNotHaveTranscriptForLastSession() -> Instruction {
+public func assertThatCodexReaderDoesNotHaveTranscriptForLastSession() -> AssertionInstruction {
     AssertCodexReaderDoesNotHaveTranscriptInstruction()
 }
 
-public func mutateLastCodexTranscriptAsSubagentForkedFromSessionAtIndex(_ index: Int) -> Instruction {
+public func mutateLastCodexTranscriptAsSubagentForkedFromSessionAtIndex(_ index: Int) -> ActionInstruction {
     MutateLastCodexTranscriptAsSubagentInstruction(parentSessionIndex: index)
 }
 
-public func overwriteCodexTranscriptFileAtIndex(_ index: Int) -> Instruction {
+public func overwriteCodexTranscriptFileAtIndex(_ index: Int) -> ActionInstruction {
     OverwriteCodexTranscriptFileInstruction(fileIndex: index)
 }
 
-public func expectLiveProcessTreeReaderHasNonEmptyArgumentsForCurrentProcess() -> Instruction {
+public func assertThatLiveProcessTreeReaderHasNonEmptyArgumentsForCurrentProcess() -> AssertionInstruction {
     AssertLiveProcessTreeReaderArgumentsInstruction()
 }
 
-public func expectLiveProcessTreeReaderHasOpenFileMatchingLastCodexTranscript() -> Instruction {
+public func assertThatLiveProcessTreeReaderHasOpenFileMatchingLastCodexTranscript() -> AssertionInstruction {
     AssertLiveProcessTreeReaderOpenFilesInstruction()
 }
 
-public func openLastCodexTranscriptFileForReading() -> Instruction {
+public func openLastCodexTranscriptFileForReading() -> ActionInstruction {
     OpenLastCodexTranscriptFileInstruction()
 }
 
-public func closeOpenedCodexTranscriptFile() -> Instruction {
+public func closeOpenedCodexTranscriptFile() -> ActionInstruction {
     CloseOpenedCodexTranscriptFileInstruction()
 }
 
-public func loadSessions() -> Instruction {
+public func loadSessions() -> ActionInstruction {
     LoadSessionsInstruction()
 }
 
-public func loadMoreSessions() -> Instruction {
+public func loadMoreSessions() -> ActionInstruction {
     LoadMoreSessionsInstruction()
 }
 
-public func selectSessionAtIndex(_ index: Int) -> Instruction {
+public func selectSessionAtIndex(_ index: Int) -> ActionInstruction {
     SelectSessionInstruction(index: index)
 }
 
-public func restoreSelectedSession() -> Instruction {
+public func restoreSelectedSession() -> ActionInstruction {
     RestoreSelectedSessionInstruction()
 }
 
-public func loadWindowSnapshots() -> Instruction {
+public func loadWindowSnapshots() -> ActionInstruction {
     LoadWindowSnapshotsInstruction()
 }
 
-public func selectWindowSnapshotAtIndex(_ index: Int) -> Instruction {
+public func selectWindowSnapshotAtIndex(_ index: Int) -> ActionInstruction {
     SelectWindowSnapshotInstruction(index: index)
 }
 
-public func restoreSelectedWindowSnapshot() -> Instruction {
+public func restoreSelectedWindowSnapshot() -> ActionInstruction {
     RestoreSelectedWindowSnapshotInstruction()
 }
 
-public func expectSessionBrowserRowCount(_ expected: Int) -> Instruction {
+public func assertThatSessionBrowserRowCount(_ expected: Int) -> AssertionInstruction {
     AssertSessionBrowserRowCountInstruction(expected: expected)
 }
 
-public func expectSessionBrowserRowNames(_ names: [String]) -> Instruction {
+public func assertThatSessionBrowserRowNames(_ names: [String]) -> AssertionInstruction {
     AssertSessionBrowserRowNamesInstruction(names: names)
 }
 
-public func expectSessionBrowserRowAgentDisplayNames(_ names: [String]) -> Instruction {
+public func assertThatSessionBrowserRowAgentDisplayNames(_ names: [String]) -> AssertionInstruction {
     AssertSessionBrowserRowAgentDisplayNamesInstruction(names: names)
 }
 
-public func expectSessionBrowserCanLoadMoreSessions() -> Instruction {
+public func assertThatSessionBrowserCanLoadMoreSessions() -> AssertionInstruction {
     AssertSessionBrowserCanLoadMoreSessionsInstruction(expected: true)
 }
 
-public func expectSessionBrowserCannotLoadMoreSessions() -> Instruction {
+public func assertThatSessionBrowserCannotLoadMoreSessions() -> AssertionInstruction {
     AssertSessionBrowserCanLoadMoreSessionsInstruction(expected: false)
 }
 
-public func expectSessionBrowserRowsHaveDistinctTabSnapshotIdCount(_ expected: Int) -> Instruction {
+public func assertThatSessionBrowserRowsHaveDistinctTabSnapshotIdCount(_ expected: Int) -> AssertionInstruction {
     AssertSessionBrowserRowsDistinctTabSnapshotIdsInstruction(expected: expected)
 }
 
 // MARK: - Shortcut Bindings
 
-public func setShortcutActionBinding(_ action: String, key: String, modifiers: [String]) -> Instruction {
+public func setShortcutActionBinding(_ action: String, key: String, modifiers: [String]) -> ActionInstruction {
     SetShortcutActionBindingInstruction(action: action, key: key, modifiers: modifiers)
 }
 
-public func clearShortcutActionBinding(_ action: String) -> Instruction {
+public func clearShortcutActionBinding(_ action: String) -> ActionInstruction {
     ClearShortcutActionBindingInstruction(action: action)
 }
 
-public func resetShortcutActionToDefault(_ action: String) -> Instruction {
+public func resetShortcutActionToDefault(_ action: String) -> ActionInstruction {
     ResetShortcutActionToDefaultInstruction(action: action)
 }
 
-public func expectShortcutActionBinding(_ action: String, key: String, modifiers: [String]) -> Instruction {
+public func assertThatShortcutActionBinding(_ action: String, key: String, modifiers: [String]) -> AssertionInstruction {
     AssertShortcutActionBindingInstruction(action: action, key: key, modifiers: modifiers, expectNil: false, expectDefault: false)
 }
 
-public func expectShortcutActionBindingIsDefault(_ action: String) -> Instruction {
+public func assertThatShortcutActionBindingIsDefault(_ action: String) -> AssertionInstruction {
     AssertShortcutActionBindingInstruction(action: action, expectDefault: true)
 }
 
-public func expectShortcutActionBindingIsNil(_ action: String) -> Instruction {
+public func assertThatShortcutActionBindingIsNil(_ action: String) -> AssertionInstruction {
     AssertShortcutActionBindingInstruction(action: action, expectNil: true)
 }
 
-public func expectActionMatchingEvent(characters: String, modifiers: [String], expectedAction: String?) -> Instruction {
+public func assertThatActionMatchingEvent(characters: String, modifiers: [String], expectedAction: String?) -> AssertionInstruction {
     AssertActionMatchingEventInstruction(characters: characters, modifiers: modifiers, expectedAction: expectedAction)
 }
 
-public func expectActionBoundToKey(key: String, modifiers: [String], expectedAction: String?, excluding excludingAction: String) -> Instruction {
+public func assertThatActionBoundToKey(key: String, modifiers: [String], expectedAction: String?, excluding excludingAction: String) -> AssertionInstruction {
     AssertActionBoundToKeyInstruction(key: key, modifiers: modifiers, expectedAction: expectedAction, excludingAction: excludingAction)
 }
 
-public func setUIFontPreferenceOverride(name: String, size: Double) -> Instruction {
+public func setUIFontPreferenceOverride(name: String, size: Double) -> ActionInstruction {
     SetUIFontPreferenceOverrideInstruction(name: name, size: size)
 }
 
-public func clearUIFontPreferenceOverride() -> Instruction {
+public func clearUIFontPreferenceOverride() -> ActionInstruction {
     ClearUIFontPreferenceOverrideInstruction()
 }
 
-public func expectUIFontPreferenceOverrideIsNil() -> Instruction {
+public func assertThatUIFontPreferenceOverrideIsNil() -> AssertionInstruction {
     AssertUIFontPreferenceOverrideInstruction(expectNil: true)
 }
 
-public func expectUIFontPreferenceOverride(name: String, size: Double) -> Instruction {
+public func assertThatUIFontPreferenceOverride(name: String, size: Double) -> AssertionInstruction {
     AssertUIFontPreferenceOverrideInstruction(expectedName: name, expectedSize: size)
 }
 
 // MARK: - Standalone Terminal View
 
-public func createStandaloneTerminalView() -> Instruction {
+public func createStandaloneTerminalView() -> ActionInstruction {
     CreateStandaloneTerminalViewInstruction()
 }
 
-public func feedStandaloneTerminalViewWithText(_ text: String) -> Instruction {
+public func feedStandaloneTerminalViewWithText(_ text: String) -> ActionInstruction {
     FeedStandaloneTerminalViewWithBytesInstruction(bytes: Array(text.utf8))
 }
 
-public func selectAllInStandaloneTerminalView() -> Instruction {
+public func selectAllInStandaloneTerminalView() -> ActionInstruction {
     SelectAllInStandaloneTerminalViewInstruction()
 }
 
-public func expectStandaloneTerminalViewHasActiveSelection() -> Instruction {
+public func assertThatStandaloneTerminalViewHasActiveSelection() -> AssertionInstruction {
     AssertStandaloneTerminalViewHasActiveSelectionInstruction()
 }
 
-public func expectStandaloneTerminalViewHasNoActiveSelection() -> Instruction {
+public func assertThatStandaloneTerminalViewHasNoActiveSelection() -> AssertionInstruction {
     AssertStandaloneTerminalViewHasNoActiveSelectionInstruction()
 }
 
-public func openNewSearchSessionOnStandaloneTerminalView() -> Instruction {
+public func openNewSearchSessionOnStandaloneTerminalView() -> ActionInstruction {
     CreateTerminalSearchSessionOnStandaloneTerminalViewInstruction()
 }
 
-public func resumeSearchSessionWithTermOnStandaloneTerminalView(_ term: String) -> Instruction {
+public func resumeSearchSessionWithTermOnStandaloneTerminalView(_ term: String) -> ActionInstruction {
     ResumeTerminalSearchSessionWithTermInstruction(term: term)
 }
 
-public func searchLookFor(_ term: String) -> Instruction {
+public func searchLookFor(_ term: String) -> ActionInstruction {
     SearchLookForInstruction(term: term)
 }
 
-public func searchNext() -> Instruction {
+public func searchNext() -> ActionInstruction {
     SearchNextInstruction()
 }
 
-public func searchPrevious() -> Instruction {
+public func searchPrevious() -> ActionInstruction {
     SearchPreviousInstruction()
 }
 
-public func searchEnd() -> Instruction {
+public func searchEnd() -> ActionInstruction {
     SearchEndInstruction()
 }
 
-public func expectSearchIndexIs(_ index: Int, totalMatches total: Int) -> Instruction {
+public func assertThatSearchIndexIs(_ index: Int, totalMatches total: Int) -> AssertionInstruction {
     AssertSearchSummaryInstruction(index: index, total: total)
 }
 
-public func expectStandaloneTerminalViewSelectionEquals(_ text: String) -> Instruction {
+public func assertThatStandaloneTerminalViewSelectionEquals(_ text: String) -> AssertionInstruction {
     AssertStandaloneTerminalViewSelectionEqualsInstruction(text: text)
 }
 
 // MARK: - Sidebar Drag Reorder
 
-public func createSidebarWithRowCount(_ count: Int) -> Instruction {
+public func createSidebarWithRowCount(_ count: Int) -> ActionInstruction {
     CreateSidebarControllerInstruction(rowCount: count)
 }
 
-public func createDraggingInfoForSidebarRowAtIndex(_ index: Int) -> Instruction {
+public func createDraggingInfoForSidebarRowAtIndex(_ index: Int) -> ActionInstruction {
     CreateSidebarDraggingInfoInstruction(sourceRowIndex: index)
 }
 
-public func acceptSidebarDropAboveRow(_ row: Int) -> Instruction {
+public func acceptSidebarDropAboveRow(_ row: Int) -> ActionInstruction {
     AcceptSidebarDropInstruction(targetRowIndex: row, dropAbove: true)
 }
 
-public func acceptSidebarDropOnRow(_ row: Int) -> Instruction {
+public func acceptSidebarDropOnRow(_ row: Int) -> ActionInstruction {
     AcceptSidebarDropInstruction(targetRowIndex: row, dropAbove: false)
 }
 
-public func validateSidebarDropAboveRow(_ row: Int) -> Instruction {
+public func validateSidebarDropAboveRow(_ row: Int) -> ActionInstruction {
     ValidateSidebarDropInstruction(targetRowIndex: row, dropAbove: true)
 }
 
-public func validateSidebarDropOnRow(_ row: Int) -> Instruction {
+public func validateSidebarDropOnRow(_ row: Int) -> ActionInstruction {
     ValidateSidebarDropInstruction(targetRowIndex: row, dropAbove: false)
 }
 
-public func expectSidebarRowMovedFromTo(_ fromIndex: Int, _ toIndex: Int) -> Instruction {
+public func assertThatSidebarRowMovedFromTo(_ fromIndex: Int, _ toIndex: Int) -> AssertionInstruction {
     AssertSidebarRowMovedInstruction(fromIndex: fromIndex, toIndex: toIndex)
 }
 
-public func expectSidebarRowMovedCallbackNotCalled() -> Instruction {
+public func assertThatSidebarRowMovedCallbackNotCalled() -> AssertionInstruction {
     AssertSidebarRowMovedCallbackNotCalledInstruction()
 }
 
-public func createEmptySidebarDraggingInfo() -> Instruction {
+public func createEmptySidebarDraggingInfo() -> ActionInstruction {
     CreateEmptySidebarDraggingInfoInstruction()
 }
 
-public func expectSidebarDropValidationReturnsMove() -> Instruction {
+public func assertThatSidebarDropValidationReturnsMove() -> AssertionInstruction {
     AssertSidebarDropValidationReturnsMoveInstruction()
 }
 
 // MARK: - Settings View Controller
 
-public func createSettingsViewController(tabName: String) -> Instruction {
+public func createSettingsViewController(tabName: String) -> ActionInstruction {
     CreateSettingsViewControllerInstruction(tabName: tabName)
 }
 
-public func attachSettingsViewControllerToWindow() -> Instruction {
+public func attachSettingsViewControllerToWindow() -> ActionInstruction {
     AttachSettingsViewControllerToWindowInstruction()
 }
 
-public func expectSettingsViewHeightGreaterThan(_ minimumHeight: Double) -> Instruction {
+public func assertThatSettingsViewHeightGreaterThan(_ minimumHeight: Double) -> AssertionInstruction {
     AssertSettingsViewHeightInstruction(minimumHeight: minimumHeight)
 }
 
-public func expectSettingsResetButtonIsHitTestable() -> Instruction {
+public func assertThatSettingsResetButtonIsHitTestable() -> AssertionInstruction {
     AssertSettingsResetButtonIsHitTestableInstruction()
 }
 
 // MARK: - Shift Return Tests
 
-public func createProcessTerminalView() -> Instruction {
+public func createProcessTerminalView() -> ActionInstruction {
     CreateProcessTerminalViewInstruction()
 }
 
-public func startProcessInTerminalView() -> Instruction {
+public func startProcessInTerminalView() -> ActionInstruction {
     StartProcessInTerminalViewInstruction()
 }
 
-public func waitForProcessReadiness() -> Instruction {
+public func waitForProcessReadiness() -> ActionInstruction {
     WaitForProcessReadinessInstruction()
 }
 
-public func sendShiftReturnToProcess() -> Instruction {
+public func sendShiftReturnToProcess() -> ActionInstruction {
     SendShiftReturnToProcessInstruction()
 }
 
-public func expectProcessReceivedBytes(_ bytes: [Int]) -> Instruction {
+public func assertThatProcessReceivedBytes(_ bytes: [Int]) -> AssertionInstruction {
     AssertProcessReceivedBytesInstruction(expectedBytes: bytes.map(UInt8.init))
 }
 
-public func expectTerminalEnvironmentVariablesCorrect() -> Instruction {
+public func assertThatTerminalEnvironmentVariablesCorrect() -> AssertionInstruction {
     AssertTerminalEnvironmentVariablesInstruction()
 }
 
-public func feedTerminalWithKittyEnableSequence() -> Instruction {
+public func feedTerminalWithKittyEnableSequence() -> ActionInstruction {
     FeedTerminalWithKittyEnableSequenceInstruction()
 }
 
-public func sendShiftReturnToTerminalAndStoreResult() -> Instruction {
+public func sendShiftReturnToTerminalAndStoreResult() -> ActionInstruction {
     SendShiftReturnToTerminalAndStoreResultInstruction()
 }
 
-public func expectLastShiftReturnWasNotHandled() -> Instruction {
+public func assertThatLastShiftReturnWasNotHandled() -> AssertionInstruction {
     AssertLastShiftReturnWasNotHandledInstruction()
 }
 
-public func assertShiftReturnNotPressedWithReturnAlone() -> Instruction {
+public func assertShiftReturnNotPressedWithReturnAlone() -> AssertionInstruction {
     AssertShiftReturnNotPressedWithReturnAloneInstruction()
 }
 
-public func assertShiftReturnPressedWithReturnShiftAndCapsLock() -> Instruction {
+public func assertShiftReturnPressedWithReturnShiftAndCapsLock() -> AssertionInstruction {
     AssertShiftReturnPressedWithReturnShiftAndCapsLockInstruction()
 }
 
-public func assertShiftReturnNotPressedWithReturnShiftAndCommand() -> Instruction {
+public func assertShiftReturnNotPressedWithReturnShiftAndCommand() -> AssertionInstruction {
     AssertShiftReturnNotPressedWithReturnShiftAndCommandInstruction()
 }
 
-public func assertShiftReturnNotPressedWithReturnShiftAndOption() -> Instruction {
+public func assertShiftReturnNotPressedWithReturnShiftAndOption() -> AssertionInstruction {
     AssertShiftReturnNotPressedWithReturnShiftAndOptionInstruction()
 }
 
-public func assertShiftReturnNotPressedWithReturnShiftAndControl() -> Instruction {
+public func assertShiftReturnNotPressedWithReturnShiftAndControl() -> AssertionInstruction {
     AssertShiftReturnNotPressedWithReturnShiftAndControlInstruction()
 }
 
-public func assertShiftOnAKeyNotPressed() -> Instruction {
+public func assertShiftOnAKeyNotPressed() -> AssertionInstruction {
     AssertShiftOnAKeyNotPressedInstruction()
 }
 
-public func createWindowWithTerminalView() -> Instruction {
+public func createWindowWithTerminalView() -> ActionInstruction {
     CreateWindowWithTerminalViewInstruction()
 }
 
-public func addTextFieldToWindowAndMakeFirstResponder() -> Instruction {
+public func addTextFieldToWindowAndMakeFirstResponder() -> ActionInstruction {
     AddTextFieldToWindowAndMakeFirstResponderInstruction()
 }
 
-public func expectFocusedTerminalViewFoundInWindow() -> Instruction {
+public func assertThatFocusedTerminalViewFoundInWindow() -> AssertionInstruction {
     AssertFocusedTerminalViewFoundInWindowInstruction()
 }
 
-public func expectFocusedTerminalViewNotFoundInWindow() -> Instruction {
+public func assertThatFocusedTerminalViewNotFoundInWindow() -> AssertionInstruction {
     AssertFocusedTerminalViewNotFoundInWindowInstruction()
 }

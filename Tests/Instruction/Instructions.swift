@@ -16,14 +16,14 @@ import InstructionInput
 @testable import Attention
 @testable import Workspace
 
-public struct StartApplicationInstruction: Instruction {
+public struct StartApplicationInstruction: ActionInstruction {
     public init() {}
     public func run(in context: ExecutionContext) throws {
         context.startApplication()
     }
 }
 
-public struct SetTimeZoneOffsetSecondsInstruction: Instruction {
+public struct SetTimeZoneOffsetSecondsInstruction: ActionInstruction {
     let seconds: Int
     public init(seconds: Int) { self.seconds = seconds }
     public func run(in context: ExecutionContext) throws {
@@ -31,14 +31,14 @@ public struct SetTimeZoneOffsetSecondsInstruction: Instruction {
     }
 }
 
-public struct OpenTabInstruction: Instruction {
+public struct OpenTabInstruction: ActionInstruction {
     public init() {}
     public func run(in context: ExecutionContext) throws {
         context.openTab()
     }
 }
 
-public struct SetWorkingDirectoryInstruction: Instruction {
+public struct SetWorkingDirectoryInstruction: ActionInstruction {
     let index: Int
     let directory: String
     public init(index: Int, directory: String) {
@@ -50,7 +50,7 @@ public struct SetWorkingDirectoryInstruction: Instruction {
     }
 }
 
-public struct ActivateTabInstruction: Instruction {
+public struct ActivateTabInstruction: ActionInstruction {
     let index: Int
     public init(index: Int) { self.index = index }
     public func run(in context: ExecutionContext) throws {
@@ -58,7 +58,7 @@ public struct ActivateTabInstruction: Instruction {
     }
 }
 
-public struct RenameTabInstruction: Instruction {
+public struct RenameTabInstruction: ActionInstruction {
     let index: Int
     let title: String
     public init(index: Int, title: String) {
@@ -70,7 +70,7 @@ public struct RenameTabInstruction: Instruction {
     }
 }
 
-public struct AnswerOpenConfirmationInstruction: Instruction {
+public struct AnswerOpenConfirmationInstruction: ActionInstruction {
     let accept: Bool
     public init(accept: Bool) { self.accept = accept }
     public func run(in context: ExecutionContext) throws {
@@ -78,7 +78,7 @@ public struct AnswerOpenConfirmationInstruction: Instruction {
     }
 }
 
-public struct CloseTabInstruction: Instruction {
+public struct CloseTabInstruction: ActionInstruction {
     let index: Int
     public init(index: Int) { self.index = index }
     public func run(in context: ExecutionContext) throws {
@@ -86,21 +86,21 @@ public struct CloseTabInstruction: Instruction {
     }
 }
 
-public struct RequestQuitInstruction: Instruction {
+public struct RequestQuitInstruction: ActionInstruction {
     public init() {}
     public func run(in context: ExecutionContext) throws {
         context.requestQuit()
     }
 }
 
-public struct TerminateAllTabsImmediatelyInstruction: Instruction {
+public struct TerminateAllTabsImmediatelyInstruction: ActionInstruction {
     public init() {}
     public func run(in context: ExecutionContext) throws {
         context.terminateAllTabsImmediately()
     }
 }
 
-public struct StartRealProcessTreeInstruction: @preconcurrency Instruction {
+public struct StartRealProcessTreeInstruction: ActionInstruction, @preconcurrency Instruction {
     public init() {}
     @MainActor
     public func run(in context: ExecutionContext) throws {
@@ -108,14 +108,14 @@ public struct StartRealProcessTreeInstruction: @preconcurrency Instruction {
     }
 }
 
-public struct ExpectRealProcessTreeIsRunningInstruction: Instruction {
+public struct AssertRealProcessTreeIsRunningInstruction: AssertionInstruction {
     public init() {}
     public func run(in context: ExecutionContext) throws {
         try context.assertRealProcessTreeIsRunning()
     }
 }
 
-public struct TerminateRealProcessTreeInstruction: @preconcurrency Instruction {
+public struct TerminateRealProcessTreeInstruction: ActionInstruction, @preconcurrency Instruction {
     public init() {}
     @MainActor
     public func run(in context: ExecutionContext) throws {
@@ -123,14 +123,14 @@ public struct TerminateRealProcessTreeInstruction: @preconcurrency Instruction {
     }
 }
 
-public struct ExpectRealProcessTreeWasTerminatedInstruction: Instruction {
+public struct AssertRealProcessTreeWasTerminatedInstruction: AssertionInstruction {
     public init() {}
     public func run(in context: ExecutionContext) throws {
         try context.assertRealProcessTreeWasTerminated()
     }
 }
 
-public struct MoveTabInstruction: Instruction {
+public struct MoveTabInstruction: ActionInstruction {
     let fromIndex: Int
     let toIndex: Int
     public init(fromIndex: Int, toIndex: Int) {
@@ -142,7 +142,7 @@ public struct MoveTabInstruction: Instruction {
     }
 }
 
-public struct ExpectSidebarTitlesInstruction: Instruction {
+public struct AssertSidebarTitlesInstruction: AssertionInstruction {
     let titles: [String]
     public init(titles: [String]) { self.titles = titles }
     public func run(in context: ExecutionContext) throws {
@@ -150,7 +150,7 @@ public struct ExpectSidebarTitlesInstruction: Instruction {
     }
 }
 
-public struct ExpectSidebarSelectionInstruction: Instruction {
+public struct AssertSidebarSelectionInstruction: AssertionInstruction {
     let selection: [Bool]
     public init(selection: [Bool]) { self.selection = selection }
     public func run(in context: ExecutionContext) throws {
@@ -158,7 +158,7 @@ public struct ExpectSidebarSelectionInstruction: Instruction {
     }
 }
 
-public struct ExpectWindowTitleInstruction: Instruction {
+public struct AssertWindowTitleInstruction: AssertionInstruction {
     let title: String
     public init(title: String) { self.title = title }
     public func run(in context: ExecutionContext) throws {
@@ -166,7 +166,7 @@ public struct ExpectWindowTitleInstruction: Instruction {
     }
 }
 
-public struct ExpectTabCountInstruction: Instruction {
+public struct AssertTabCountInstruction: AssertionInstruction {
     let count: Int
     public init(count: Int) { self.count = count }
     public func run(in context: ExecutionContext) throws {
@@ -174,7 +174,7 @@ public struct ExpectTabCountInstruction: Instruction {
     }
 }
 
-public struct ExpectStartedDirectoriesInstruction: Instruction {
+public struct AssertStartedDirectoriesInstruction: AssertionInstruction {
     let index: Int
     let directories: [String]
     public init(index: Int, directories: [String]) {
@@ -186,14 +186,14 @@ public struct ExpectStartedDirectoriesInstruction: Instruction {
     }
 }
 
-public struct ExpectNoWindowSnapshotsExistInstruction: Instruction {
+public struct AssertNoWindowSnapshotsExistInstruction: AssertionInstruction {
     public init() {}
     public func run(in context: ExecutionContext) throws {
         try context.assertNoWindowSnapshotsExist()
     }
 }
 
-public struct ExpectMatchesFixtureInstruction: Instruction {
+public struct AssertMatchesFixtureInstruction: AssertionInstruction {
     let scenario: String
     public init(scenario: String) { self.scenario = scenario }
     public func run(in context: ExecutionContext) throws {
@@ -201,14 +201,14 @@ public struct ExpectMatchesFixtureInstruction: Instruction {
     }
 }
 
-public struct ExpectNoTabSnapshotsExistInstruction: Instruction {
+public struct AssertNoTabSnapshotsExistInstruction: AssertionInstruction {
     public init() {}
     public func run(in context: ExecutionContext) throws {
         try context.assertNoTabSnapshotsExist()
     }
 }
 
-public struct ExpectQuitDecisionInstruction: Instruction {
+public struct AssertQuitDecisionInstruction: AssertionInstruction {
     let decision: Bool
     public init(decision: Bool) { self.decision = decision }
     public func run(in context: ExecutionContext) throws {
@@ -216,7 +216,7 @@ public struct ExpectQuitDecisionInstruction: Instruction {
     }
 }
 
-public struct ExpectConfirmationPromptsInstruction: Instruction {
+public struct AssertConfirmationPromptsInstruction: AssertionInstruction {
     let prompts: [ConfirmationPromptExpectation]
     public init(prompts: [ConfirmationPromptExpectation]) { self.prompts = prompts }
     public func run(in context: ExecutionContext) throws {
@@ -224,7 +224,7 @@ public struct ExpectConfirmationPromptsInstruction: Instruction {
     }
 }
 
-public struct ExpectSessionTerminatedInstruction: Instruction {
+public struct AssertSessionTerminatedInstruction: AssertionInstruction {
     let name: String
     let isTerminated: Bool
     public init(name: String, isTerminated: Bool) {
@@ -236,7 +236,7 @@ public struct ExpectSessionTerminatedInstruction: Instruction {
     }
 }
 
-public struct SetTabForegroundCommandRunningInstruction: Instruction {
+public struct SetTabForegroundCommandRunningInstruction: ActionInstruction {
     let index: Int
     let value: Bool
     public init(index: Int, value: Bool) {
@@ -248,7 +248,7 @@ public struct SetTabForegroundCommandRunningInstruction: Instruction {
     }
 }
 
-public struct SetTabLastOutputTimeInstruction: Instruction {
+public struct SetTabLastOutputTimeInstruction: ActionInstruction {
     let index: Int
     let date: Date
     public init(index: Int, date: Date) {
@@ -260,7 +260,7 @@ public struct SetTabLastOutputTimeInstruction: Instruction {
     }
 }
 
-public struct SetTabLastOutputTimeRelativeToStartInstruction: Instruction {
+public struct SetTabLastOutputTimeRelativeToStartInstruction: ActionInstruction {
     let index: Int
     let offset: TimeInterval
     public init(index: Int, offset: TimeInterval) {
@@ -272,7 +272,7 @@ public struct SetTabLastOutputTimeRelativeToStartInstruction: Instruction {
     }
 }
 
-public struct SetTabLastOutputTimeToNowInstruction: Instruction {
+public struct SetTabLastOutputTimeToNowInstruction: ActionInstruction {
     let index: Int
     public init(index: Int) { self.index = index }
     public func run(in context: ExecutionContext) throws {
@@ -280,7 +280,7 @@ public struct SetTabLastOutputTimeToNowInstruction: Instruction {
     }
 }
 
-public struct SetTabLastOutputTimeOffsetFromNowInstruction: Instruction {
+public struct SetTabLastOutputTimeOffsetFromNowInstruction: ActionInstruction {
     let index: Int
     let offset: TimeInterval
     public init(index: Int, offset: TimeInterval) {
@@ -292,7 +292,7 @@ public struct SetTabLastOutputTimeOffsetFromNowInstruction: Instruction {
     }
 }
 
-public struct SetTabShellProcessIdentifierInstruction: Instruction {
+public struct SetTabShellProcessIdentifierInstruction: ActionInstruction {
     let index: Int
     let identifier: Int32
     public init(index: Int, identifier: Int32) {
@@ -304,7 +304,7 @@ public struct SetTabShellProcessIdentifierInstruction: Instruction {
     }
 }
 
-public struct TriggerTabBellInstruction: Instruction {
+public struct TriggerTabBellInstruction: ActionInstruction {
     let index: Int
     public init(index: Int) { self.index = index }
     public func run(in context: ExecutionContext) throws {
@@ -312,7 +312,7 @@ public struct TriggerTabBellInstruction: Instruction {
     }
 }
 
-public struct TriggerTabNotifyInstruction: Instruction {
+public struct TriggerTabNotifyInstruction: ActionInstruction {
     let index: Int
     let message: String
     public init(index: Int, message: String) {
@@ -324,7 +324,7 @@ public struct TriggerTabNotifyInstruction: Instruction {
     }
 }
 
-public struct SetApplicationFocusedInstruction: Instruction {
+public struct SetApplicationFocusedInstruction: ActionInstruction {
     let focused: Bool
     public init(focused: Bool) { self.focused = focused }
     public func run(in context: ExecutionContext) throws {
@@ -332,7 +332,7 @@ public struct SetApplicationFocusedInstruction: Instruction {
     }
 }
 
-public struct InjectClaudeSessionForTabInstruction: Instruction {
+public struct InjectClaudeSessionForTabInstruction: ActionInstruction {
     let index: Int
     let sessionId: String
     let workingDirectory: String
@@ -348,7 +348,7 @@ public struct InjectClaudeSessionForTabInstruction: Instruction {
     }
 }
 
-public struct AdvanceClockByCommandPollIntervalsInstruction: Instruction {
+public struct AdvanceClockByCommandPollIntervalsInstruction: ActionInstruction {
     let count: Int
     public init(count: Int) { self.count = count }
     public func run(in context: ExecutionContext) throws {
@@ -356,7 +356,7 @@ public struct AdvanceClockByCommandPollIntervalsInstruction: Instruction {
     }
 }
 
-public struct AdvanceClockByAttentionDebouncesInstruction: Instruction {
+public struct AdvanceClockByAttentionDebouncesInstruction: ActionInstruction {
     let count: Int
     public init(count: Int) { self.count = count }
     public func run(in context: ExecutionContext) throws {
@@ -364,7 +364,7 @@ public struct AdvanceClockByAttentionDebouncesInstruction: Instruction {
     }
 }
 
-public struct AdvanceClockByCommandNotifyThresholdsInstruction: Instruction {
+public struct AdvanceClockByCommandNotifyThresholdsInstruction: ActionInstruction {
     let count: Int
     public init(count: Int) { self.count = count }
     public func run(in context: ExecutionContext) throws {
@@ -372,7 +372,7 @@ public struct AdvanceClockByCommandNotifyThresholdsInstruction: Instruction {
     }
 }
 
-public struct AdvanceClockByTimeIntervalInstruction: Instruction {
+public struct AdvanceClockByTimeIntervalInstruction: ActionInstruction {
     let interval: TimeInterval
     public init(interval: TimeInterval) { self.interval = interval }
     public func run(in context: ExecutionContext) throws {
@@ -380,7 +380,7 @@ public struct AdvanceClockByTimeIntervalInstruction: Instruction {
     }
 }
 
-public struct ExpectPostedNotificationsInstruction: Instruction {
+public struct AssertPostedNotificationsInstruction: AssertionInstruction {
     let notifications: [PostedNotification]
     public init(notifications: [PostedNotification]) {
         self.notifications = notifications
@@ -390,7 +390,7 @@ public struct ExpectPostedNotificationsInstruction: Instruction {
     }
 }
 
-public struct ExpectTabsAttentionInstruction: Instruction {
+public struct AssertTabsAttentionInstruction: AssertionInstruction {
     let attention: [Bool]
     public init(attention: [Bool]) { self.attention = attention }
     public func run(in context: ExecutionContext) throws {
@@ -398,7 +398,7 @@ public struct ExpectTabsAttentionInstruction: Instruction {
     }
 }
 
-public struct SaveAndRestoreTabWithClaudeSessionInstruction: Instruction {
+public struct SaveAndRestoreTabWithClaudeSessionInstruction: ActionInstruction {
     let index: Int
     let sessionId: String
     let workingDirectory: String
@@ -414,7 +414,7 @@ public struct SaveAndRestoreTabWithClaudeSessionInstruction: Instruction {
     }
 }
 
-public struct InjectCodexSessionForTabInstruction: Instruction {
+public struct InjectCodexSessionForTabInstruction: ActionInstruction {
     let index: Int
     let sessionId: String
     let workingDirectory: String
@@ -432,21 +432,21 @@ public struct InjectCodexSessionForTabInstruction: Instruction {
     }
 }
 
-public struct RecordWindowSnapshotInstruction: Instruction {
+public struct RecordWindowSnapshotInstruction: ActionInstruction {
     public init() {}
     public func run(in context: ExecutionContext) throws {
         context.recordWindowSnapshot()
     }
 }
 
-public struct ClearCodexTranscriptPathsInstruction: Instruction {
+public struct ClearCodexTranscriptPathsInstruction: ActionInstruction {
     public init() {}
     public func run(in context: ExecutionContext) throws {
         context.clearCodexTranscriptPaths()
     }
 }
 
-public struct RestoreTabFromSnapshotInstruction: Instruction {
+public struct RestoreTabFromSnapshotInstruction: ActionInstruction {
     let snapshotId: UUID
     public init(snapshotId: UUID) { self.snapshotId = snapshotId }
     public func run(in context: ExecutionContext) throws {
@@ -454,14 +454,14 @@ public struct RestoreTabFromSnapshotInstruction: Instruction {
     }
 }
 
-public struct RestoreTabFromLastSnapshotInstruction: Instruction {
+public struct RestoreTabFromLastSnapshotInstruction: ActionInstruction {
     public init() {}
     public func run(in context: ExecutionContext) throws {
         try context.restoreTabFromLastSnapshot()
     }
 }
 
-public struct RestoreWindowFromSnapshotInstruction: Instruction {
+public struct RestoreWindowFromSnapshotInstruction: ActionInstruction {
     let snapshotId: UUID
     public init(snapshotId: UUID) { self.snapshotId = snapshotId }
     public func run(in context: ExecutionContext) throws {
@@ -469,14 +469,14 @@ public struct RestoreWindowFromSnapshotInstruction: Instruction {
     }
 }
 
-public struct RestoreWindowFromLastSnapshotInstruction: Instruction {
+public struct RestoreWindowFromLastSnapshotInstruction: ActionInstruction {
     public init() {}
     public func run(in context: ExecutionContext) throws {
         try context.restoreWindowFromLastSnapshot()
     }
 }
 
-public struct ExpectTabSentLinesInstruction: Instruction {
+public struct AssertTabSentLinesInstruction: AssertionInstruction {
     let index: Int
     let lines: [String]
     public init(index: Int, lines: [String]) {
@@ -488,7 +488,7 @@ public struct ExpectTabSentLinesInstruction: Instruction {
     }
 }
 
-public struct ExpectLastTabSnapshotHasCodexSessionInstruction: Instruction {
+public struct AssertLastTabSnapshotHasCodexSessionInstruction: AssertionInstruction {
     let sessionId: String?
     let workingDirectory: String?
     let transcriptPath: String?
@@ -502,14 +502,14 @@ public struct ExpectLastTabSnapshotHasCodexSessionInstruction: Instruction {
     }
 }
 
-public struct ExpectLastTabSnapshotClaudeSessionIsNilInstruction: Instruction {
+public struct AssertLastTabSnapshotClaudeSessionIsNilInstruction: AssertionInstruction {
     public init() {}
     public func run(in context: ExecutionContext) throws {
         try context.assertLastTabSnapshotClaudeSessionIsNil()
     }
 }
 
-public struct ExpectTabSnapshotsCodexSessionsInstruction: Instruction {
+public struct AssertTabSnapshotsCodexSessionsInstruction: AssertionInstruction {
     let sessions: [CodexSessionExpectation?]
     public init(sessions: [CodexSessionExpectation?]) { self.sessions = sessions }
     public func run(in context: ExecutionContext) throws {
@@ -517,7 +517,7 @@ public struct ExpectTabSnapshotsCodexSessionsInstruction: Instruction {
     }
 }
 
-public struct ExpectTabAtIndexHasResumeCommandInstruction: Instruction {
+public struct AssertTabAtIndexHasResumeCommandInstruction: AssertionInstruction {
     let index: Int
     let command: String
     public init(index: Int, command: String) {
@@ -529,7 +529,7 @@ public struct ExpectTabAtIndexHasResumeCommandInstruction: Instruction {
     }
 }
 
-public struct ExpectTabAtIndexIsAwaitingFirstVisitInstruction: Instruction {
+public struct AssertTabAtIndexIsAwaitingFirstVisitInstruction: AssertionInstruction {
     let index: Int
     public init(index: Int) { self.index = index }
     public func run(in context: ExecutionContext) throws {
@@ -537,7 +537,7 @@ public struct ExpectTabAtIndexIsAwaitingFirstVisitInstruction: Instruction {
     }
 }
 
-public struct ExpectLastWindowSnapshotTabCountInstruction: Instruction {
+public struct AssertLastWindowSnapshotTabCountInstruction: AssertionInstruction {
     let count: Int
     public init(count: Int) { self.count = count }
     public func run(in context: ExecutionContext) throws {
@@ -545,14 +545,14 @@ public struct ExpectLastWindowSnapshotTabCountInstruction: Instruction {
     }
 }
 
-public struct ExpectLastTabSnapshotDecodedWithoutCodexFieldInstruction: Instruction {
+public struct AssertLastTabSnapshotDecodedWithoutCodexFieldInstruction: AssertionInstruction {
     public init() {}
     public func run(in context: ExecutionContext) throws {
         try context.assertLastTabSnapshotDecodedWithoutCodexFieldHasCodexSessionNil()
     }
 }
 
-public struct AssertAgentSessionCodexResumeCommandInstruction: Instruction {
+public struct AssertAgentSessionCodexResumeCommandInstruction: AssertionInstruction {
     let sessionId: String
     let workingDirectory: String
     let transcriptPath: String
@@ -572,7 +572,7 @@ public struct AssertAgentSessionCodexResumeCommandInstruction: Instruction {
     }
 }
 
-public struct AssertAgentSessionClaudeResumeCommandInstruction: Instruction {
+public struct AssertAgentSessionClaudeResumeCommandInstruction: AssertionInstruction {
     let sessionId: String
     let workingDirectory: String
     let transcriptPath: String
@@ -592,7 +592,7 @@ public struct AssertAgentSessionClaudeResumeCommandInstruction: Instruction {
     }
 }
 
-public struct ExpectLastWindowSnapshotFirstTabHasCodexSessionInstruction: Instruction {
+public struct AssertLastWindowSnapshotFirstTabHasCodexSessionInstruction: AssertionInstruction {
     let sessionId: String?
     let workingDirectory: String?
     let transcriptPath: String?
@@ -606,14 +606,14 @@ public struct ExpectLastWindowSnapshotFirstTabHasCodexSessionInstruction: Instru
     }
 }
 
-public struct RequestWindowSnapshotInstruction: Instruction {
+public struct RequestWindowSnapshotInstruction: ActionInstruction {
     public init() {}
     public func run(in context: ExecutionContext) throws {
         try context.requestWindowSnapshot()
     }
 }
 
-public struct SetStoreRefusesWritesInstruction: Instruction {
+public struct SetStoreRefusesWritesInstruction: ActionInstruction {
     let refusesWrites: Bool
     public init(refusesWrites: Bool) { self.refusesWrites = refusesWrites }
     public func run(in context: ExecutionContext) throws {
@@ -621,7 +621,7 @@ public struct SetStoreRefusesWritesInstruction: Instruction {
     }
 }
 
-public struct ExpectFailureMessagesInstruction: Instruction {
+public struct AssertFailureMessagesInstruction: AssertionInstruction {
     let messages: [String]
     public init(messages: [String]) { self.messages = messages }
     public func run(in context: ExecutionContext) throws {
@@ -629,21 +629,21 @@ public struct ExpectFailureMessagesInstruction: Instruction {
     }
 }
 
-public struct StopWorkspaceInstruction: Instruction {
+public struct StopWorkspaceInstruction: ActionInstruction {
     public init() {}
     public func run(in context: ExecutionContext) throws {
         context.stopWorkspace()
     }
 }
 
-public struct CollectExpiredSnapshotsInstruction: Instruction {
+public struct CollectExpiredSnapshotsInstruction: ActionInstruction {
     public init() {}
     public func run(in context: ExecutionContext) throws {
         context.collectExpiredSnapshots()
     }
 }
 
-public struct ExpectWindowSnapshotCountInstruction: Instruction {
+public struct AssertWindowSnapshotCountInstruction: AssertionInstruction {
     let count: Int
     public init(count: Int) { self.count = count }
     public func run(in context: ExecutionContext) throws {
@@ -651,7 +651,7 @@ public struct ExpectWindowSnapshotCountInstruction: Instruction {
     }
 }
 
-public struct ExpectTabSnapshotCountInstruction: Instruction {
+public struct AssertTabSnapshotCountInstruction: AssertionInstruction {
     let count: Int
     public init(count: Int) { self.count = count }
     public func run(in context: ExecutionContext) throws {
@@ -659,7 +659,7 @@ public struct ExpectTabSnapshotCountInstruction: Instruction {
     }
 }
 
-public struct ExpectLastWindowSnapshotTabNamesInstruction: Instruction {
+public struct AssertLastWindowSnapshotTabNamesInstruction: AssertionInstruction {
     let names: [String]
     public init(names: [String]) { self.names = names }
     public func run(in context: ExecutionContext) throws {
@@ -667,7 +667,7 @@ public struct ExpectLastWindowSnapshotTabNamesInstruction: Instruction {
     }
 }
 
-public struct ExpectAllWindowSnapshotTabNamesInstruction: Instruction {
+public struct AssertAllWindowSnapshotTabNamesInstruction: AssertionInstruction {
     let names: [String]
     public init(names: [String]) { self.names = names }
     public func run(in context: ExecutionContext) throws {
@@ -675,7 +675,7 @@ public struct ExpectAllWindowSnapshotTabNamesInstruction: Instruction {
     }
 }
 
-public struct ExpectTabSnapshotsLastActiveAtOffsetsFromStartInstruction: Instruction {
+public struct AssertTabSnapshotsLastActiveAtOffsetsFromStartInstruction: AssertionInstruction {
     let offsets: [TimeInterval?]
     public init(offsets: [TimeInterval?]) { self.offsets = offsets }
     public func run(in context: ExecutionContext) throws {
@@ -683,7 +683,7 @@ public struct ExpectTabSnapshotsLastActiveAtOffsetsFromStartInstruction: Instruc
     }
 }
 
-public struct ExpectTabSnapshotsClaudeSessionIdsInstruction: Instruction {
+public struct AssertTabSnapshotsClaudeSessionIdsInstruction: AssertionInstruction {
     let sessionIds: [String?]
     public init(sessionIds: [String?]) { self.sessionIds = sessionIds }
     public func run(in context: ExecutionContext) throws {
@@ -691,7 +691,7 @@ public struct ExpectTabSnapshotsClaudeSessionIdsInstruction: Instruction {
     }
 }
 
-public struct ExpectLastTabSnapshotHasClaudeSessionWithIdInstruction: Instruction {
+public struct AssertLastTabSnapshotHasClaudeSessionWithIdInstruction: AssertionInstruction {
     let sessionId: String
     public init(sessionId: String) { self.sessionId = sessionId }
     public func run(in context: ExecutionContext) throws {
@@ -699,7 +699,7 @@ public struct ExpectLastTabSnapshotHasClaudeSessionWithIdInstruction: Instructio
     }
 }
 
-public struct ExpectDistinctTabSnapshotIdentityCountInstruction: Instruction {
+public struct AssertDistinctTabSnapshotIdentityCountInstruction: AssertionInstruction {
     let count: Int
     public init(count: Int) { self.count = count }
     public func run(in context: ExecutionContext) throws {
@@ -707,7 +707,7 @@ public struct ExpectDistinctTabSnapshotIdentityCountInstruction: Instruction {
     }
 }
 
-public struct ExpectTabAtIndexHasIdentitySameAsTabNamedInstruction: Instruction {
+public struct AssertTabAtIndexHasIdentitySameAsTabNamedInstruction: AssertionInstruction {
     let index: Int
     let name: String
     public init(index: Int, name: String) {
@@ -719,7 +719,7 @@ public struct ExpectTabAtIndexHasIdentitySameAsTabNamedInstruction: Instruction 
     }
 }
 
-public struct ExpectTabAtIndexHasIdentityDifferentFromTabNamedInstruction: Instruction {
+public struct AssertTabAtIndexHasIdentityDifferentFromTabNamedInstruction: AssertionInstruction {
     let index: Int
     let name: String
     public init(index: Int, name: String) {
@@ -731,7 +731,7 @@ public struct ExpectTabAtIndexHasIdentityDifferentFromTabNamedInstruction: Instr
     }
 }
 
-public struct RestoreTabFromSnapshotAtIndexInstruction: Instruction {
+public struct RestoreTabFromSnapshotAtIndexInstruction: ActionInstruction {
     let index: Int
     public init(index: Int) { self.index = index }
     public func run(in context: ExecutionContext) throws {
@@ -739,7 +739,7 @@ public struct RestoreTabFromSnapshotAtIndexInstruction: Instruction {
     }
 }
 
-public struct RestoreWindowFromSnapshotAtIndexInstruction: Instruction {
+public struct RestoreWindowFromSnapshotAtIndexInstruction: ActionInstruction {
     let index: Int
     public init(index: Int) { self.index = index }
     public func run(in context: ExecutionContext) throws {
@@ -747,14 +747,14 @@ public struct RestoreWindowFromSnapshotAtIndexInstruction: Instruction {
     }
 }
 
-public struct CreateClaudeRootDirectoryInstruction: Instruction {
+public struct CreateClaudeRootDirectoryInstruction: ActionInstruction {
     public init() {}
     public func run(in context: ExecutionContext) throws {
         try context.createClaudeRootDirectory()
     }
 }
 
-public struct CreateRegistryEntryInClaudeRootInstruction: Instruction {
+public struct CreateRegistryEntryInClaudeRootInstruction: ActionInstruction {
     let processIdentifier: Int32
     let sessionId: String
     let workingDirectory: String
@@ -775,7 +775,7 @@ public struct CreateRegistryEntryInClaudeRootInstruction: Instruction {
     }
 }
 
-public struct CreateSessionEnvironmentDirectoryInClaudeRootInstruction: Instruction {
+public struct CreateSessionEnvironmentDirectoryInClaudeRootInstruction: ActionInstruction {
     let sessionId: String
     public init(sessionId: String) { self.sessionId = sessionId }
     public func run(in context: ExecutionContext) throws {
@@ -783,7 +783,7 @@ public struct CreateSessionEnvironmentDirectoryInClaudeRootInstruction: Instruct
     }
 }
 
-public struct CreateTranscriptInClaudeRootInstruction: Instruction {
+public struct CreateTranscriptInClaudeRootInstruction: ActionInstruction {
     let sessionId: String
     let workingDirectory: String
     public init(sessionId: String, workingDirectory: String) {
@@ -795,7 +795,7 @@ public struct CreateTranscriptInClaudeRootInstruction: Instruction {
     }
 }
 
-public struct ConfigureProcessTreeDescendantsInstruction: Instruction {
+public struct ConfigureProcessTreeDescendantsInstruction: ActionInstruction {
     let shellProcessId: Int32
     let descendantProcessIds: [Int32]
     public init(shellProcessId: Int32, descendantProcessIds: [Int32]) {
@@ -807,7 +807,7 @@ public struct ConfigureProcessTreeDescendantsInstruction: Instruction {
     }
 }
 
-public struct ConfigureProcessStartDateInstruction: Instruction {
+public struct ConfigureProcessStartDateInstruction: ActionInstruction {
     let processId: Int32
     let date: Date
     public init(processId: Int32, date: Date) {
@@ -819,7 +819,7 @@ public struct ConfigureProcessStartDateInstruction: Instruction {
     }
 }
 
-public struct ReadClaudeSessionBelowShellProcessIdInstruction: Instruction {
+public struct ReadClaudeSessionBelowShellProcessIdInstruction: ActionInstruction {
     let shellProcessId: Int32
     let workingDirectory: String
     public init(shellProcessId: Int32, workingDirectory: String) {
@@ -831,7 +831,7 @@ public struct ReadClaudeSessionBelowShellProcessIdInstruction: Instruction {
     }
 }
 
-public struct AssertLastClaudeSessionIdInstruction: Instruction {
+public struct AssertLastClaudeSessionIdInstruction: AssertionInstruction {
     let sessionId: String
     public init(sessionId: String) { self.sessionId = sessionId }
     public func run(in context: ExecutionContext) throws {
@@ -839,7 +839,7 @@ public struct AssertLastClaudeSessionIdInstruction: Instruction {
     }
 }
 
-public struct AssertLastClaudeSessionWorkingDirectoryInstruction: Instruction {
+public struct AssertLastClaudeSessionWorkingDirectoryInstruction: AssertionInstruction {
     let workingDirectory: String
     public init(workingDirectory: String) { self.workingDirectory = workingDirectory }
     public func run(in context: ExecutionContext) throws {
@@ -847,14 +847,14 @@ public struct AssertLastClaudeSessionWorkingDirectoryInstruction: Instruction {
     }
 }
 
-public struct AssertLastClaudeSessionIsNilInstruction: Instruction {
+public struct AssertLastClaudeSessionIsNilInstruction: AssertionInstruction {
     public init() {}
     public func run(in context: ExecutionContext) throws {
         try context.assertLastClaudeSessionIsNil()
     }
 }
 
-public struct AssertLastClaudeSessionHasTranscriptInstruction: Instruction {
+public struct AssertLastClaudeSessionHasTranscriptInstruction: AssertionInstruction {
     let expected: Bool
     public init(expected: Bool) { self.expected = expected }
     public func run(in context: ExecutionContext) throws {
@@ -864,14 +864,14 @@ public struct AssertLastClaudeSessionHasTranscriptInstruction: Instruction {
 
 // MARK: - Codex Session Reader
 
-public struct CreateCodexRootDirectoryInstruction: Instruction {
+public struct CreateCodexRootDirectoryInstruction: ActionInstruction {
     public init() {}
     public func run(in context: ExecutionContext) throws {
         try context.createCodexRootDirectory()
     }
 }
 
-public struct CreateCodexTranscriptInstruction: Instruction {
+public struct CreateCodexTranscriptInstruction: ActionInstruction {
     let sessionId: UUID
     let workingDirectory: String
     let startDate: Date
@@ -907,7 +907,7 @@ public struct CreateCodexTranscriptInstruction: Instruction {
     }
 }
 
-public struct ConfigureCodexProcessTreeDescendantsInstruction: Instruction {
+public struct ConfigureCodexProcessTreeDescendantsInstruction: ActionInstruction {
     let shellProcessId: Int32
     let descendantProcessIds: [Int32]
 
@@ -921,7 +921,7 @@ public struct ConfigureCodexProcessTreeDescendantsInstruction: Instruction {
     }
 }
 
-public struct ConfigureCodexProcessArgumentsInstruction: Instruction {
+public struct ConfigureCodexProcessArgumentsInstruction: ActionInstruction {
     let processId: Int32
     let arguments: [String]
 
@@ -935,7 +935,7 @@ public struct ConfigureCodexProcessArgumentsInstruction: Instruction {
     }
 }
 
-public struct ConfigureCodexProcessOpenFilePathsInstruction: Instruction {
+public struct ConfigureCodexProcessOpenFilePathsInstruction: ActionInstruction {
     let processId: Int32
     let paths: [String]
 
@@ -949,7 +949,7 @@ public struct ConfigureCodexProcessOpenFilePathsInstruction: Instruction {
     }
 }
 
-public struct ConfigureCodexProcessOpenFilePathsByTranscriptIndexInstruction: Instruction {
+public struct ConfigureCodexProcessOpenFilePathsByTranscriptIndexInstruction: ActionInstruction {
     let processId: Int32
     let indices: [Int]
 
@@ -963,7 +963,7 @@ public struct ConfigureCodexProcessOpenFilePathsByTranscriptIndexInstruction: In
     }
 }
 
-public struct ConfigureCodexProcessStartDateInstruction: Instruction {
+public struct ConfigureCodexProcessStartDateInstruction: ActionInstruction {
     let processId: Int32
     let date: Date
 
@@ -977,7 +977,7 @@ public struct ConfigureCodexProcessStartDateInstruction: Instruction {
     }
 }
 
-public struct ReadCodexSessionBelowShellProcessIdInstruction: Instruction {
+public struct ReadCodexSessionBelowShellProcessIdInstruction: ActionInstruction {
     let shellProcessId: Int32
     let workingDirectory: String
 
@@ -991,7 +991,7 @@ public struct ReadCodexSessionBelowShellProcessIdInstruction: Instruction {
     }
 }
 
-public struct AssertReadingCodexSessionIsNilInstruction: Instruction {
+public struct AssertReadingCodexSessionIsNilInstruction: AssertionInstruction {
     let shellProcessId: Int32
     let workingDirectory: String
 
@@ -1005,7 +1005,7 @@ public struct AssertReadingCodexSessionIsNilInstruction: Instruction {
     }
 }
 
-public struct ReadCodexSessionWithLiveProcessTreeInstruction: Instruction {
+public struct ReadCodexSessionWithLiveProcessTreeInstruction: ActionInstruction {
     let workingDirectory: String
 
     public init(workingDirectory: String) {
@@ -1017,14 +1017,14 @@ public struct ReadCodexSessionWithLiveProcessTreeInstruction: Instruction {
     }
 }
 
-public struct AssertLastCodexSessionIsNilInstruction: Instruction {
+public struct AssertLastCodexSessionIsNilInstruction: AssertionInstruction {
     public init() {}
     public func run(in context: ExecutionContext) throws {
         try context.assertLastCodexSessionIsNil()
     }
 }
 
-public struct AssertLastCodexSessionIdInstruction: Instruction {
+public struct AssertLastCodexSessionIdInstruction: AssertionInstruction {
     let sessionId: UUID
     public init(sessionId: UUID) { self.sessionId = sessionId }
     public func run(in context: ExecutionContext) throws {
@@ -1032,7 +1032,7 @@ public struct AssertLastCodexSessionIdInstruction: Instruction {
     }
 }
 
-public struct AssertLastCodexSessionWorkingDirectoryInstruction: Instruction {
+public struct AssertLastCodexSessionWorkingDirectoryInstruction: AssertionInstruction {
     let workingDirectory: String
     public init(workingDirectory: String) { self.workingDirectory = workingDirectory }
     public func run(in context: ExecutionContext) throws {
@@ -1040,7 +1040,7 @@ public struct AssertLastCodexSessionWorkingDirectoryInstruction: Instruction {
     }
 }
 
-public struct AssertLastCodexSessionTranscriptPathInstruction: Instruction {
+public struct AssertLastCodexSessionTranscriptPathInstruction: AssertionInstruction {
     let transcriptPath: String
     public init(transcriptPath: String) { self.transcriptPath = transcriptPath }
     public func run(in context: ExecutionContext) throws {
@@ -1048,7 +1048,7 @@ public struct AssertLastCodexSessionTranscriptPathInstruction: Instruction {
     }
 }
 
-public struct AssertLastCodexSessionTranscriptPathEqualTranscriptAtIndexInstruction: Instruction {
+public struct AssertLastCodexSessionTranscriptPathEqualTranscriptAtIndexInstruction: AssertionInstruction {
     let index: Int
     public init(index: Int) { self.index = index }
     public func run(in context: ExecutionContext) throws {
@@ -1057,28 +1057,28 @@ public struct AssertLastCodexSessionTranscriptPathEqualTranscriptAtIndexInstruct
     }
 }
 
-public struct AssertCodexSessionHasTranscriptInstruction: Instruction {
+public struct AssertCodexSessionHasTranscriptInstruction: AssertionInstruction {
     public init() {}
     public func run(in context: ExecutionContext) throws {
         try context.assertCodexSessionHasTranscript()
     }
 }
 
-public struct AssertCodexReaderHasTranscriptInstruction: Instruction {
+public struct AssertCodexReaderHasTranscriptInstruction: AssertionInstruction {
     public init() {}
     public func run(in context: ExecutionContext) throws {
         try context.assertCodexReaderHasTranscriptForLastSession()
     }
 }
 
-public struct AssertCodexReaderDoesNotHaveTranscriptInstruction: Instruction {
+public struct AssertCodexReaderDoesNotHaveTranscriptInstruction: AssertionInstruction {
     public init() {}
     public func run(in context: ExecutionContext) throws {
         try context.assertCodexReaderDoesNotHaveTranscriptForLastSession()
     }
 }
 
-public struct MutateLastCodexTranscriptAsSubagentInstruction: Instruction {
+public struct MutateLastCodexTranscriptAsSubagentInstruction: ActionInstruction {
     let parentSessionIndex: Int
     public init(parentSessionIndex: Int) { self.parentSessionIndex = parentSessionIndex }
     public func run(in context: ExecutionContext) throws {
@@ -1086,7 +1086,7 @@ public struct MutateLastCodexTranscriptAsSubagentInstruction: Instruction {
     }
 }
 
-public struct OverwriteCodexTranscriptFileInstruction: Instruction {
+public struct OverwriteCodexTranscriptFileInstruction: ActionInstruction {
     let fileIndex: Int
     public init(fileIndex: Int) { self.fileIndex = fileIndex }
     public func run(in context: ExecutionContext) throws {
@@ -1094,49 +1094,49 @@ public struct OverwriteCodexTranscriptFileInstruction: Instruction {
     }
 }
 
-public struct AssertLiveProcessTreeReaderArgumentsInstruction: Instruction {
+public struct AssertLiveProcessTreeReaderArgumentsInstruction: AssertionInstruction {
     public init() {}
     public func run(in context: ExecutionContext) throws {
         try context.assertLiveProcessTreeReaderHasNonEmptyArgumentsForCurrentProcess()
     }
 }
 
-public struct AssertLiveProcessTreeReaderOpenFilesInstruction: Instruction {
+public struct AssertLiveProcessTreeReaderOpenFilesInstruction: AssertionInstruction {
     public init() {}
     public func run(in context: ExecutionContext) throws {
         try context.assertLiveProcessTreeReaderHasOpenFileMatchingLastCodexTranscript()
     }
 }
 
-public struct OpenLastCodexTranscriptFileInstruction: Instruction {
+public struct OpenLastCodexTranscriptFileInstruction: ActionInstruction {
     public init() {}
     public func run(in context: ExecutionContext) throws {
         try context.openLastCodexTranscriptFileForReading()
     }
 }
 
-public struct CloseOpenedCodexTranscriptFileInstruction: Instruction {
+public struct CloseOpenedCodexTranscriptFileInstruction: ActionInstruction {
     public init() {}
     public func run(in context: ExecutionContext) throws {
         try context.closeOpenedCodexTranscriptFile()
     }
 }
 
-public struct LoadSessionsInstruction: Instruction {
+public struct LoadSessionsInstruction: ActionInstruction {
     public init() {}
     public func run(in context: ExecutionContext) throws {
         context.loadSessions()
     }
 }
 
-public struct LoadMoreSessionsInstruction: Instruction {
+public struct LoadMoreSessionsInstruction: ActionInstruction {
     public init() {}
     public func run(in context: ExecutionContext) throws {
         context.loadMoreSessions()
     }
 }
 
-public struct SelectSessionInstruction: Instruction {
+public struct SelectSessionInstruction: ActionInstruction {
     let index: Int
     public init(index: Int) { self.index = index }
     public func run(in context: ExecutionContext) throws {
@@ -1144,21 +1144,21 @@ public struct SelectSessionInstruction: Instruction {
     }
 }
 
-public struct RestoreSelectedSessionInstruction: Instruction {
+public struct RestoreSelectedSessionInstruction: ActionInstruction {
     public init() {}
     public func run(in context: ExecutionContext) throws {
         context.restoreSelectedSession()
     }
 }
 
-public struct LoadWindowSnapshotsInstruction: Instruction {
+public struct LoadWindowSnapshotsInstruction: ActionInstruction {
     public init() {}
     public func run(in context: ExecutionContext) throws {
         context.loadWindowSnapshots()
     }
 }
 
-public struct SelectWindowSnapshotInstruction: Instruction {
+public struct SelectWindowSnapshotInstruction: ActionInstruction {
     let index: Int
     public init(index: Int) { self.index = index }
     public func run(in context: ExecutionContext) throws {
@@ -1166,14 +1166,14 @@ public struct SelectWindowSnapshotInstruction: Instruction {
     }
 }
 
-public struct RestoreSelectedWindowSnapshotInstruction: Instruction {
+public struct RestoreSelectedWindowSnapshotInstruction: ActionInstruction {
     public init() {}
     public func run(in context: ExecutionContext) throws {
         context.restoreSelectedWindowSnapshot()
     }
 }
 
-public struct AssertSessionBrowserRowCountInstruction: Instruction {
+public struct AssertSessionBrowserRowCountInstruction: AssertionInstruction {
     let expected: Int
     public init(expected: Int) { self.expected = expected }
     public func run(in context: ExecutionContext) throws {
@@ -1181,7 +1181,7 @@ public struct AssertSessionBrowserRowCountInstruction: Instruction {
     }
 }
 
-public struct AssertSessionBrowserRowNamesInstruction: Instruction {
+public struct AssertSessionBrowserRowNamesInstruction: AssertionInstruction {
     let names: [String]
     public init(names: [String]) { self.names = names }
     public func run(in context: ExecutionContext) throws {
@@ -1189,7 +1189,7 @@ public struct AssertSessionBrowserRowNamesInstruction: Instruction {
     }
 }
 
-public struct AssertSessionBrowserRowAgentDisplayNamesInstruction: Instruction {
+public struct AssertSessionBrowserRowAgentDisplayNamesInstruction: AssertionInstruction {
     let names: [String]
     public init(names: [String]) { self.names = names }
     public func run(in context: ExecutionContext) throws {
@@ -1197,7 +1197,7 @@ public struct AssertSessionBrowserRowAgentDisplayNamesInstruction: Instruction {
     }
 }
 
-public struct AssertSessionBrowserCanLoadMoreSessionsInstruction: Instruction {
+public struct AssertSessionBrowserCanLoadMoreSessionsInstruction: AssertionInstruction {
     let expected: Bool
     public init(expected: Bool) { self.expected = expected }
     public func run(in context: ExecutionContext) throws {
@@ -1205,7 +1205,7 @@ public struct AssertSessionBrowserCanLoadMoreSessionsInstruction: Instruction {
     }
 }
 
-public struct AssertSessionBrowserRowsDistinctTabSnapshotIdsInstruction: Instruction {
+public struct AssertSessionBrowserRowsDistinctTabSnapshotIdsInstruction: AssertionInstruction {
     let expected: Int
     public init(expected: Int) { self.expected = expected }
     public func run(in context: ExecutionContext) throws {
@@ -1215,7 +1215,7 @@ public struct AssertSessionBrowserRowsDistinctTabSnapshotIdsInstruction: Instruc
 
 // MARK: - Shortcut Bindings
 
-public struct SetShortcutActionBindingInstruction: Instruction {
+public struct SetShortcutActionBindingInstruction: ActionInstruction {
     let action: String
     let key: String
     let modifiers: [String]
@@ -1231,7 +1231,7 @@ public struct SetShortcutActionBindingInstruction: Instruction {
     }
 }
 
-public struct ClearShortcutActionBindingInstruction: Instruction {
+public struct ClearShortcutActionBindingInstruction: ActionInstruction {
     let action: String
 
     public init(action: String) {
@@ -1243,7 +1243,7 @@ public struct ClearShortcutActionBindingInstruction: Instruction {
     }
 }
 
-public struct ResetShortcutActionToDefaultInstruction: Instruction {
+public struct ResetShortcutActionToDefaultInstruction: ActionInstruction {
     let action: String
 
     public init(action: String) {
@@ -1255,7 +1255,7 @@ public struct ResetShortcutActionToDefaultInstruction: Instruction {
     }
 }
 
-public struct AssertShortcutActionBindingInstruction: Instruction {
+public struct AssertShortcutActionBindingInstruction: AssertionInstruction {
     let action: String
     let key: String?
     let modifiers: [String]?
@@ -1287,7 +1287,7 @@ public struct AssertShortcutActionBindingInstruction: Instruction {
     }
 }
 
-public struct AssertActionBoundToKeyInstruction: Instruction {
+public struct AssertActionBoundToKeyInstruction: AssertionInstruction {
     let key: String
     let modifiers: [String]
     let expectedAction: String?
@@ -1305,7 +1305,7 @@ public struct AssertActionBoundToKeyInstruction: Instruction {
     }
 }
 
-public struct SetUIFontPreferenceOverrideInstruction: Instruction {
+public struct SetUIFontPreferenceOverrideInstruction: ActionInstruction {
     let name: String
     let size: Double
 
@@ -1319,7 +1319,7 @@ public struct SetUIFontPreferenceOverrideInstruction: Instruction {
     }
 }
 
-public struct ClearUIFontPreferenceOverrideInstruction: Instruction {
+public struct ClearUIFontPreferenceOverrideInstruction: ActionInstruction {
     public init() {}
 
     public func run(in context: ExecutionContext) throws {
@@ -1327,7 +1327,7 @@ public struct ClearUIFontPreferenceOverrideInstruction: Instruction {
     }
 }
 
-public struct AssertUIFontPreferenceOverrideInstruction: Instruction {
+public struct AssertUIFontPreferenceOverrideInstruction: AssertionInstruction {
     let expectedName: String?
     let expectedSize: Double?
     let expectNil: Bool
@@ -1345,7 +1345,7 @@ public struct AssertUIFontPreferenceOverrideInstruction: Instruction {
 
 // MARK: - Standalone Terminal View
 
-public struct CreateStandaloneTerminalViewInstruction: Instruction {
+public struct CreateStandaloneTerminalViewInstruction: ActionInstruction {
     public init() {}
 
     public func run(in context: ExecutionContext) throws {
@@ -1353,7 +1353,7 @@ public struct CreateStandaloneTerminalViewInstruction: Instruction {
     }
 }
 
-public struct FeedStandaloneTerminalViewWithBytesInstruction: Instruction {
+public struct FeedStandaloneTerminalViewWithBytesInstruction: ActionInstruction {
     let bytes: [UInt8]
 
     public init(bytes: [UInt8]) {
@@ -1365,7 +1365,7 @@ public struct FeedStandaloneTerminalViewWithBytesInstruction: Instruction {
     }
 }
 
-public struct SelectAllInStandaloneTerminalViewInstruction: Instruction {
+public struct SelectAllInStandaloneTerminalViewInstruction: ActionInstruction {
     public init() {}
 
     public func run(in context: ExecutionContext) throws {
@@ -1373,7 +1373,7 @@ public struct SelectAllInStandaloneTerminalViewInstruction: Instruction {
     }
 }
 
-public struct AssertStandaloneTerminalViewHasActiveSelectionInstruction: Instruction {
+public struct AssertStandaloneTerminalViewHasActiveSelectionInstruction: AssertionInstruction {
     public init() {}
 
     public func run(in context: ExecutionContext) throws {
@@ -1381,7 +1381,7 @@ public struct AssertStandaloneTerminalViewHasActiveSelectionInstruction: Instruc
     }
 }
 
-public struct AssertStandaloneTerminalViewHasNoActiveSelectionInstruction: Instruction {
+public struct AssertStandaloneTerminalViewHasNoActiveSelectionInstruction: AssertionInstruction {
     public init() {}
 
     public func run(in context: ExecutionContext) throws {
@@ -1389,7 +1389,7 @@ public struct AssertStandaloneTerminalViewHasNoActiveSelectionInstruction: Instr
     }
 }
 
-public struct CreateTerminalSearchSessionOnStandaloneTerminalViewInstruction: @preconcurrency Instruction {
+public struct CreateTerminalSearchSessionOnStandaloneTerminalViewInstruction: ActionInstruction, @preconcurrency Instruction {
     public init() {}
 
     @MainActor
@@ -1398,7 +1398,7 @@ public struct CreateTerminalSearchSessionOnStandaloneTerminalViewInstruction: @p
     }
 }
 
-public struct ResumeTerminalSearchSessionWithTermInstruction: @preconcurrency Instruction {
+public struct ResumeTerminalSearchSessionWithTermInstruction: ActionInstruction, @preconcurrency Instruction {
     let term: String
 
     public init(term: String) {
@@ -1411,7 +1411,7 @@ public struct ResumeTerminalSearchSessionWithTermInstruction: @preconcurrency In
     }
 }
 
-public struct SearchLookForInstruction: @preconcurrency Instruction {
+public struct SearchLookForInstruction: ActionInstruction, @preconcurrency Instruction {
     let term: String
 
     public init(term: String) {
@@ -1424,7 +1424,7 @@ public struct SearchLookForInstruction: @preconcurrency Instruction {
     }
 }
 
-public struct SearchNextInstruction: @preconcurrency Instruction {
+public struct SearchNextInstruction: ActionInstruction, @preconcurrency Instruction {
     public init() {}
 
     @MainActor
@@ -1433,7 +1433,7 @@ public struct SearchNextInstruction: @preconcurrency Instruction {
     }
 }
 
-public struct SearchPreviousInstruction: @preconcurrency Instruction {
+public struct SearchPreviousInstruction: ActionInstruction, @preconcurrency Instruction {
     public init() {}
 
     @MainActor
@@ -1442,7 +1442,7 @@ public struct SearchPreviousInstruction: @preconcurrency Instruction {
     }
 }
 
-public struct SearchEndInstruction: @preconcurrency Instruction {
+public struct SearchEndInstruction: ActionInstruction, @preconcurrency Instruction {
     public init() {}
 
     @MainActor
@@ -1451,7 +1451,7 @@ public struct SearchEndInstruction: @preconcurrency Instruction {
     }
 }
 
-public struct AssertSearchSummaryInstruction: @preconcurrency Instruction {
+public struct AssertSearchSummaryInstruction: AssertionInstruction, @preconcurrency Instruction {
     let expectedIndex: Int
     let expectedTotal: Int
 
@@ -1466,7 +1466,7 @@ public struct AssertSearchSummaryInstruction: @preconcurrency Instruction {
     }
 }
 
-public struct AssertStandaloneTerminalViewSelectionEqualsInstruction: @preconcurrency Instruction {
+public struct AssertStandaloneTerminalViewSelectionEqualsInstruction: AssertionInstruction, @preconcurrency Instruction {
     let expectedText: String
 
     public init(text: String) {
@@ -1481,7 +1481,7 @@ public struct AssertStandaloneTerminalViewSelectionEqualsInstruction: @preconcur
 
 // MARK: - Sidebar Drag-Reorder
 
-public struct CreateSidebarControllerInstruction: Instruction {
+public struct CreateSidebarControllerInstruction: ActionInstruction {
     let rowCount: Int
 
     public init(rowCount: Int) {
@@ -1493,7 +1493,7 @@ public struct CreateSidebarControllerInstruction: Instruction {
     }
 }
 
-public struct CreateSidebarDraggingInfoInstruction: Instruction {
+public struct CreateSidebarDraggingInfoInstruction: ActionInstruction {
     let sourceRowIndex: Int
 
     public init(sourceRowIndex: Int) {
@@ -1505,7 +1505,7 @@ public struct CreateSidebarDraggingInfoInstruction: Instruction {
     }
 }
 
-public struct AcceptSidebarDropInstruction: Instruction {
+public struct AcceptSidebarDropInstruction: ActionInstruction {
     let targetRowIndex: Int
     let dropAbove: Bool
 
@@ -1519,7 +1519,7 @@ public struct AcceptSidebarDropInstruction: Instruction {
     }
 }
 
-public struct ValidateSidebarDropInstruction: Instruction {
+public struct ValidateSidebarDropInstruction: ActionInstruction {
     let targetRowIndex: Int
     let dropAbove: Bool
 
@@ -1533,7 +1533,7 @@ public struct ValidateSidebarDropInstruction: Instruction {
     }
 }
 
-public struct AssertSidebarRowMovedInstruction: Instruction {
+public struct AssertSidebarRowMovedInstruction: AssertionInstruction {
     let fromIndex: Int
     let toIndex: Int
 
@@ -1547,7 +1547,7 @@ public struct AssertSidebarRowMovedInstruction: Instruction {
     }
 }
 
-public struct AssertSidebarRowMovedCallbackNotCalledInstruction: Instruction {
+public struct AssertSidebarRowMovedCallbackNotCalledInstruction: AssertionInstruction {
     public init() {}
 
     public func run(in context: ExecutionContext) throws {
@@ -1555,7 +1555,7 @@ public struct AssertSidebarRowMovedCallbackNotCalledInstruction: Instruction {
     }
 }
 
-public struct CreateEmptySidebarDraggingInfoInstruction: Instruction {
+public struct CreateEmptySidebarDraggingInfoInstruction: ActionInstruction {
     public init() {}
 
     public func run(in context: ExecutionContext) throws {
@@ -1563,7 +1563,7 @@ public struct CreateEmptySidebarDraggingInfoInstruction: Instruction {
     }
 }
 
-public struct AssertSidebarDropValidationReturnsMoveInstruction: Instruction {
+public struct AssertSidebarDropValidationReturnsMoveInstruction: AssertionInstruction {
     public init() {}
 
     public func run(in context: ExecutionContext) throws {
@@ -1573,7 +1573,7 @@ public struct AssertSidebarDropValidationReturnsMoveInstruction: Instruction {
 
 // MARK: - Settings View Controller
 
-public struct CreateSettingsViewControllerInstruction: Instruction {
+public struct CreateSettingsViewControllerInstruction: ActionInstruction {
     let tabName: String
 
     public init(tabName: String) {
@@ -1585,7 +1585,7 @@ public struct CreateSettingsViewControllerInstruction: Instruction {
     }
 }
 
-public struct AttachSettingsViewControllerToWindowInstruction: Instruction {
+public struct AttachSettingsViewControllerToWindowInstruction: ActionInstruction {
     public init() {}
 
     public func run(in context: ExecutionContext) throws {
@@ -1593,7 +1593,7 @@ public struct AttachSettingsViewControllerToWindowInstruction: Instruction {
     }
 }
 
-public struct AssertSettingsViewHeightInstruction: Instruction {
+public struct AssertSettingsViewHeightInstruction: AssertionInstruction {
     let minimumHeight: Double
 
     public init(minimumHeight: Double) {
@@ -1605,7 +1605,7 @@ public struct AssertSettingsViewHeightInstruction: Instruction {
     }
 }
 
-public struct AssertSettingsResetButtonIsHitTestableInstruction: Instruction {
+public struct AssertSettingsResetButtonIsHitTestableInstruction: AssertionInstruction {
     public init() {}
 
     public func run(in context: ExecutionContext) throws {
@@ -1615,7 +1615,7 @@ public struct AssertSettingsResetButtonIsHitTestableInstruction: Instruction {
 
 // MARK: - Shift Return Tests
 
-public struct CreateProcessTerminalViewInstruction: Instruction {
+public struct CreateProcessTerminalViewInstruction: ActionInstruction {
     public init() {}
 
     public func run(in context: ExecutionContext) throws {
@@ -1623,7 +1623,7 @@ public struct CreateProcessTerminalViewInstruction: Instruction {
     }
 }
 
-public struct StartProcessInTerminalViewInstruction: Instruction {
+public struct StartProcessInTerminalViewInstruction: ActionInstruction {
     public init() {}
 
     public func run(in context: ExecutionContext) throws {
@@ -1631,7 +1631,7 @@ public struct StartProcessInTerminalViewInstruction: Instruction {
     }
 }
 
-public struct WaitForProcessReadinessInstruction: Instruction {
+public struct WaitForProcessReadinessInstruction: ActionInstruction {
     public init() {}
 
     public func run(in context: ExecutionContext) throws {
@@ -1639,7 +1639,7 @@ public struct WaitForProcessReadinessInstruction: Instruction {
     }
 }
 
-public struct SendShiftReturnToProcessInstruction: Instruction {
+public struct SendShiftReturnToProcessInstruction: ActionInstruction {
     public init() {}
 
     public func run(in context: ExecutionContext) throws {
@@ -1647,7 +1647,7 @@ public struct SendShiftReturnToProcessInstruction: Instruction {
     }
 }
 
-public struct AssertProcessReceivedBytesInstruction: Instruction {
+public struct AssertProcessReceivedBytesInstruction: AssertionInstruction {
     let expectedBytes: [UInt8]
 
     public init(expectedBytes: [UInt8]) {
@@ -1659,7 +1659,7 @@ public struct AssertProcessReceivedBytesInstruction: Instruction {
     }
 }
 
-public struct AssertTerminalEnvironmentVariablesInstruction: Instruction {
+public struct AssertTerminalEnvironmentVariablesInstruction: AssertionInstruction {
     public init() {}
 
     public func run(in context: ExecutionContext) throws {
@@ -1667,7 +1667,7 @@ public struct AssertTerminalEnvironmentVariablesInstruction: Instruction {
     }
 }
 
-public struct FeedTerminalWithKittyEnableSequenceInstruction: Instruction {
+public struct FeedTerminalWithKittyEnableSequenceInstruction: ActionInstruction {
     public init() {}
 
     public func run(in context: ExecutionContext) throws {
@@ -1675,7 +1675,7 @@ public struct FeedTerminalWithKittyEnableSequenceInstruction: Instruction {
     }
 }
 
-public struct SendShiftReturnToTerminalAndStoreResultInstruction: Instruction {
+public struct SendShiftReturnToTerminalAndStoreResultInstruction: ActionInstruction {
     public init() {}
 
     public func run(in context: ExecutionContext) throws {
@@ -1683,7 +1683,7 @@ public struct SendShiftReturnToTerminalAndStoreResultInstruction: Instruction {
     }
 }
 
-public struct AssertLastShiftReturnWasNotHandledInstruction: Instruction {
+public struct AssertLastShiftReturnWasNotHandledInstruction: AssertionInstruction {
     public init() {}
 
     public func run(in context: ExecutionContext) throws {
@@ -1691,7 +1691,7 @@ public struct AssertLastShiftReturnWasNotHandledInstruction: Instruction {
     }
 }
 
-public struct AssertShiftReturnNotPressedWithReturnAloneInstruction: Instruction {
+public struct AssertShiftReturnNotPressedWithReturnAloneInstruction: AssertionInstruction {
     public init() {}
 
     public func run(in context: ExecutionContext) throws {
@@ -1699,7 +1699,7 @@ public struct AssertShiftReturnNotPressedWithReturnAloneInstruction: Instruction
     }
 }
 
-public struct AssertShiftReturnPressedWithReturnShiftAndCapsLockInstruction: Instruction {
+public struct AssertShiftReturnPressedWithReturnShiftAndCapsLockInstruction: AssertionInstruction {
     public init() {}
 
     public func run(in context: ExecutionContext) throws {
@@ -1707,7 +1707,7 @@ public struct AssertShiftReturnPressedWithReturnShiftAndCapsLockInstruction: Ins
     }
 }
 
-public struct AssertShiftReturnNotPressedWithReturnShiftAndCommandInstruction: Instruction {
+public struct AssertShiftReturnNotPressedWithReturnShiftAndCommandInstruction: AssertionInstruction {
     public init() {}
 
     public func run(in context: ExecutionContext) throws {
@@ -1715,7 +1715,7 @@ public struct AssertShiftReturnNotPressedWithReturnShiftAndCommandInstruction: I
     }
 }
 
-public struct AssertShiftReturnNotPressedWithReturnShiftAndOptionInstruction: Instruction {
+public struct AssertShiftReturnNotPressedWithReturnShiftAndOptionInstruction: AssertionInstruction {
     public init() {}
 
     public func run(in context: ExecutionContext) throws {
@@ -1723,7 +1723,7 @@ public struct AssertShiftReturnNotPressedWithReturnShiftAndOptionInstruction: In
     }
 }
 
-public struct AssertShiftReturnNotPressedWithReturnShiftAndControlInstruction: Instruction {
+public struct AssertShiftReturnNotPressedWithReturnShiftAndControlInstruction: AssertionInstruction {
     public init() {}
 
     public func run(in context: ExecutionContext) throws {
@@ -1731,7 +1731,7 @@ public struct AssertShiftReturnNotPressedWithReturnShiftAndControlInstruction: I
     }
 }
 
-public struct AssertActionMatchingEventInstruction: Instruction {
+public struct AssertActionMatchingEventInstruction: AssertionInstruction {
     let characters: String
     let modifiers: [String]
     let expectedAction: String?
@@ -1747,7 +1747,7 @@ public struct AssertActionMatchingEventInstruction: Instruction {
     }
 }
 
-public struct AssertShiftOnAKeyNotPressedInstruction: Instruction {
+public struct AssertShiftOnAKeyNotPressedInstruction: AssertionInstruction {
     public init() {}
 
     public func run(in context: ExecutionContext) throws {
@@ -1755,7 +1755,7 @@ public struct AssertShiftOnAKeyNotPressedInstruction: Instruction {
     }
 }
 
-public struct CreateWindowWithTerminalViewInstruction: Instruction {
+public struct CreateWindowWithTerminalViewInstruction: ActionInstruction {
     public init() {}
 
     public func run(in context: ExecutionContext) throws {
@@ -1763,7 +1763,7 @@ public struct CreateWindowWithTerminalViewInstruction: Instruction {
     }
 }
 
-public struct AddTextFieldToWindowAndMakeFirstResponderInstruction: Instruction {
+public struct AddTextFieldToWindowAndMakeFirstResponderInstruction: ActionInstruction {
     public init() {}
 
     public func run(in context: ExecutionContext) throws {
@@ -1771,7 +1771,7 @@ public struct AddTextFieldToWindowAndMakeFirstResponderInstruction: Instruction 
     }
 }
 
-public struct AssertFocusedTerminalViewFoundInWindowInstruction: Instruction {
+public struct AssertFocusedTerminalViewFoundInWindowInstruction: AssertionInstruction {
     public init() {}
 
     public func run(in context: ExecutionContext) throws {
@@ -1779,7 +1779,7 @@ public struct AssertFocusedTerminalViewFoundInWindowInstruction: Instruction {
     }
 }
 
-public struct AssertFocusedTerminalViewNotFoundInWindowInstruction: Instruction {
+public struct AssertFocusedTerminalViewNotFoundInWindowInstruction: AssertionInstruction {
     public init() {}
 
     public func run(in context: ExecutionContext) throws {
