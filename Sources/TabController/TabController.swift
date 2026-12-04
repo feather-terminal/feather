@@ -146,12 +146,14 @@ public final class TabController {
         return max(removed - 1, 0)
     }
 
-    public func renameTab(_ tab: TerminalTab, to title: String) {
+    @discardableResult
+    public func renameTab(_ tab: TerminalTab, to title: String) -> Bool {
         let trimmed = title.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else { return }
+        guard !trimmed.isEmpty else { return false }
         tab.title = trimmed
         onTabsChanged?()
         onActiveTabChanged?()
+        return true
     }
 
     /// Terminates every tab's underlying shell without touching `tabs` or firing change

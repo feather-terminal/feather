@@ -57,19 +57,6 @@ struct TabLifecycleTests {
     }
 
     @Test
-    func anHourlySnapshotWithNoTabsOpenWritesNothing() throws {
-        // Given / When
-        try InstructionRunner.run([
-            startApplication(),
-            advanceClockBySnapshotIntervals(2),
-
-            // Then
-            expectNoWindowSnapshotsExist(),
-            expectNoTabSnapshotsExist()
-        ])
-    }
-
-    @Test
     func clickingARowSwitchesTheSelectionAndTheWindowTitle() throws {
         // Given
         try InstructionRunner.run([

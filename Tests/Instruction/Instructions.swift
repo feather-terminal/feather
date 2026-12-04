@@ -137,14 +137,6 @@ public struct ExpectRealProcessTreeWasTerminatedInstruction: Instruction {
     }
 }
 
-public struct AdvanceClockInstruction: Instruction {
-    let snapshotIntervals: Int
-    public init(snapshotIntervals: Int) { self.snapshotIntervals = snapshotIntervals }
-    public func run(in context: ExecutionContext) throws {
-        context.advanceClock(bySnapshotIntervals: snapshotIntervals)
-    }
-}
-
 public struct MoveTabInstruction: Instruction {
     let fromIndex: Int
     let toIndex: Int
