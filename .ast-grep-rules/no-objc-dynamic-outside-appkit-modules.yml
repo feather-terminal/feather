@@ -1,0 +1,22 @@
+id: no-objc-dynamic-outside-appkit-modules
+language: Swift
+severity: error
+files:
+  - Sources/**/*.swift
+ignores:
+  - Sources/Feather/**/*.swift
+  - Sources/Settings/**/*.swift
+  - Sources/Terminal/**/*.swift
+message: >-
+  @objc and dynamic belong only to the AppKit-facing modules (Feather, Settings, Terminal)
+  that need Objective-C runtime interop — keep the rest of the module graph pure Swift.
+rule:
+  any:
+    - kind: function_declaration
+      pattern: "@objc"
+    - kind: function_declaration
+      pattern: "dynamic"
+    - kind: class_declaration
+      pattern: "@objc"
+    - kind: class_declaration
+      pattern: "dynamic"
