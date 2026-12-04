@@ -6,7 +6,7 @@ import InstructionBuilder
 /// implements for tab reordering — not a reimplementation of the row-index math, the actual
 /// production methods, driven through a real `NSPasteboard` round-trip. The one thing that can't
 /// be simulated without a genuine user gesture is the OS-level drag session itself, so
-/// `NSDraggingInfo` is a minimal fake (see `LegacyFakeDraggingInfo`) carrying a real pasteboard.
+/// `NSDraggingInfo` is a minimal fake (see `FakeDraggingInfo`) carrying a real pasteboard.
 @MainActor
 struct SidebarDragReorderTests {
     @Test

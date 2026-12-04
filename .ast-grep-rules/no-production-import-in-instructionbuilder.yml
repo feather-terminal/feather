@@ -1,0 +1,28 @@
+id: no-production-import-in-instructionbuilder
+language: Swift
+severity: error
+files:
+  - Tests/InstructionBuilder/**/*.swift
+message: >-
+  InstructionBuilder must never import a production module, Execution, Terminal,
+  or Settings — its Package.swift target depends only on Instruction and
+  InstructionInput, and builder functions must take primitive parameters only.
+rule:
+  any:
+    - pattern: import Execution
+    - pattern: import AppKit
+    - pattern: import Runtime
+    - pattern: import Tuning
+    - pattern: import Confirmations
+    - pattern: import SidebarModel
+    - pattern: import UIFontPreference
+    - pattern: import Shortcuts
+    - pattern: import AgentModel
+    - pattern: import AgentSessions
+    - pattern: import TabModel
+    - pattern: import TabController
+    - pattern: import Snapshots
+    - pattern: import Attention
+    - pattern: import Workspace
+    - pattern: import Terminal
+    - pattern: import Settings

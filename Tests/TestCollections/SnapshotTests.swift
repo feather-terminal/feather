@@ -53,6 +53,9 @@ struct SnapshotTests {
             openTab(),
             openTab(),
             requestWindowSnapshot(),
+            expectConfirmationPrompts([
+                expectConfirmationPrompt(message: "Snapshot this window?", detail: "2 tabs will be saved.")
+            ]),
             declineOpenConfirmation(),
             expectWindowSnapshotCount(0),
             requestWindowSnapshot(),

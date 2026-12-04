@@ -3,21 +3,30 @@ language: Swift
 severity: error
 files:
   - Tests/TestCollections/**/*.swift
-ignores:
-  - Tests/TestCollections/*Legacy*.swift
 message: >-
-  Tests must not import Execution, Instruction, InstructionInput, FeatherCore,
-  FeatherTerminal, FeatherSettings, or AppKit directly — go through
-  InstructionRunner and InstructionBuilder only.
+  Tests must not import Execution, Instruction, InstructionInput, any production
+  module, Terminal, Settings, or AppKit directly — go through InstructionRunner
+  and InstructionBuilder only.
 rule:
   any:
     - pattern: import Execution
     - pattern: import Instruction
     - pattern: import InstructionInput
-    - pattern: import FeatherCore
-    - pattern: "@testable import FeatherCore"
     - pattern: import AppKit
-    - pattern: import FeatherTerminal
-    - pattern: "@testable import FeatherTerminal"
-    - pattern: import FeatherSettings
-    - pattern: "@testable import FeatherSettings"
+    - pattern: import Runtime
+    - pattern: import Tuning
+    - pattern: import Confirmations
+    - pattern: import SidebarModel
+    - pattern: import UIFontPreference
+    - pattern: import Shortcuts
+    - pattern: import AgentModel
+    - pattern: import AgentSessions
+    - pattern: import TabModel
+    - pattern: import TabController
+    - pattern: import Snapshots
+    - pattern: import Attention
+    - pattern: import Workspace
+    - pattern: import Terminal
+    - pattern: "@testable import Terminal"
+    - pattern: import Settings
+    - pattern: "@testable import Settings"
