@@ -2,4 +2,4 @@
 .swiftpm/
 Feather.app/
 .DS_Store
-Tests/FeatherCoreTests/output/
+Tests/Execution/output/

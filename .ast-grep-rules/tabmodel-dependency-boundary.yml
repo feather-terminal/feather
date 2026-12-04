@@ -1,0 +1,22 @@
+id: tabmodel-dependency-boundary
+language: Swift
+severity: error
+files:
+  - Sources/TabModel/**/*.swift
+message: >-
+  TabModel may only depend on ['AgentModel', 'Tuning'] — found an import outside its
+  declared Package.swift dependencies.
+rule:
+  any:
+    - pattern: "import Runtime"
+    - pattern: "import Confirmations"
+    - pattern: "import SidebarModel"
+    - pattern: "import UIFontPreference"
+    - pattern: "import Shortcuts"
+    - pattern: "import AgentSessions"
+    - pattern: "import TabController"
+    - pattern: "import Snapshots"
+    - pattern: "import Attention"
+    - pattern: "import Workspace"
+    - pattern: "import Terminal"
+    - pattern: "import Settings"

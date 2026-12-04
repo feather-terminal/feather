@@ -1,0 +1,23 @@
+id: no-dsl-bypass-import
+language: Swift
+severity: error
+files:
+  - Tests/TestCollections/**/*.swift
+ignores:
+  - Tests/TestCollections/*Legacy*.swift
+message: >-
+  Tests must not import Execution, Instruction, InstructionInput, FeatherCore,
+  FeatherTerminal, FeatherSettings, or AppKit directly — go through
+  InstructionRunner and InstructionBuilder only.
+rule:
+  any:
+    - pattern: import Execution
+    - pattern: import Instruction
+    - pattern: import InstructionInput
+    - pattern: import FeatherCore
+    - pattern: "@testable import FeatherCore"
+    - pattern: import AppKit
+    - pattern: import FeatherTerminal
+    - pattern: "@testable import FeatherTerminal"
+    - pattern: import FeatherSettings
+    - pattern: "@testable import FeatherSettings"

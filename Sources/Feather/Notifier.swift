@@ -1,5 +1,5 @@
 import AppKit
-import FeatherCore
+import Attention
 import UserNotifications
 
 struct Notifier: AttentionNotifier {

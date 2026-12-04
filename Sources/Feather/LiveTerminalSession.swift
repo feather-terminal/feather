@@ -1,8 +1,10 @@
 import AppKit
-import FeatherSettings
+import Settings
 import Darwin
-import FeatherCore
-import FeatherTerminal
+import TabModel
+import TabController
+import Tuning
+import Terminal
 import SwiftTerm
 
 protocol TerminalViewProviding {

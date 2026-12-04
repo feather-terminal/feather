@@ -1,6 +1,6 @@
 import AppKit
-import FeatherSettings
-import FeatherCore
+import Settings
+import Shortcuts
 
 enum MainMenu {
     static func make() -> NSMenu {

@@ -1,5 +1,5 @@
 import AppKit
-import FeatherTerminal
+import Terminal
 import UserNotifications
 
 final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDelegate {
@@ -7,6 +7,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
     private var keyMonitor: Any?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        // AppKit reads this key (from the app's own defaults domain, not the system-wide one) to
+        // decide how long to wait before showing a tooltip, including the expansion tooltips used
+        // for truncated table cell text — there's no typed API for it.
+        UserDefaults.standard.register(defaults: ["NSInitialToolTipDelay": 500])
+
         NSApp.appearance = NSAppearance(named: .aqua)
         NSApp.mainMenu = MainMenu.make()
         UNUserNotificationCenter.current().delegate = self

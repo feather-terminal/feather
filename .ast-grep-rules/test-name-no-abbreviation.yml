@@ -1,0 +1,21 @@
+id: test-name-no-abbreviation
+language: Swift
+severity: warning
+files:
+  - Tests/**/*.swift
+message: >-
+  Test function names should read as a plain-English sentence in lowerCamelCase
+  (e.g. closingTheFirstTabSelectsTheOneAfterIt), not snake_case or abbreviations.
+rule:
+  all:
+    - kind: function_declaration
+    - has:
+        field: name
+        regex: '_'
+    - has:
+        kind: modifiers
+        has:
+          kind: attribute
+          has:
+            kind: user_type
+            regex: '^Test$'

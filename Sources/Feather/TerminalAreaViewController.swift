@@ -1,7 +1,7 @@
 import AppKit
-import FeatherSettings
-import FeatherCore
-import FeatherTerminal
+import Settings
+import TabModel
+import Terminal
 
 final class TerminalAreaViewController: NSViewController {
     private var shownTerminalView: NSView?
