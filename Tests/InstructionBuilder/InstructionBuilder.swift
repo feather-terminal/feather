@@ -658,6 +658,10 @@ public func expectShortcutActionBindingIsNil(_ action: String) -> Instruction {
     AssertShortcutActionBindingInstruction(action: action, expectNil: true)
 }
 
+public func expectActionMatchingEvent(characters: String, modifiers: [String], expectedAction: String?) -> Instruction {
+    AssertActionMatchingEventInstruction(characters: characters, modifiers: modifiers, expectedAction: expectedAction)
+}
+
 public func expectActionBoundToKey(key: String, modifiers: [String], expectedAction: String?, excluding excludingAction: String) -> Instruction {
     AssertActionBoundToKeyInstruction(key: key, modifiers: modifiers, expectedAction: expectedAction, excludingAction: excludingAction)
 }

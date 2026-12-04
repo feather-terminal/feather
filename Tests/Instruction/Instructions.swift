@@ -1753,6 +1753,22 @@ public struct AssertShiftReturnNotPressedWithReturnShiftAndControlInstruction: I
     }
 }
 
+public struct AssertActionMatchingEventInstruction: Instruction {
+    let characters: String
+    let modifiers: [String]
+    let expectedAction: String?
+
+    public init(characters: String, modifiers: [String], expectedAction: String?) {
+        self.characters = characters
+        self.modifiers = modifiers
+        self.expectedAction = expectedAction
+    }
+
+    public func run(in context: ExecutionContext) throws {
+        try context.assertActionMatchingEvent(characters: characters, modifiers: modifiers, expectedAction: expectedAction)
+    }
+}
+
 public struct AssertShiftOnAKeyNotPressedInstruction: Instruction {
     public init() {}
 
