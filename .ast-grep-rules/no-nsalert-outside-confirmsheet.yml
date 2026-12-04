@@ -1,0 +1,13 @@
+id: no-nsalert-outside-confirmsheet
+language: Swift
+severity: error
+files:
+  - Sources/**/*.swift
+ignores:
+  - Sources/Feather/ConfirmSheet.swift
+message: >-
+  NSAlert must only be constructed in ConfirmSheet.swift, the one sanctioned place that
+  presents confirmation UI — route new confirmation prompts through Confirmations instead
+  of adding another NSAlert call site.
+rule:
+  pattern: NSAlert()
