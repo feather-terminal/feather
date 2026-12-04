@@ -54,3 +54,7 @@ Commits follow [Conventional Commits](https://www.conventionalcommits.org/): `ty
 `feat: add tab reordering` or `fix: stop snapshot writes racing on quit`. Common types are `feat`,
 `fix`, `docs`, `refactor`, `test`, `build`, `ci`, and `chore`. [`commitlint.yml`](.github/workflows/commitlint.yml)
 checks every commit on a pull request against this with [commitlint](https://commitlint.js.org/).
+
+## License
+
+[MIT](LICENSE)
