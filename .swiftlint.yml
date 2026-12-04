@@ -1,0 +1,19 @@
+only_rules:
+  - custom_rules
+
+excluded:
+  - .build
+  - .claude
+
+custom_rules:
+  no_dsl_bypass_import:
+    included: ".*/Tests/TestCollections/.*\\.swift"
+    regex: '^import (Execution|InstructionInput|Instruction)\b'
+    message: "Tests must not import Execution/InstructionInput/Instruction directly — go through InstructionRunner and InstructionBuilder only."
+    severity: error
+
+  test_name_no_abbreviation:
+    included: ".*/Tests/.*\\.swift"
+    regex: '^\s*func [a-zA-Z0-9]*_[a-zA-Z0-9]*\('
+    message: "Test function names should read as a plain-English sentence in lowerCamelCase (e.g. closingTheFirstTabSelectsTheOneAfterIt), not snake_case."
+    severity: warning

@@ -14,5 +14,8 @@ jobs:
       - name: Install ast-grep
         run: brew install ast-grep
 
+      - name: Install SwiftLint
+        run: brew install swiftlint
+
       - name: Run tests
         run: bash scripts/test.sh
