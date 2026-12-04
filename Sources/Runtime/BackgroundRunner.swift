@@ -1,7 +1,7 @@
 import Foundation
 
 public protocol BackgroundRunning: AnyObject {
-    func run(_ work: @escaping () -> Void)
+    func run(_ work: @escaping @Sendable () -> Void)
 }
 
 public final class DispatchBackgroundRunner: BackgroundRunning {
@@ -9,7 +9,7 @@ public final class DispatchBackgroundRunner: BackgroundRunning {
 
     public init() {}
 
-    public func run(_ work: @escaping () -> Void) {
+    public func run(_ work: @escaping @Sendable () -> Void) {
         queue.async(execute: work)
     }
 }

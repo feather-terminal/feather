@@ -6,7 +6,7 @@ public protocol ScheduledTask: AnyObject {
 
 public protocol Clock: AnyObject {
     func now() -> Date
-    func scheduleRepeating(every interval: TimeInterval, _ tick: @escaping () -> Void) -> ScheduledTask
+    func scheduleRepeating(every interval: TimeInterval, _ tick: @escaping @Sendable () -> Void) -> ScheduledTask
 }
 
 public final class SystemClock: Clock {
@@ -16,7 +16,7 @@ public final class SystemClock: Clock {
         Date()
     }
 
-    public func scheduleRepeating(every interval: TimeInterval, _ tick: @escaping () -> Void) -> ScheduledTask {
+    public func scheduleRepeating(every interval: TimeInterval, _ tick: @escaping @Sendable () -> Void) -> ScheduledTask {
         let timer = Timer.scheduledTimer(withTimeInterval: interval, repeats: true) { _ in tick() }
         return TimerScheduledTask(timer: timer)
     }
