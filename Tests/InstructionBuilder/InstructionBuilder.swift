@@ -662,6 +662,10 @@ public func clearShortcutActionBinding(_ action: String) -> ActionInstruction {
     ClearShortcutActionBindingInstruction(action: action)
 }
 
+public func resetAllShortcutActionsToDefaults() -> ActionInstruction {
+    ResetAllShortcutActionsToDefaultsInstruction()
+}
+
 public func resetShortcutActionToDefault(_ action: String) -> ActionInstruction {
     ResetShortcutActionToDefaultInstruction(action: action)
 }

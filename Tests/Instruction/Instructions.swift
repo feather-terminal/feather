@@ -1243,6 +1243,14 @@ public struct ClearShortcutActionBindingInstruction: ActionInstruction {
     }
 }
 
+public struct ResetAllShortcutActionsToDefaultsInstruction: ActionInstruction {
+    public init() {}
+
+    public func run(in context: ExecutionContext) throws {
+        context.resetAllShortcutActionsToDefaults()
+    }
+}
+
 public struct ResetShortcutActionToDefaultInstruction: ActionInstruction {
     let action: String
 
