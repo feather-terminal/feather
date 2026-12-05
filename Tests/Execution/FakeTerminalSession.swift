@@ -11,7 +11,7 @@ final class FakeTerminalSession: TerminalSession {
     var lastInputAt: Date?
     var onBell: (() -> Void)?
     var onNotify: ((String) -> Void)?
-    var onExitCommandTyped: (() -> Void)?
+    var onSessionEndingCommandTyped: (() -> Void)?
 
     private(set) var startedDirectories: [String] = []
     private(set) var sentLines: [String] = []

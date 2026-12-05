@@ -826,3 +826,31 @@ public func assertThatFocusedTerminalViewFoundInWindow() -> AssertionInstruction
 public func assertThatFocusedTerminalViewNotFoundInWindow() -> AssertionInstruction {
     AssertFocusedTerminalViewNotFoundInWindowInstruction()
 }
+
+public func assertThatSessionEndingCommandMatchesLine(_ line: String) -> AssertionInstruction {
+    AssertSessionEndingCommandMatchesLineInstruction(line: line)
+}
+
+public func assertThatSessionEndingCommandDoesNotMatchLine(_ line: String) -> AssertionInstruction {
+    AssertSessionEndingCommandDoesNotMatchLineInstruction(line: line)
+}
+
+public func typeSessionEndingCommandInTabAtIndex(_ index: Int) -> ActionInstruction {
+    TypeSessionEndingCommandInTabAtIndexInstruction(tabIndex: index)
+}
+
+public func assertThatSessionEndingCommandIsSubmittedInTypedText(_ text: String) -> AssertionInstruction {
+    AssertSessionEndingCommandIsSubmittedInTypedTextInstruction(text: text)
+}
+
+public func assertThatSessionEndingCommandIsNotSubmittedInTypedText(_ text: String) -> AssertionInstruction {
+    AssertSessionEndingCommandIsNotSubmittedInTypedTextInstruction(text: text)
+}
+
+public func assertThatSessionEndingCommandIsSubmittedInPastedText(_ text: String) -> AssertionInstruction {
+    AssertSessionEndingCommandIsSubmittedInPastedTextInstruction(text: text)
+}
+
+public func assertThatSessionEndingCommandIsNotSubmittedInPastedText(_ text: String) -> AssertionInstruction {
+    AssertSessionEndingCommandIsNotSubmittedInPastedTextInstruction(text: text)
+}
