@@ -6,10 +6,18 @@ from pathlib import Path
 
 REPOSITORY_ROOT = Path(__file__).resolve().parent.parent
 
-ACTION_VERSION_COMMENT = re.compile(r"^\s*(?:-\s+)?uses:\s+\S+@[0-9a-f]{40}\s+#\s*v\S+\s*$")
-QUOTED_SCALAR = re.compile(r"'[^']*'|\"[^\"]*\"")
-BLOCK_SCALAR_INTRODUCER = re.compile(r":\s*[|>][-+]?\d*\s*$")
-COMMENT_OPENING_HASH = re.compile(r"(?:^|\s)#")
+OPTIONAL_SEQUENCE_DASH = r"(?:-\s+)?"
+ACTION_REFERENCE = r"\S+"
+FULL_LENGTH_COMMIT_SHA = r"[0-9a-f]{40}"
+VERSION_COMMENT = r"#\s*v\S+"
+
+USES_LINE_PINNED_TO_SHA_WITH_VERSION_COMMENT = re.compile(
+    rf"^\s*{OPTIONAL_SEQUENCE_DASH}uses:\s+{ACTION_REFERENCE}@{FULL_LENGTH_COMMIT_SHA}"
+    rf"\s+{VERSION_COMMENT}\s*$"
+)
+SINGLE_OR_DOUBLE_QUOTED_SCALAR = re.compile(r"'[^']*'|\"[^\"]*\"")
+KEY_ENDING_IN_A_BLOCK_SCALAR_INDICATOR = re.compile(r":\s*[|>][-+]?\d*\s*$")
+HASH_AT_LINE_START_OR_AFTER_WHITESPACE = re.compile(r"(?:^|\s)#")
 
 ONLY_VERSION_COMMENTS_ALLOWED = "only an action version comment is allowed in this file"
 NO_COMMENTS_ALLOWED = "Python files may not carry comments"
@@ -47,19 +55,19 @@ def indentation_width(line):
 
 
 def line_introduces_a_block_scalar(line):
-    return BLOCK_SCALAR_INTRODUCER.search(line) is not None
+    return KEY_ENDING_IN_A_BLOCK_SCALAR_INDICATOR.search(line) is not None
 
 
 def without_quoted_scalars(line):
-    return QUOTED_SCALAR.sub("", line)
+    return SINGLE_OR_DOUBLE_QUOTED_SCALAR.sub("", line)
 
 
 def line_carries_a_yaml_comment(line):
-    return COMMENT_OPENING_HASH.search(without_quoted_scalars(line)) is not None
+    return HASH_AT_LINE_START_OR_AFTER_WHITESPACE.search(without_quoted_scalars(line)) is not None
 
 
 def line_is_an_action_version_comment(line):
-    return ACTION_VERSION_COMMENT.match(line) is not None
+    return USES_LINE_PINNED_TO_SHA_WITH_VERSION_COMMENT.match(line) is not None
 
 
 def yaml_lines_outside_block_scalar_bodies(yaml_path):
