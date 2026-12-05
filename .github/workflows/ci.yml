@@ -7,7 +7,7 @@ on:
 
 jobs:
   test:
-    runs-on: macos-15
+    runs-on: macos-26
     steps:
       - uses: actions/checkout@v7
 
@@ -24,7 +24,7 @@ jobs:
   # analysis costs a full extra build, which would slow every local test run down
   # for a check that only needs to hold at the merge.
   unused-symbols:
-    runs-on: macos-15
+    runs-on: macos-26
     steps:
       - uses: actions/checkout@v4
 
