@@ -48,6 +48,18 @@ Pushing a `v*` tag runs [`release.yml`](.github/workflows/release.yml), which bu
 it, and publishes it as a GitHub Release. [`ci.yml`](.github/workflows/ci.yml) runs the test suite
 on every pull request and push to `main`.
 
+## Checks
+
+`bash scripts/test.sh` is the local gate: architecture rules
+([ast-grep](https://ast-grep.github.io/)), lint ([SwiftLint](https://realm.github.io/SwiftLint/)),
+and the test suite. Pass a filter through to run a subset, e.g. `bash scripts/test.sh AttentionTests`.
+
+`bash scripts/check-unused-symbols.sh` is the dead-code gate, run as a separate CI job because it
+needs a full indexed build of its own. It fails if the package declares anything the package never
+uses — unreferenced types, functions and properties, declarations that are `public` where internal
+would do, and unused imports. Public counts: nothing outside this repository links against these
+modules, so an unused `public` symbol is as dead as any other.
+
 ## Commit messages
 
 Commits follow [Conventional Commits](https://www.conventionalcommits.org/): `type: summary`, e.g.

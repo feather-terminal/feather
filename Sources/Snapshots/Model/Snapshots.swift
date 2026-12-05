@@ -63,7 +63,7 @@ public struct SnapshotReference: Equatable {
     }
 }
 
-public enum SnapshotStoreError: Error, Equatable {
+enum SnapshotStoreError: Error, Equatable {
     case snapshotNotFound(UUID)
     case snapshotUnreadable(UUID)
 }
