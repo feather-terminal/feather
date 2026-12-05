@@ -4,8 +4,6 @@ severity: error
 files:
   - Sources/*/Services/**/*.swift
 ignores:
-  # Pure UserDefaults-backed read/write behavior expressed entirely through property get/set
-  # blocks, not methods — a genuine Services type with no `func` for this rule's pattern to see.
   - Sources/Snapshots/Services/SnapshotLocation.swift
 rule:
   kind: class_declaration
