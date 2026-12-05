@@ -18,6 +18,7 @@ import Darwin
 @testable import Terminal
 import InstructionInput
 @testable import Settings
+import SwiftTerm
 
 private struct ReceivedInputHelper {
     private let directory: URL
@@ -1502,7 +1503,15 @@ public final class ExecutionContext {
         guard let view = standaloneTerminalView else {
             throw ExecutionError("no standalone terminal view created")
         }
-        view.dataReceived(slice: ArraySlice(bytes))
+        view.feed(byteArray: ArraySlice(bytes))
+    }
+
+    public func selectRowInStandaloneTerminalView(_ row: Int) throws {
+        guard let view = standaloneTerminalView else {
+            throw ExecutionError("no standalone terminal view created")
+        }
+        let columns = view.terminalInputStateSnapshot()?.dimensions.cols ?? 0
+        view.setSelectionRange(start: Position(col: 0, row: row), end: Position(col: max(0, columns - 1), row: row))
     }
 
     public func selectAllInStandaloneTerminalView() throws {
@@ -2000,7 +2009,7 @@ public final class ExecutionContext {
         guard let view = standaloneTerminalView else {
             throw ExecutionError("no standalone terminal view created")
         }
-        view.getTerminal().feed(text: "\u{1b}[>1u")
+        view.feed(text: "\u{1b}[>1u")
     }
 
     public func sendShiftReturnToTerminalAndStoreResult() throws {
