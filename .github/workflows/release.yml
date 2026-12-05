@@ -23,8 +23,8 @@ jobs:
       - name: Install SwiftLint
         run: brew install swiftlint
 
-      - name: Run tests
-        run: bash scripts/test.sh
+      - name: Lint and test
+        run: bash scripts/check.sh
 
       - name: Build app
         run: bash scripts/build-app.sh
