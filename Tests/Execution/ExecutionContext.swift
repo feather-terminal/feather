@@ -181,12 +181,11 @@ public final class ExecutionContext {
         try? FileManager.default.removeItem(at: snapshotRootDirectory)
         try? FileManager.default.createDirectory(at: snapshotRootDirectory, withIntermediateDirectories: true)
 
-        for action in ShortcutAction.allCases {
-            ShortcutBindings.resetToDefault(action)
-        }
-
-        UIFontPreference.override = nil
-
+        // Deliberately does NOT reset ShortcutBindings or UIFontPreference. Both persist to the
+        // process-wide UserDefaults.standard, so resetting them here — on every context, for every
+        // test — had each suite clearing state the shortcut and font suites were midway through
+        // asserting on, and suites run concurrently. The two suites that read this state reset it
+        // themselves instead, and are serialized so they cannot race each other.
         clock = TestClock(startingAt: Self.startDate)
         confirmationPresenter = AnsweringConfirmationPresenter()
         recordingNotifier = RecordingAttentionNotifier()
@@ -1346,6 +1345,12 @@ public final class ExecutionContext {
     public func resetShortcutActionToDefault(action actionName: String) throws {
         let action = try shortcutAction(forName: actionName)
         ShortcutBindings.resetToDefault(action)
+    }
+
+    public func resetAllShortcutActionsToDefaults() {
+        for action in ShortcutAction.allCases {
+            ShortcutBindings.resetToDefault(action)
+        }
     }
 
     public func assertShortcutActionBinding(
