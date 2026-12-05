@@ -1,10 +1,9 @@
 import AppKit
-import Tuning
 import Snapshots
 
 /// Content of the "Snapshots" settings tab: where snapshots are stored.
-public final class SnapshotsSettingsViewController: NSViewController {
-    public init() {
+final class SnapshotsSettingsViewController: NSViewController {
+    init() {
         super.init(nibName: nil, bundle: nil)
     }
 
@@ -15,12 +14,12 @@ public final class SnapshotsSettingsViewController: NSViewController {
     private let pathField = NSTextField(labelWithString: "")
     // Internal rather than private so tests can hit-test it directly — see
     // SettingsLayoutTests.
-    public lazy var resetButton = NSButton(
+    lazy var resetButton = NSButton(
         title: "Reset to Default",
         target: self,
         action: #selector(resetToDefault)
     )
-    override public func loadView() {
+    override func loadView() {
         view = NSView()
 
         let locationHeading = NSTextField(labelWithString: "Snapshot Location")
@@ -67,7 +66,7 @@ public final class SnapshotsSettingsViewController: NSViewController {
         ])
     }
 
-    override public func viewWillAppear() {
+    override func viewWillAppear() {
         super.viewWillAppear()
         render()
     }

@@ -19,3 +19,17 @@ jobs:
 
       - name: Run tests
         run: bash scripts/test.sh
+
+  # Its own job, not a step in scripts/test.sh: indexing the package for dead-code
+  # analysis costs a full extra build, which would slow every local test run down
+  # for a check that only needs to hold at the merge.
+  unused-symbols:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Periphery
+        run: brew install periphery
+
+      - name: Check for unused symbols
+        run: bash scripts/check-unused-symbols.sh

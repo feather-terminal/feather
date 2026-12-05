@@ -13,7 +13,6 @@ public protocol SnapshotStoring: AnyObject {
     func readTabSnapshot(id: UUID) throws -> TabSnapshot
 
     func readWindowSnapshot(at reference: SnapshotReference) throws -> WindowSnapshot
-    func readTabSnapshot(at reference: SnapshotReference) throws -> TabSnapshot
 
     func writeWindowSnapshot(_ snapshot: WindowSnapshot) throws
     func writeTabSnapshot(_ snapshot: TabSnapshot) throws
@@ -81,10 +80,6 @@ public final class SnapshotStore: SnapshotStoring {
     }
 
     public func readWindowSnapshot(at reference: SnapshotReference) throws -> WindowSnapshot {
-        try locked { try decode(at: reference, id: reference.id) }
-    }
-
-    public func readTabSnapshot(at reference: SnapshotReference) throws -> TabSnapshot {
         try locked { try decode(at: reference, id: reference.id) }
     }
 

@@ -1,0 +1,28 @@
+# Dead-code gate — see scripts/check-unused-symbols.sh.
+#
+# Every module in this package is internal to the app: `public` here marks a
+# module boundary, never an API someone outside the repo depends on. So a public
+# declaration nothing else in the package references is dead code just like an
+# internal one, and `retain_public: false` (Periphery's default, stated here
+# because the whole point of this gate hangs on it) is what reports it.
+
+strict: true # any finding fails the run
+retain_public: false # an unused public declaration is still unused
+
+# Three kinds of finding are retained, because in each the symbol is genuinely
+# live and only invisible to static analysis:
+
+# AppKit calls @objc members through the Objective-C runtime — #selector targets,
+# NSFontManager's changeFont:, responder-chain actions — so an @objc annotation
+# is itself the evidence that something off-index calls it.
+retain_objc_annotated: true
+
+# A property that is only written can still be load-bearing: AppDelegate holds
+# its event monitor and signal source purely to keep them alive, and synthesized
+# Equatable/Codable conformances read stored properties without leaving a
+# reference in the index.
+retain_assign_only_properties: true
+
+# A protocol names its parameters for every conformance at once; an individual
+# conformance ignoring one (CodexSessionReading's workingDirectory) is normal.
+retain_unused_protocol_func_params: true

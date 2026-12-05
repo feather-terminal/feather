@@ -4,7 +4,7 @@ import UIFontPreference
 /// Content of the "Appearance" settings tab: the font used in Settings and in the sidebar's tab
 /// names — distinct from the terminal's own font, which stays fixed. Uses the system Font Panel,
 /// and applies immediately.
-public final class AppearanceSettingsViewController: NSViewController {
+final class AppearanceSettingsViewController: NSViewController {
     var onFontChanged: (() -> Void)?
 
     private let previewLabel = NSTextField(wrappingLabelWithString: "")
@@ -14,7 +14,7 @@ public final class AppearanceSettingsViewController: NSViewController {
         action: #selector(resetToDefault)
     )
 
-    public init() {
+    init() {
         super.init(nibName: nil, bundle: nil)
     }
 
@@ -22,7 +22,7 @@ public final class AppearanceSettingsViewController: NSViewController {
         fatalError("init(coder:) has not been implemented")
     }
 
-    override public func loadView() {
+    override func loadView() {
         view = NSView()
 
         let heading = NSTextField(labelWithString: "UI Font")
@@ -66,7 +66,7 @@ public final class AppearanceSettingsViewController: NSViewController {
         ])
     }
 
-    override public func viewWillAppear() {
+    override func viewWillAppear() {
         super.viewWillAppear()
         render()
     }

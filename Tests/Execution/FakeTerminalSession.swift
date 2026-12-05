@@ -1,17 +1,6 @@
 import Foundation
-@testable import Runtime
-@testable import Tuning
-@testable import Confirmations
-@testable import SidebarModel
-@testable import UIFontPreference
-@testable import Shortcuts
-@testable import AgentModel
-@testable import AgentSessions
 @testable import TabModel
 @testable import TabController
-@testable import Snapshots
-@testable import Attention
-@testable import Workspace
 
 final class FakeTerminalSession: TerminalSession {
     var workingDirectory: String?

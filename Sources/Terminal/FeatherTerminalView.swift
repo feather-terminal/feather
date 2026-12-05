@@ -3,10 +3,10 @@ import Carbon.HIToolbox
 import Darwin
 import SwiftTerm
 
-public enum ShiftReturn {
-    public static let bytes: [UInt8] = [0x1b, 13]
+enum ShiftReturn {
+    static let bytes: [UInt8] = [0x1b, 13]
 
-    public static func isPressed(in event: NSEvent) -> Bool {
+    static func isPressed(in event: NSEvent) -> Bool {
         guard event.keyCode == UInt16(kVK_Return) else { return false }
         let flags = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
         guard flags.contains(.shift) else { return false }

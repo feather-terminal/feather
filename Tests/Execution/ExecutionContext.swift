@@ -108,10 +108,6 @@ private final class InstrumentedStore: SnapshotStoring {
         try underlyingStore.readWindowSnapshot(at: reference)
     }
 
-    func readTabSnapshot(at reference: SnapshotReference) throws -> TabSnapshot {
-        try underlyingStore.readTabSnapshot(at: reference)
-    }
-
     func writeWindowSnapshot(_ snapshot: WindowSnapshot) throws {
         guard !refusesWrites else { throw ExecutionError("store refuses writes") }
         try underlyingStore.writeWindowSnapshot(snapshot)
@@ -176,7 +172,6 @@ public final class ExecutionContext {
     private var processTreeTestChildPid: pid_t?
     private var testWindow: NSWindow?
     private var lastShiftReturnHandled: Bool?
-    private var lastReceivedBytes: [UInt8]?
     private var receivedInputHelper: ReceivedInputHelper?
 
     public init() {
@@ -338,10 +333,6 @@ public final class ExecutionContext {
         try session(ofTabAt: index).isForegroundCommandRunning = value
     }
 
-    public func setTabLastOutputTime(atIndex index: Int, to date: Date) throws {
-        try session(ofTabAt: index).lastOutputAt = date
-    }
-
     public func setTabLastOutputTimeRelativeToStart(atIndex index: Int, offset: TimeInterval) throws {
         try session(ofTabAt: index).lastOutputAt = Self.startDate.addingTimeInterval(offset)
     }
@@ -421,18 +412,6 @@ public final class ExecutionContext {
     }
 
     public func restoreWindow(fromSnapshotId snapshotId: UUID) throws {
-        try tabRestorer.restoreWindow(windowSnapshotId: snapshotId)
-        for tab in workspace.tabs {
-            if let session = tab.session as? FakeTerminalSession {
-                sessionsBySpawnName[tab.title] = session
-            }
-        }
-    }
-
-    public func restoreWindowFromLastSnapshot() throws {
-        guard let snapshotId = lastWindowSnapshotId else {
-            throw ExecutionError("no window snapshot recorded")
-        }
         try tabRestorer.restoreWindow(windowSnapshotId: snapshotId)
         for tab in workspace.tabs {
             if let session = tab.session as? FakeTerminalSession {
@@ -636,24 +615,6 @@ public final class ExecutionContext {
         }
     }
 
-    public func assertTabNeedsAttention(atIndex index: Int) throws {
-        guard sidebarRows.indices.contains(index) else {
-            throw ExecutionError("no sidebar row at index \(index) (there are \(sidebarRows.count) rows)")
-        }
-        guard sidebarRows[index].needsAttention else {
-            throw ExecutionError("expected tab at index \(index) to need attention but it does not")
-        }
-    }
-
-    public func assertTabDoesNotNeedAttention(atIndex index: Int) throws {
-        guard sidebarRows.indices.contains(index) else {
-            throw ExecutionError("no sidebar row at index \(index) (there are \(sidebarRows.count) rows)")
-        }
-        guard !sidebarRows[index].needsAttention else {
-            throw ExecutionError("expected tab at index \(index) to not need attention but it does")
-        }
-    }
-
     public func assertTabsAttention(_ expected: [Bool]) throws {
         let actual = sidebarRows.map(\.needsAttention)
         guard actual == expected else {
@@ -730,23 +691,6 @@ public final class ExecutionContext {
         let tab = workspace.tabs[index]
         guard tab.isAwaitingFirstVisit else {
             throw ExecutionError("expected tab at index \(index) to be awaiting first visit but it is not")
-        }
-    }
-
-    public func assertLastWindowSnapshotTabCountEqual(_ expected: Int) throws {
-        guard let snapshotId = lastWindowSnapshotId else {
-            throw ExecutionError("no window snapshot recorded")
-        }
-        let snapshot = try store.readWindowSnapshot(id: snapshotId)
-        guard snapshot.tabSnapshotIds.count == expected else {
-            throw ExecutionError("expected \(expected) tabs in window snapshot but got \(snapshot.tabSnapshotIds.count)")
-        }
-    }
-
-    public func assertTabSnapshotWithIdHasCodexSession(_ snapshotId: UUID, equal expected: CodexSession?) throws {
-        let snapshot = try store.readTabSnapshot(id: snapshotId)
-        guard snapshot.codexSession == expected else {
-            throw ExecutionError("expected codexSession \(String(describing: expected)) but got \(String(describing: snapshot.codexSession))")
         }
     }
 
@@ -831,17 +775,6 @@ public final class ExecutionContext {
         }
     }
 
-    public func expectAllWindowSnapshotTabNames(_ expected: [String]) throws {
-        let windows = store.listWindowSnapshots()
-        for window in windows {
-            let snapshot = try store.readWindowSnapshot(id: window.id)
-            let actual = try snapshot.tabSnapshotIds.map { try store.readTabSnapshot(id: $0).name }
-            guard actual == expected else {
-                throw ExecutionError("expected all window snapshots to have tab names \(expected) but got \(actual)")
-            }
-        }
-    }
-
     public func expectTabSnapshotsLastActiveAtOffsetsFromStart(_ expectedOffsets: [TimeInterval?]) throws {
         let snapshots = store.listTabSnapshots()
         var actual: [TimeInterval?] = []
@@ -856,18 +789,6 @@ public final class ExecutionContext {
         }
         guard actual == expectedOffsets else {
             throw ExecutionError("expected lastActiveAt offsets \(expectedOffsets) but got \(actual)")
-        }
-    }
-
-    public func expectTabSnapshotsClaudeSessionIds(_ expected: [String?]) throws {
-        let snapshots = store.listTabSnapshots()
-        var actual: [String?] = []
-        for snapshot in snapshots {
-            let read = try store.readTabSnapshot(id: snapshot.id)
-            actual.append(read.claudeSession?.sessionId)
-        }
-        guard actual == expected else {
-            throw ExecutionError("expected claudeSession ids \(expected) but got \(actual)")
         }
     }
 
@@ -1292,16 +1213,6 @@ public final class ExecutionContext {
         }
         guard session.transcriptPath == expected else {
             throw ExecutionError("expected transcript path \(expected) but got \(session.transcriptPath)")
-        }
-    }
-
-    public func assertCodexSessionHasTranscript() throws {
-        guard let session = lastCodexSession else {
-            throw ExecutionError("expected session but got nil")
-        }
-        let hasTranscript = FileManager.default.fileExists(atPath: session.transcriptPath)
-        guard hasTranscript else {
-            throw ExecutionError("expected session to have transcript at \(session.transcriptPath) but file does not exist")
         }
     }
 
