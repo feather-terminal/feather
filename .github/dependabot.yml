@@ -1,9 +1,4 @@
 version: 2
-
-# Every entry sets cooldown: default-days: 7. A freshly published release is where a
-# compromised one lives before it gets yanked, so waiting a week before adopting it
-# costs little -- cooldown applies to version updates only, and security updates
-# ignore it entirely. zizmor's dependabot-cooldown audit fails CI below 7.
 updates:
   - package-ecosystem: "github-actions"
     directory: "/"
