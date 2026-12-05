@@ -60,13 +60,6 @@ uses — unreferenced types, functions and properties, declarations that are `pu
 would do, and unused imports. Public counts: nothing outside this repository links against these
 modules, so an unused `public` symbol is as dead as any other.
 
-## Commit messages
-
-Commits follow [Conventional Commits](https://www.conventionalcommits.org/): `type: summary`, e.g.
-`feat: add tab reordering` or `fix: stop snapshot writes racing on quit`. Common types are `feat`,
-`fix`, `docs`, `refactor`, `test`, `build`, `ci`, and `chore`. [`commitlint.yml`](.github/workflows/commitlint.yml)
-checks every commit on a pull request against this with [commitlint](https://commitlint.js.org/).
-
 ## License
 
 [MIT](LICENSE)
