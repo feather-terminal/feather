@@ -2,6 +2,7 @@ name: CI
 
 on:
   pull_request:
+  merge_group:
   push:
     branches: [main]
 
@@ -100,7 +101,7 @@ jobs:
   commit-messages:
     name: Commit messages
     runs-on: ubuntu-latest
-    if: github.event_name == 'pull_request'
+    if: github.event_name != 'push'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -115,8 +116,11 @@ jobs:
         run: npm install --no-save @commitlint/cli @commitlint/config-conventional
 
       - name: Lint commit messages
+        env:
+          BASE_COMMIT: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
+          HEAD_COMMIT: ${{ github.event.pull_request.head.sha || github.event.merge_group.head_sha }}
         run: |
           npx commitlint \
-            --from "${{ github.event.pull_request.base.sha }}" \
-            --to "${{ github.event.pull_request.head.sha }}" \
+            --from "$BASE_COMMIT" \
+            --to "$HEAD_COMMIT" \
             --verbose
