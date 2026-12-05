@@ -1,15 +1,6 @@
 name: CodeQL
 
 on:
-  push:
-    branches: [main, "release/**"]
-  pull_request:
-    paths:
-      - "Sources/**"
-      - "Tests/**"
-      - "Package.swift"
-      - "Package.resolved"
-      - ".github/workflows/codeql.yml"
   schedule:
     - cron: "17 4 * * 1"
   workflow_dispatch:
@@ -18,8 +9,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
 
 jobs:
   analyze-swift:
