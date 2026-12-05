@@ -358,6 +358,10 @@ public final class ExecutionContext {
         try session(ofTabAt: index).onNotify?(message)
     }
 
+    public func typeSessionEndingCommandInTab(atIndex index: Int) throws {
+        try session(ofTabAt: index).onSessionEndingCommandTyped?()
+    }
+
     public func setApplicationFocused(_ focused: Bool) {
         isApplicationFocused = focused
     }
@@ -2145,6 +2149,50 @@ public final class ExecutionContext {
         )!
         guard !ShiftReturn.isPressed(in: event) else {
             throw ExecutionError("expected shift return not pressed for shift+a key")
+        }
+    }
+
+    public func assertThatSessionEndingCommandMatchesLine(_ line: String) throws {
+        guard SessionEndingCommand.matches(line) else {
+            throw ExecutionError("expected session ending command to match line '\(line)'")
+        }
+    }
+
+    public func assertThatSessionEndingCommandDoesNotMatchLine(_ line: String) throws {
+        guard !SessionEndingCommand.matches(line) else {
+            throw ExecutionError("expected session ending command to not match line '\(line)'")
+        }
+    }
+
+    public func assertThatSessionEndingCommandIsSubmittedInTypedText(_ text: String) throws {
+        let bytes = Array(text.utf8)
+        guard SessionEndingCommand.isSubmitted(in: bytes[...]) else {
+            throw ExecutionError("expected session ending command to be submitted in typed text '\(text)'")
+        }
+    }
+
+    public func assertThatSessionEndingCommandIsNotSubmittedInTypedText(_ text: String) throws {
+        let bytes = Array(text.utf8)
+        guard !SessionEndingCommand.isSubmitted(in: bytes[...]) else {
+            throw ExecutionError("expected session ending command to not be submitted in typed text '\(text)'")
+        }
+    }
+
+    public func assertThatSessionEndingCommandIsSubmittedInPastedText(_ text: String) throws {
+        var bytes = EscapeSequences.bracketedPasteStart
+        bytes.append(contentsOf: Array(text.utf8))
+        bytes.append(contentsOf: EscapeSequences.bracketedPasteEnd)
+        guard SessionEndingCommand.isSubmitted(in: bytes[...]) else {
+            throw ExecutionError("expected session ending command to be submitted in pasted text '\(text)'")
+        }
+    }
+
+    public func assertThatSessionEndingCommandIsNotSubmittedInPastedText(_ text: String) throws {
+        var bytes = EscapeSequences.bracketedPasteStart
+        bytes.append(contentsOf: Array(text.utf8))
+        bytes.append(contentsOf: EscapeSequences.bracketedPasteEnd)
+        guard !SessionEndingCommand.isSubmitted(in: bytes[...]) else {
+            throw ExecutionError("expected session ending command to not be submitted in pasted text '\(text)'")
         }
     }
 

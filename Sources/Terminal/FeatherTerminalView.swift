@@ -18,7 +18,7 @@ enum ShiftReturn {
 public final class FeatherTerminalView: LocalProcessTerminalView {
     public var onBell: (() -> Void)?
     public var onNotify: ((String) -> Void)?
-    public var onExitCommandTyped: (() -> Void)?
+    public var onSessionEndingCommandTyped: (() -> Void)?
     public private(set) var lastInputAt: Date?
 
     /// SwiftTerm parses process output on its own I/O thread, so the arrival time is recorded
@@ -29,8 +29,6 @@ public final class FeatherTerminalView: LocalProcessTerminalView {
     public var lastOutputAt: Date? {
         lastOutputTimestamp.withLock { $0 }
     }
-
-    private static let exitCommand = "/exit"
 
     public override init(frame: CGRect) {
         super.init(frame: frame)
@@ -64,54 +62,25 @@ public final class FeatherTerminalView: LocalProcessTerminalView {
         // Checked, and the callback (if any) run, before forwarding — a snapshot taken from the
         // callback needs the agent process still alive to read its resumable session, and once
         // these bytes reach the child it may already be on its way out.
-        if submittedLineMatchesExitCommand(in: data) || (data.elementsEqual([13]) && currentInputLineMatchesExitCommand()) {
-            onExitCommandTyped?()
+        if SessionEndingCommand.isSubmitted(in: data) || (data.elementsEqual([13]) && currentInputLineMatchesSessionEndingCommand()) {
+            onSessionEndingCommandTyped?()
         }
         super.send(source: source, data: data)
-    }
-
-    /// Catches a one-shot paste whose clipboard text itself ends in a newline — those bytes are
-    /// available directly here, before the terminal has had any chance to echo them back.
-    private func submittedLineMatchesExitCommand(in data: ArraySlice<UInt8>) -> Bool {
-        var bytes = Array(data)
-        if bytes.starts(with: EscapeSequences.bracketedPasteStart) {
-            bytes.removeFirst(EscapeSequences.bracketedPasteStart.count)
-        }
-        if bytes.count >= EscapeSequences.bracketedPasteEnd.count,
-           bytes.suffix(EscapeSequences.bracketedPasteEnd.count).elementsEqual(EscapeSequences.bracketedPasteEnd) {
-            bytes.removeLast(EscapeSequences.bracketedPasteEnd.count)
-        }
-        guard let lastByte = bytes.last, lastByte == 0x0d || lastByte == 0x0a else { return false }
-        let text = String(decoding: bytes, as: UTF8.self)
-        let lastLine = text.split(whereSeparator: { $0 == "\r" || $0 == "\n" }).last.map(String.init) ?? ""
-        return matchesExitCommand(lastLine)
     }
 
     /// Catches a plain Enter submitting a line that was typed character-by-character, or recalled
     /// from the CLI's own command history with the arrow keys — in both cases the CLI has already
     /// redrawn the line (it has to, for the user to see what they're about to submit), so by the
     /// time Enter arrives the terminal's own rendered buffer already shows the real text, even
-    /// though none of the individual bytes we ever forwarded ourselves spelled out "/exit".
-    private func currentInputLineMatchesExitCommand() -> Bool {
+    /// though none of the individual bytes we ever forwarded ourselves spelled out the command.
+    private func currentInputLineMatchesSessionEndingCommand() -> Bool {
         // Only the live screen is copied, and the caret's row is reported in the same
         // scroll-invariant numbering as the copied rows — so this reads the row the caret is on
         // even while the viewport sits somewhere up in the scrollback.
         guard let screen = terminalContentSnapshot(region: .history(maximumScrollbackRows: -1)),
               let caretRow = screen.rows.first(where: { $0.absoluteRow == screen.cursorRow })
         else { return false }
-        return matchesExitCommand(caretRow.text)
-    }
-
-    /// "/exit" is recognized as a standalone trailing token, not a substring — a prompt's leading
-    /// chrome (">", a box-drawing border, …) and surrounding whitespace don't prevent a match, but
-    /// ordinary prose that happens to end in the word "exit" preceded by a slash still needs a word
-    /// boundary before it, so it isn't mistaken for the command.
-    private func matchesExitCommand(_ line: String) -> Bool {
-        let trimmed = line.trimmingCharacters(in: .whitespaces)
-        guard trimmed.hasSuffix(Self.exitCommand) else { return false }
-        let prefix = trimmed.dropLast(Self.exitCommand.count)
-        guard let lastPrefixCharacter = prefix.last else { return true }
-        return lastPrefixCharacter.isWhitespace || lastPrefixCharacter.isPunctuation || lastPrefixCharacter.isSymbol
+        return SessionEndingCommand.matches(caretRow.text)
     }
 
     public override func bell(source: Terminal) {

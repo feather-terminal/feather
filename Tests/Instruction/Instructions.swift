@@ -1707,3 +1707,87 @@ public struct AssertFocusedTerminalViewNotFoundInWindowInstruction: AssertionIns
         try context.assertFocusedTerminalViewNotFoundInWindow()
     }
 }
+
+public struct AssertSessionEndingCommandMatchesLineInstruction: AssertionInstruction {
+    let line: String
+
+    public init(line: String) {
+        self.line = line
+    }
+
+    public func run(in context: ExecutionContext) throws {
+        try context.assertThatSessionEndingCommandMatchesLine(line)
+    }
+}
+
+public struct AssertSessionEndingCommandDoesNotMatchLineInstruction: AssertionInstruction {
+    let line: String
+
+    public init(line: String) {
+        self.line = line
+    }
+
+    public func run(in context: ExecutionContext) throws {
+        try context.assertThatSessionEndingCommandDoesNotMatchLine(line)
+    }
+}
+
+public struct TypeSessionEndingCommandInTabAtIndexInstruction: ActionInstruction {
+    let tabIndex: Int
+
+    public init(tabIndex: Int) {
+        self.tabIndex = tabIndex
+    }
+
+    public func run(in context: ExecutionContext) throws {
+        try context.typeSessionEndingCommandInTab(atIndex: tabIndex)
+    }
+}
+
+public struct AssertSessionEndingCommandIsSubmittedInTypedTextInstruction: AssertionInstruction {
+    let text: String
+
+    public init(text: String) {
+        self.text = text
+    }
+
+    public func run(in context: ExecutionContext) throws {
+        try context.assertThatSessionEndingCommandIsSubmittedInTypedText(text)
+    }
+}
+
+public struct AssertSessionEndingCommandIsNotSubmittedInTypedTextInstruction: AssertionInstruction {
+    let text: String
+
+    public init(text: String) {
+        self.text = text
+    }
+
+    public func run(in context: ExecutionContext) throws {
+        try context.assertThatSessionEndingCommandIsNotSubmittedInTypedText(text)
+    }
+}
+
+public struct AssertSessionEndingCommandIsSubmittedInPastedTextInstruction: AssertionInstruction {
+    let text: String
+
+    public init(text: String) {
+        self.text = text
+    }
+
+    public func run(in context: ExecutionContext) throws {
+        try context.assertThatSessionEndingCommandIsSubmittedInPastedText(text)
+    }
+}
+
+public struct AssertSessionEndingCommandIsNotSubmittedInPastedTextInstruction: AssertionInstruction {
+    let text: String
+
+    public init(text: String) {
+        self.text = text
+    }
+
+    public func run(in context: ExecutionContext) throws {
+        try context.assertThatSessionEndingCommandIsNotSubmittedInPastedText(text)
+    }
+}

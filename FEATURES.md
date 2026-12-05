@@ -30,6 +30,7 @@ The app has a feather icon.
 The app is registered in /Applications, so Spotlight finds it.
 Feather snapshots its work to `~/feather_sessions` so nothing is lost: the whole window and every tab on quit, once an hour, and before any tab closes.
 Cmd+S asks to snapshot the window right away, naming the number of tabs, and writes nothing when cancelled or when no tab is open.
+Typing `/exit` or `/clear` into Claude or Codex snapshots the window first, before the command reaches the agent: both end the agent's current session, and `/clear` immediately starts a new one in the same process.
 A snapshot writes new terminal history only when the tab changed since the last one; anything sent to or received from the shell counts as a change.
 A tab snapshot records when its tab was last active, which is the last time anything was sent to or received from its shell.
 A tab snapshot carries its tab's name, working directory and Claude or Codex session; a content snapshot holds the terminal history alone, as plain text, with trailing blanks trimmed from every line.

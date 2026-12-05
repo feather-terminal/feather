@@ -19,10 +19,13 @@ SINGLE_OR_DOUBLE_QUOTED_SCALAR = re.compile(r"'[^']*'|\"[^\"]*\"")
 KEY_ENDING_IN_A_BLOCK_SCALAR_INDICATOR = re.compile(r":\s*[|>][-+]?\d*\s*$")
 HASH_AT_LINE_START_OR_AFTER_WHITESPACE = re.compile(r"(?:^|\s)#")
 HEREDOC_DELIMITER_DECLARATION = re.compile(r"<<(?!<)-?\s*[\"']?(\w+)[\"']?")
+JUST_FILE_NAMES = frozenset({"justfile", "Justfile", ".justfile"})
+JUST_FILE_SUFFIX = ".just"
 
 ONLY_VERSION_COMMENTS_ALLOWED = "only an action version comment is allowed in this file"
 NO_COMMENTS_ALLOWED = "Python files may not carry comments"
 ONLY_A_SHEBANG_ALLOWED = "shell files may carry no comment other than a leading shebang"
+ONLY_A_RECIPE_SHEBANG_ALLOWED = "just files may carry no comment other than a recipe shebang"
 UNREADABLE_PYTHON_SOURCE = "could not be tokenized, so its comments cannot be checked"
 
 
@@ -47,6 +50,17 @@ def python_files_under_comment_policy():
 
 def shell_files_under_comment_policy():
     return version_controlled_files_matching("*.sh", "*.bash")
+
+
+def just_files_under_comment_policy():
+    candidates = version_controlled_files_matching(
+        "*justfile", "*Justfile", f"*{JUST_FILE_SUFFIX}"
+    )
+    return [
+        path
+        for path in candidates
+        if path.name in JUST_FILE_NAMES or path.suffix == JUST_FILE_SUFFIX
+    ]
 
 
 def line_is_blank(line):
@@ -122,6 +136,14 @@ def disallowed_shell_comments(shell_path):
     ]
 
 
+def disallowed_just_comments(just_path):
+    return [
+        (line_number, line.strip(), ONLY_A_RECIPE_SHEBANG_ALLOWED)
+        for line_number, line in enumerate(just_path.read_text().splitlines(), start=1)
+        if line_carries_a_hash_comment(line) and not line_is_a_shebang(line.strip())
+    ]
+
+
 def python_comments(python_path):
     try:
         with tokenize.open(python_path) as source_file:
@@ -145,6 +167,9 @@ def collect_findings():
     for shell_path in shell_files_under_comment_policy():
         for line_number, text, reason in disallowed_shell_comments(shell_path):
             findings.append((shell_path, line_number, text, reason))
+    for just_path in just_files_under_comment_policy():
+        for line_number, text, reason in disallowed_just_comments(just_path):
+            findings.append((just_path, line_number, text, reason))
     return findings
 
 
