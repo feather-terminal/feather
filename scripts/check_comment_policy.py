@@ -7,9 +7,9 @@ from pathlib import Path
 REPOSITORY_ROOT = Path(__file__).resolve().parent.parent
 
 ACTION_VERSION_COMMENT = re.compile(r"^\s*(?:-\s+)?uses:\s+\S+@[0-9a-f]{40}\s+#\s*v\S+\s*$")
-QUOTED_SCALAR_SPAN = re.compile(r"'[^']*'|\"[^\"]*\"")
-BLOCK_SCALAR_HEADER = re.compile(r":\s*[|>][-+]?\d*\s*$")
-YAML_COMMENT_START = re.compile(r"(?:^|\s)#")
+QUOTED_SCALAR = re.compile(r"'[^']*'|\"[^\"]*\"")
+BLOCK_SCALAR_INTRODUCER = re.compile(r":\s*[|>][-+]?\d*\s*$")
+COMMENT_OPENING_HASH = re.compile(r"(?:^|\s)#")
 
 ONLY_VERSION_COMMENTS_ALLOWED = "only an action version comment is allowed in this file"
 NO_COMMENTS_ALLOWED = "Python files may not carry comments"
@@ -38,38 +38,63 @@ def tracked_python_files():
     return [REPOSITORY_ROOT / name for name in listing.stdout.split("\0") if name]
 
 
-def disallowed_yaml_comments(yaml_path):
-    findings = []
+def line_is_blank(line):
+    return not line.strip()
+
+
+def indentation_width(line):
+    return len(line) - len(line.lstrip())
+
+
+def line_introduces_a_block_scalar(line):
+    return BLOCK_SCALAR_INTRODUCER.search(line) is not None
+
+
+def without_quoted_scalars(line):
+    return QUOTED_SCALAR.sub("", line)
+
+
+def line_carries_a_yaml_comment(line):
+    return COMMENT_OPENING_HASH.search(without_quoted_scalars(line)) is not None
+
+
+def line_is_an_action_version_comment(line):
+    return ACTION_VERSION_COMMENT.match(line) is not None
+
+
+def yaml_lines_outside_block_scalar_bodies(yaml_path):
     enclosing_block_scalar_indentation = None
     for line_number, line in enumerate(yaml_path.read_text().splitlines(), start=1):
-        if not line.strip():
+        if line_is_blank(line):
             continue
-        indentation = len(line) - len(line.lstrip())
         if enclosing_block_scalar_indentation is not None:
-            if indentation > enclosing_block_scalar_indentation:
+            if indentation_width(line) > enclosing_block_scalar_indentation:
                 continue
             enclosing_block_scalar_indentation = None
-        if BLOCK_SCALAR_HEADER.search(line):
-            enclosing_block_scalar_indentation = indentation
+        if line_introduces_a_block_scalar(line):
+            enclosing_block_scalar_indentation = indentation_width(line)
             continue
-        if not YAML_COMMENT_START.search(QUOTED_SCALAR_SPAN.sub("", line)):
-            continue
-        if ACTION_VERSION_COMMENT.match(line):
-            continue
-        findings.append((line_number, line.strip(), ONLY_VERSION_COMMENTS_ALLOWED))
-    return findings
+        yield line_number, line
+
+
+def disallowed_yaml_comments(yaml_path):
+    return [
+        (line_number, line.strip(), ONLY_VERSION_COMMENTS_ALLOWED)
+        for line_number, line in yaml_lines_outside_block_scalar_bodies(yaml_path)
+        if line_carries_a_yaml_comment(line) and not line_is_an_action_version_comment(line)
+    ]
 
 
 def python_comments(python_path):
-    findings = []
     try:
         with tokenize.open(python_path) as source_file:
-            for token in tokenize.generate_tokens(source_file.readline):
-                if token.type == tokenize.COMMENT:
-                    findings.append((token.start[0], token.line.strip(), NO_COMMENTS_ALLOWED))
+            return [
+                (token.start[0], token.line.strip(), NO_COMMENTS_ALLOWED)
+                for token in tokenize.generate_tokens(source_file.readline)
+                if token.type == tokenize.COMMENT
+            ]
     except (tokenize.TokenError, SyntaxError, UnicodeDecodeError) as failure:
-        findings.append((1, str(failure), UNREADABLE_PYTHON_SOURCE))
-    return findings
+        return [(1, str(failure), UNREADABLE_PYTHON_SOURCE)]
 
 
 def collect_findings():
