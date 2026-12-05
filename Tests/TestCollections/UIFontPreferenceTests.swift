@@ -2,14 +2,18 @@ import Testing
 import InstructionRunner
 import InstructionBuilder
 
-// Serialized: every test resets UIFontPreference.override in ExecutionContext.init(),
-// and UIFontPreference stores to the shared, global UserDefaults.standard,
-// so running tests concurrently lets one test's reset wipe another's just-set state mid-assertion.
+// Serialized: UIFontPreference stores to the shared, global UserDefaults.standard, so these tests
+// cannot run concurrently with each other — one test's clear would wipe another's just-set state
+// mid-assertion. Each test clears the override itself rather than relying on ExecutionContext,
+// which deliberately leaves this process-wide state alone.
 @Suite(.serialized)
 struct UIFontPreferenceTests {
     @Test
     func noOverrideMeansNil() throws {
         try run(
+            given(
+                clearUIFontPreferenceOverride()
+            ),
             then(
                 assertThatUIFontPreferenceOverrideIsNil()
             )
@@ -19,7 +23,10 @@ struct UIFontPreferenceTests {
     @Test
     func settingAnOverrideIsReadBack() throws {
         try run(
-            givenWhen(
+            given(
+                clearUIFontPreferenceOverride()
+            ),
+            when(
                 setUIFontPreferenceOverride(name: "Helvetica-Bold", size: 15)
             ),
             then(
@@ -31,8 +38,11 @@ struct UIFontPreferenceTests {
     @Test
     func clearingAPreviouslySetOverrideReturnsNilAgain() throws {
         try run(
-            givenWhen(
-                setUIFontPreferenceOverride(name: "Helvetica-Bold", size: 15),
+            given(
+                clearUIFontPreferenceOverride(),
+                setUIFontPreferenceOverride(name: "Helvetica-Bold", size: 15)
+            ),
+            when(
                 clearUIFontPreferenceOverride()
             ),
             then(

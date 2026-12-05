@@ -2,13 +2,18 @@ import Testing
 import InstructionRunner
 import InstructionBuilder
 
-// Serialized: every test resets/sets actions' keys in the shared, global UserDefaults.standard,
-// so running tests concurrently lets one test's reset wipe another's just-set state mid-assertion.
+// Serialized: these tests set actions' keys in the shared, global UserDefaults.standard, so they
+// cannot run concurrently with each other — one test's reset would wipe another's just-set state
+// mid-assertion. Each test resets the bindings itself rather than relying on ExecutionContext,
+// which deliberately leaves this process-wide state alone.
 @Suite(.serialized)
 struct ShortcutBindingsTests {
     @Test
     func anActionNeverConfiguredReportsItsDefaultBinding() throws {
         try run(
+            given(
+                resetAllShortcutActionsToDefaults()
+            ),
             then(
                 assertThatShortcutActionBindingIsDefault("newTab")
             )
@@ -18,7 +23,10 @@ struct ShortcutBindingsTests {
     @Test
     func settingABindingIsReadBackByTheSameAction() throws {
         try run(
-            givenWhen(
+            given(
+                resetAllShortcutActionsToDefaults()
+            ),
+            when(
                 setShortcutActionBinding("newTab", key: "k", modifiers: ["command", "shift"])
             ),
             then(
@@ -30,7 +38,10 @@ struct ShortcutBindingsTests {
     @Test
     func unbindingAnActionReportsNoBindingRatherThanFallingBackToTheDefault() throws {
         try run(
-            givenWhen(
+            given(
+                resetAllShortcutActionsToDefaults()
+            ),
+            when(
                 clearShortcutActionBinding("closeTab")
             ),
             then(
@@ -42,8 +53,11 @@ struct ShortcutBindingsTests {
     @Test
     func resettingAPreviouslyChangedActionRestoresItsDefault() throws {
         try run(
-            givenWhen(
-                setShortcutActionBinding("openSettings", key: "z", modifiers: ["command"]),
+            given(
+                resetAllShortcutActionsToDefaults(),
+                setShortcutActionBinding("openSettings", key: "z", modifiers: ["command"])
+            ),
+            when(
                 resetShortcutActionToDefault("openSettings")
             ),
             then(
@@ -55,7 +69,10 @@ struct ShortcutBindingsTests {
     @Test
     func theActionAlreadyUsingABindingIsFoundExcludingTheActionAsking() throws {
         try run(
-            givenWhen(
+            given(
+                resetAllShortcutActionsToDefaults()
+            ),
+            when(
                 setShortcutActionBinding("newTab", key: "p", modifiers: ["command"])
             ),
             then(
@@ -68,6 +85,9 @@ struct ShortcutBindingsTests {
     @Test
     func aBindingNobodyUsesReportsNoConflict() throws {
         try run(
+            given(
+                resetAllShortcutActionsToDefaults()
+            ),
             then(
                 assertThatActionBoundToKey(key: "9", modifiers: ["command", "option"], expectedAction: nil, excluding: "newTab")
             )
@@ -80,7 +100,10 @@ struct ShortcutBindingsTests {
     @Test
     func anEventMatchesABindingRecordedWithoutShiftForAShiftedUSCharacter() throws {
         try run(
-            givenWhen(
+            given(
+                resetAllShortcutActionsToDefaults()
+            ),
+            when(
                 setShortcutActionBinding("renameTab", key: "$", modifiers: ["command"])
             ),
             then(
@@ -92,7 +115,10 @@ struct ShortcutBindingsTests {
     @Test
     func anEventMissingARequiredModifierDoesNotMatch() throws {
         try run(
-            givenWhen(
+            given(
+                resetAllShortcutActionsToDefaults()
+            ),
+            when(
                 setShortcutActionBinding("renameTab", key: "$", modifiers: ["command", "shift"])
             ),
             then(
@@ -104,7 +130,10 @@ struct ShortcutBindingsTests {
     @Test
     func anEventWithAnExtraModifierDoesNotMatch() throws {
         try run(
-            givenWhen(
+            given(
+                resetAllShortcutActionsToDefaults()
+            ),
+            when(
                 setShortcutActionBinding("renameTab", key: "$", modifiers: ["command"])
             ),
             then(
@@ -116,6 +145,9 @@ struct ShortcutBindingsTests {
     @Test
     func anEventWithNoModifiersNeverMatchesAnything() throws {
         try run(
+            given(
+                resetAllShortcutActionsToDefaults()
+            ),
             then(
                 assertThatActionMatchingEvent(characters: "t", modifiers: [], expectedAction: nil)
             )
@@ -125,7 +157,10 @@ struct ShortcutBindingsTests {
     @Test
     func anUnboundActionIsNeverMatched() throws {
         try run(
-            givenWhen(
+            given(
+                resetAllShortcutActionsToDefaults()
+            ),
+            when(
                 clearShortcutActionBinding("renameTab")
             ),
             then(
