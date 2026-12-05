@@ -4,13 +4,13 @@ import Shortcuts
 /// Content of the "Keyboard Shortcuts" settings tab: one recordable shortcut per configurable
 /// action, a way to unbind it, and a visible warning when a new shortcut steals one already in use
 /// elsewhere. Changes apply immediately — there's no "next launch" note here, unlike Snapshots.
-public final class KeyboardShortcutsSettingsViewController: NSViewController {
+final class KeyboardShortcutsSettingsViewController: NSViewController {
     private static let titleColumnWidth: CGFloat = 160
 
     private var recorders: [ShortcutAction: ShortcutRecorderControl] = [:]
     private let conflictLabel = NSTextField(wrappingLabelWithString: "")
 
-    public init() {
+    init() {
         super.init(nibName: nil, bundle: nil)
     }
 
@@ -18,7 +18,7 @@ public final class KeyboardShortcutsSettingsViewController: NSViewController {
         fatalError("init(coder:) has not been implemented")
     }
 
-    override public func loadView() {
+    override func loadView() {
         view = NSView()
 
         let heading = NSTextField(labelWithString: "Shortcuts")

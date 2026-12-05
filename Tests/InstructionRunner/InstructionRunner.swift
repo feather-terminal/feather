@@ -5,7 +5,7 @@ public func run(_ instructions: InstructionSectionInstruction...) throws {
     try run(instructions)
 }
 
-public func run(_ instructions: [InstructionSectionInstruction]) throws {
+func run(_ instructions: [InstructionSectionInstruction]) throws {
     let context = ExecutionContext()
     for (index, list) in instructions.enumerated() {
         do {

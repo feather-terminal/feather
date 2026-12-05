@@ -14,11 +14,6 @@ final class MainWindowController: NSWindowController, NSWindowDelegate {
     private var sidebar: SidebarViewController!
     private var workspace: Workspace!
 
-
-    var tabCount: Int {
-        workspace.tabCount
-    }
-
     init() {
         super.init(window: nil)
     }
@@ -180,19 +175,19 @@ final class MainWindowController: NSWindowController, NSWindowDelegate {
         return false
     }
 
-    @objc func newTab(_ sender: Any?) {
+    @objc func newTab(_: Any?) {
         workspace.openTab()
     }
 
-    @objc func closeActiveTab(_ sender: Any?) {
+    @objc func closeActiveTab(_: Any?) {
         workspace.requestCloseOfActiveTab()
     }
 
-    @objc func renameActiveTab(_ sender: Any?) {
+    @objc func renameActiveTab(_: Any?) {
         sidebar.beginRenamingSelectedRow()
     }
 
-    @objc func openSnapshotBrowser(_ sender: Any?) {
+    @objc func openSnapshotBrowser(_: Any?) {
         let browser = SnapshotBrowserViewController(
             windowPresenter: workspace.snapshotBrowserPresenter,
             sessionPresenter: workspace.sessionBrowserPresenter
@@ -200,7 +195,7 @@ final class MainWindowController: NSWindowController, NSWindowDelegate {
         window?.contentViewController?.presentAsSheet(browser)
     }
 
-    @objc func openSettings(_ sender: Any?) {
+    @objc func openSettings(_: Any?) {
         let settings = SettingsViewController()
         settings.onAppearanceChanged = { [weak self] in
             guard let self else { return }
@@ -209,11 +204,11 @@ final class MainWindowController: NSWindowController, NSWindowDelegate {
         window?.contentViewController?.presentAsSheet(settings)
     }
 
-    @objc func findInTerminal(_ sender: Any?) {
+    @objc func findInTerminal(_: Any?) {
         terminalArea.beginSearch()
     }
 
-    @objc func snapshotWindow(_ sender: Any?) {
+    @objc func snapshotWindow(_: Any?) {
         workspace.requestWindowSnapshot()
     }
 }

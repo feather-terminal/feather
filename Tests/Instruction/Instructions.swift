@@ -2,19 +2,8 @@ import Foundation
 import AppKit
 import Execution
 import InstructionInput
-@testable import Runtime
-@testable import Tuning
-@testable import Confirmations
-@testable import SidebarModel
-@testable import UIFontPreference
-@testable import Shortcuts
 @testable import AgentModel
 @testable import AgentSessions
-@testable import TabModel
-@testable import TabController
-@testable import Snapshots
-@testable import Attention
-@testable import Workspace
 
 public struct StartApplicationInstruction: ActionInstruction {
     public init() {}
@@ -248,18 +237,6 @@ public struct SetTabForegroundCommandRunningInstruction: ActionInstruction {
     }
 }
 
-public struct SetTabLastOutputTimeInstruction: ActionInstruction {
-    let index: Int
-    let date: Date
-    public init(index: Int, date: Date) {
-        self.index = index
-        self.date = date
-    }
-    public func run(in context: ExecutionContext) throws {
-        try context.setTabLastOutputTime(atIndex: index, to: date)
-    }
-}
-
 public struct SetTabLastOutputTimeRelativeToStartInstruction: ActionInstruction {
     let index: Int
     let offset: TimeInterval
@@ -446,33 +423,10 @@ public struct ClearCodexTranscriptPathsInstruction: ActionInstruction {
     }
 }
 
-public struct RestoreTabFromSnapshotInstruction: ActionInstruction {
-    let snapshotId: UUID
-    public init(snapshotId: UUID) { self.snapshotId = snapshotId }
-    public func run(in context: ExecutionContext) throws {
-        try context.restoreTab(fromSnapshotId: snapshotId)
-    }
-}
-
 public struct RestoreTabFromLastSnapshotInstruction: ActionInstruction {
     public init() {}
     public func run(in context: ExecutionContext) throws {
         try context.restoreTabFromLastSnapshot()
-    }
-}
-
-public struct RestoreWindowFromSnapshotInstruction: ActionInstruction {
-    let snapshotId: UUID
-    public init(snapshotId: UUID) { self.snapshotId = snapshotId }
-    public func run(in context: ExecutionContext) throws {
-        try context.restoreWindow(fromSnapshotId: snapshotId)
-    }
-}
-
-public struct RestoreWindowFromLastSnapshotInstruction: ActionInstruction {
-    public init() {}
-    public func run(in context: ExecutionContext) throws {
-        try context.restoreWindowFromLastSnapshot()
     }
 }
 
@@ -534,14 +488,6 @@ public struct AssertTabAtIndexIsAwaitingFirstVisitInstruction: AssertionInstruct
     public init(index: Int) { self.index = index }
     public func run(in context: ExecutionContext) throws {
         try context.assertTabAtIndexIsAwaitingFirstVisit(atIndex: index)
-    }
-}
-
-public struct AssertLastWindowSnapshotTabCountInstruction: AssertionInstruction {
-    let count: Int
-    public init(count: Int) { self.count = count }
-    public func run(in context: ExecutionContext) throws {
-        try context.assertLastWindowSnapshotTabCountEqual(count)
     }
 }
 
@@ -667,27 +613,11 @@ public struct AssertLastWindowSnapshotTabNamesInstruction: AssertionInstruction 
     }
 }
 
-public struct AssertAllWindowSnapshotTabNamesInstruction: AssertionInstruction {
-    let names: [String]
-    public init(names: [String]) { self.names = names }
-    public func run(in context: ExecutionContext) throws {
-        try context.expectAllWindowSnapshotTabNames(names)
-    }
-}
-
 public struct AssertTabSnapshotsLastActiveAtOffsetsFromStartInstruction: AssertionInstruction {
     let offsets: [TimeInterval?]
     public init(offsets: [TimeInterval?]) { self.offsets = offsets }
     public func run(in context: ExecutionContext) throws {
         try context.expectTabSnapshotsLastActiveAtOffsetsFromStart(offsets)
-    }
-}
-
-public struct AssertTabSnapshotsClaudeSessionIdsInstruction: AssertionInstruction {
-    let sessionIds: [String?]
-    public init(sessionIds: [String?]) { self.sessionIds = sessionIds }
-    public func run(in context: ExecutionContext) throws {
-        try context.expectTabSnapshotsClaudeSessionIds(sessionIds)
     }
 }
 
@@ -935,20 +865,6 @@ public struct ConfigureCodexProcessArgumentsInstruction: ActionInstruction {
     }
 }
 
-public struct ConfigureCodexProcessOpenFilePathsInstruction: ActionInstruction {
-    let processId: Int32
-    let paths: [String]
-
-    public init(processId: Int32, paths: [String]) {
-        self.processId = processId
-        self.paths = paths
-    }
-
-    public func run(in context: ExecutionContext) throws {
-        try context.configureCodexProcessOpenFilePaths(for: processId, to: paths)
-    }
-}
-
 public struct ConfigureCodexProcessOpenFilePathsByTranscriptIndexInstruction: ActionInstruction {
     let processId: Int32
     let indices: [Int]
@@ -1040,27 +956,12 @@ public struct AssertLastCodexSessionWorkingDirectoryInstruction: AssertionInstru
     }
 }
 
-public struct AssertLastCodexSessionTranscriptPathInstruction: AssertionInstruction {
-    let transcriptPath: String
-    public init(transcriptPath: String) { self.transcriptPath = transcriptPath }
-    public func run(in context: ExecutionContext) throws {
-        try context.assertLastCodexSessionTranscriptPathEqual(transcriptPath)
-    }
-}
-
 public struct AssertLastCodexSessionTranscriptPathEqualTranscriptAtIndexInstruction: AssertionInstruction {
     let index: Int
     public init(index: Int) { self.index = index }
     public func run(in context: ExecutionContext) throws {
         let transcriptPath = try context.getCodexTranscriptPathAtIndex(index)
         try context.assertLastCodexSessionTranscriptPathEqual(transcriptPath)
-    }
-}
-
-public struct AssertCodexSessionHasTranscriptInstruction: AssertionInstruction {
-    public init() {}
-    public func run(in context: ExecutionContext) throws {
-        try context.assertCodexSessionHasTranscript()
     }
 }
 

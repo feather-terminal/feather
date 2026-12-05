@@ -61,10 +61,6 @@ public final class Workspace {
         tabController.tabs
     }
 
-    public var activeTab: TerminalTab? {
-        tabController.activeTab
-    }
-
     public var tabCount: Int {
         tabController.tabs.count
     }

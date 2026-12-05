@@ -6,15 +6,7 @@ public func given(_ actions: ActionInstruction...) -> ActionListInstruction {
     ActionListInstruction(actions)
 }
 
-public func given(_ actions: [ActionInstruction]) -> ActionListInstruction {
-    ActionListInstruction(actions)
-}
-
 public func when(_ actions: ActionInstruction...) -> ActionListInstruction {
-    ActionListInstruction(actions)
-}
-
-public func when(_ actions: [ActionInstruction]) -> ActionListInstruction {
     ActionListInstruction(actions)
 }
 
@@ -27,10 +19,6 @@ public func givenWhen(_ actions: [ActionInstruction]) -> ActionListInstruction {
 }
 
 public func then(_ assertions: AssertionInstruction...) -> AssertionListInstruction {
-    AssertionListInstruction(assertions)
-}
-
-public func then(_ assertions: [AssertionInstruction]) -> AssertionListInstruction {
     AssertionListInstruction(assertions)
 }
 
@@ -134,10 +122,6 @@ public func assertThatQuitAccepted() -> AssertionInstruction {
     AssertQuitDecisionInstruction(decision: true)
 }
 
-public func assertThatQuitDeclined() -> AssertionInstruction {
-    AssertQuitDecisionInstruction(decision: false)
-}
-
 public func assertThatConfirmationPrompts(_ prompts: [ConfirmationPromptExpectation]) -> AssertionInstruction {
     AssertConfirmationPromptsInstruction(prompts: prompts)
 }
@@ -162,10 +146,6 @@ public func setTabForegroundCommandNotRunningAtIndex(_ index: Int) -> ActionInst
     SetTabForegroundCommandRunningInstruction(index: index, value: false)
 }
 
-public func setTabLastOutputTimeAtIndex(_ index: Int, to date: Date) -> ActionInstruction {
-    SetTabLastOutputTimeInstruction(index: index, date: date)
-}
-
 public func setTabLastOutputTimeAtIndex(_ index: Int, offset: TimeInterval) -> ActionInstruction {
     SetTabLastOutputTimeRelativeToStartInstruction(index: index, offset: offset)
 }
@@ -188,10 +168,6 @@ public func triggerTabBellAtIndex(_ index: Int) -> ActionInstruction {
 
 public func triggerTabNotifyAtIndex(_ index: Int, message: String) -> ActionInstruction {
     TriggerTabNotifyInstruction(index: index, message: message)
-}
-
-public func focusApplication() -> ActionInstruction {
-    SetApplicationFocusedInstruction(focused: true)
 }
 
 public func unfocusApplication() -> ActionInstruction {
@@ -238,10 +214,6 @@ public func saveAndRestoreTabWithClaudeSessionWithTranscriptAtIndex(_ index: Int
     SaveAndRestoreTabWithClaudeSessionInstruction(index: index, sessionId: sessionId, workingDirectory: workingDirectory, hasTranscript: true)
 }
 
-public func saveAndRestoreTabWithClaudeSessionWithoutTranscriptAtIndex(_ index: Int, sessionId: String, workingDirectory: String) -> ActionInstruction {
-    SaveAndRestoreTabWithClaudeSessionInstruction(index: index, sessionId: sessionId, workingDirectory: workingDirectory, hasTranscript: false)
-}
-
 public func injectCodexSessionWithTranscriptForTabAtIndex(_ index: Int, sessionId: String, workingDirectory: String, transcriptPath: String? = nil) -> ActionInstruction {
     InjectCodexSessionForTabInstruction(index: index, sessionId: sessionId, workingDirectory: workingDirectory, transcriptPath: transcriptPath, hasTranscript: true)
 }
@@ -258,20 +230,8 @@ public func clearCodexTranscriptPaths() -> ActionInstruction {
     ClearCodexTranscriptPathsInstruction()
 }
 
-public func restoreTabFromSnapshotWithId(_ snapshotId: UUID) -> ActionInstruction {
-    RestoreTabFromSnapshotInstruction(snapshotId: snapshotId)
-}
-
 public func restoreTabFromLastSnapshot() -> ActionInstruction {
     RestoreTabFromLastSnapshotInstruction()
-}
-
-public func restoreWindowFromSnapshotWithId(_ snapshotId: UUID) -> ActionInstruction {
-    RestoreWindowFromSnapshotInstruction(snapshotId: snapshotId)
-}
-
-public func restoreWindowFromLastSnapshot() -> ActionInstruction {
-    RestoreWindowFromLastSnapshotInstruction()
 }
 
 public func assertThatTabSentLinesAtIndex(_ index: Int, equal lines: [String]) -> AssertionInstruction {
@@ -304,10 +264,6 @@ public func assertThatTabAtIndexHasResumeCommandEqual(_ index: Int, to command: 
 
 public func assertThatTabAtIndexIsAwaitingFirstVisit(_ index: Int) -> AssertionInstruction {
     AssertTabAtIndexIsAwaitingFirstVisitInstruction(index: index)
-}
-
-public func assertThatLastWindowSnapshotTabCount(_ count: Int) -> AssertionInstruction {
-    AssertLastWindowSnapshotTabCountInstruction(count: count)
 }
 
 public func assertThatLastTabSnapshotDecodedWithoutCodexField() -> AssertionInstruction {
@@ -358,16 +314,8 @@ public func assertThatLastWindowSnapshotTabNames(_ names: [String]) -> Assertion
     AssertLastWindowSnapshotTabNamesInstruction(names: names)
 }
 
-public func assertThatAllWindowSnapshotTabNames(_ names: [String]) -> AssertionInstruction {
-    AssertAllWindowSnapshotTabNamesInstruction(names: names)
-}
-
 public func assertThatTabSnapshotsLastActiveAtOffsetsFromStart(_ offsets: [TimeInterval?]) -> AssertionInstruction {
     AssertTabSnapshotsLastActiveAtOffsetsFromStartInstruction(offsets: offsets)
-}
-
-public func assertThatTabSnapshotsClaudeSessionIds(_ sessionIds: [String?]) -> AssertionInstruction {
-    AssertTabSnapshotsClaudeSessionIdsInstruction(sessionIds: sessionIds)
 }
 
 public func assertThatLastTabSnapshotHasClaudeSessionWithId(_ sessionId: String) -> AssertionInstruction {
@@ -450,10 +398,6 @@ public func assertThatLastClaudeSessionIsNil() -> AssertionInstruction {
     AssertLastClaudeSessionIsNilInstruction()
 }
 
-public func assertThatLastClaudeSessionWithTranscript() -> AssertionInstruction {
-    AssertLastClaudeSessionHasTranscriptInstruction(expected: true)
-}
-
 public func assertThatLastClaudeSessionWithoutTranscript() -> AssertionInstruction {
     AssertLastClaudeSessionHasTranscriptInstruction(expected: false)
 }
@@ -510,13 +454,6 @@ public func configureCodexProcessArgumentsFor(
 
 public func configureCodexProcessOpenFilePathsFor(
     processId: Int32,
-    to paths: [String]
-) -> ActionInstruction {
-    ConfigureCodexProcessOpenFilePathsInstruction(processId: processId, paths: paths)
-}
-
-public func configureCodexProcessOpenFilePathsFor(
-    processId: Int32,
     toTranscriptIndices indices: [Int]
 ) -> ActionInstruction {
     ConfigureCodexProcessOpenFilePathsByTranscriptIndexInstruction(processId: processId, indices: indices)
@@ -556,16 +493,8 @@ public func assertThatLastCodexSessionWorkingDirectoryEqual(_ workingDirectory: 
     AssertLastCodexSessionWorkingDirectoryInstruction(workingDirectory: workingDirectory)
 }
 
-public func assertThatLastCodexSessionTranscriptPathEqual(_ transcriptPath: String) -> AssertionInstruction {
-    AssertLastCodexSessionTranscriptPathInstruction(transcriptPath: transcriptPath)
-}
-
 public func assertThatLastCodexSessionTranscriptPathEqualTranscriptAtIndex(_ index: Int) -> AssertionInstruction {
     AssertLastCodexSessionTranscriptPathEqualTranscriptAtIndexInstruction(index: index)
-}
-
-public func assertThatCodexSessionHasTranscript() -> AssertionInstruction {
-    AssertCodexSessionHasTranscriptInstruction()
 }
 
 public func assertThatCodexReaderHasTranscriptForLastSession() -> AssertionInstruction {
@@ -768,10 +697,6 @@ public func createDraggingInfoForSidebarRowAtIndex(_ index: Int) -> ActionInstru
 
 public func acceptSidebarDropAboveRow(_ row: Int) -> ActionInstruction {
     AcceptSidebarDropInstruction(targetRowIndex: row, dropAbove: true)
-}
-
-public func acceptSidebarDropOnRow(_ row: Int) -> ActionInstruction {
-    AcceptSidebarDropInstruction(targetRowIndex: row, dropAbove: false)
 }
 
 public func validateSidebarDropAboveRow(_ row: Int) -> ActionInstruction {

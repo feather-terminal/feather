@@ -19,10 +19,6 @@ public final class TerminalSearchBar: NSView, NSTextFieldDelegate {
         fatalError("init(coder:) is not supported")
     }
 
-    public var term: String {
-        field.stringValue
-    }
-
     public func show(_ summary: TerminalSearchSummary) {
         if field.stringValue.isEmpty {
             counter.stringValue = ""
