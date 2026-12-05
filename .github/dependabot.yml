@@ -1,6 +1,5 @@
 version: 2
 updates:
-  # GitHub Actions used by the CI, commitlint, and release workflows.
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
@@ -14,7 +13,6 @@ updates:
         patterns:
           - "*"
 
-  # Swift Package Manager dependencies declared in Package.swift.
   - package-ecosystem: "swift"
     directory: "/"
     schedule:
