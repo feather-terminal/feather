@@ -1,0 +1,48 @@
+name: Dependabot retry failed checks
+
+on:
+  schedule:
+    - cron: "0 7 * * 4"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  retry-failed-checks:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+      checks: read
+      actions: write
+    steps:
+      - name: Rerun failed jobs on open Dependabot pull requests
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh pr list \
+            --state open \
+            --limit 100 \
+            --json number,author,headRefName,headRefOid \
+            --jq '.[]
+                  | select(.author.login == "app/dependabot")
+                  | [.number, .headRefName, .headRefOid]
+                  | @tsv' |
+            while IFS=$'\t' read -r pull_request_number head_branch head_commit; do
+              check_status=0
+              gh pr checks "$pull_request_number" >/dev/null || check_status=$?
+              if [ "$check_status" -ne 1 ]; then
+                continue
+              fi
+              HEAD_COMMIT="$head_commit" gh run list \
+                --branch "$head_branch" \
+                --status failure \
+                --limit 20 \
+                --json databaseId,headSha \
+                --jq '.[] | select(.headSha == env.HEAD_COMMIT) | .databaseId' |
+                while read -r workflow_run_id; do
+                  gh run rerun "$workflow_run_id" --failed
+                done
+            done
