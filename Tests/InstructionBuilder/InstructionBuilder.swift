@@ -645,6 +645,10 @@ public func feedStandaloneTerminalViewWithText(_ text: String) -> ActionInstruct
     FeedStandaloneTerminalViewWithBytesInstruction(bytes: Array(text.utf8))
 }
 
+public func selectRowInStandaloneTerminalView(_ row: Int) -> ActionInstruction {
+    SelectRowInStandaloneTerminalViewInstruction(row: row)
+}
+
 public func selectAllInStandaloneTerminalView() -> ActionInstruction {
     SelectAllInStandaloneTerminalViewInstruction()
 }

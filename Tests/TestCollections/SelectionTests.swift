@@ -10,7 +10,7 @@ struct SelectionTests {
             givenWhen(
                 createStandaloneTerminalView(),
                 feedStandaloneTerminalViewWithText("hello\r\n"),
-                selectAllInStandaloneTerminalView(),
+                selectRowInStandaloneTerminalView(0),
                 feedStandaloneTerminalViewWithText("more output\r\nand more\r\n")
             ),
             then(

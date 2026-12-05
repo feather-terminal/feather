@@ -1,6 +1,7 @@
 import AppKit
 import Carbon.HIToolbox
 import Darwin
+import os
 import SwiftTerm
 
 enum ShiftReturn {
@@ -18,23 +19,44 @@ public final class FeatherTerminalView: LocalProcessTerminalView {
     public var onBell: (() -> Void)?
     public var onNotify: ((String) -> Void)?
     public var onExitCommandTyped: (() -> Void)?
-    public private(set) var lastOutputAt: Date?
     public private(set) var lastInputAt: Date?
+
+    /// SwiftTerm parses process output on its own I/O thread, so the arrival time is recorded
+    /// behind a lock rather than in a plain property the attention monitor reads from the main
+    /// thread.
+    private let lastOutputTimestamp = OSAllocatedUnfairLock<Date?>(initialState: nil)
+
+    public var lastOutputAt: Date? {
+        lastOutputTimestamp.withLock { $0 }
+    }
 
     private static let exitCommand = "/exit"
 
+    public override init(frame: CGRect) {
+        super.init(frame: frame)
+        recordWhenProcessOutputArrives()
+    }
+
+    public required init?(coder: NSCoder) {
+        super.init(coder: coder)
+        recordWhenProcessOutputArrives()
+    }
+
+    /// The handler runs on the parse thread once a batch of process output has been applied, with
+    /// no terminal state and a requirement to return promptly — so it only stamps the clock. The
+    /// mouse mode no longer needs following here: SwiftTerm itself now gates reporting on the mode
+    /// the application last asked for, with `allowMouseReporting` left as the host's own veto.
+    private func recordWhenProcessOutputArrives() {
+        let timestamp = lastOutputTimestamp
+        setProcessOutputHandler { timestamp.withLock { $0 = Date() } }
+    }
+
     public func sendShiftReturn(for event: NSEvent) -> Bool {
         guard ShiftReturn.isPressed(in: event),
-              getTerminal().keyboardEnhancementFlags.isEmpty
+              keyboardEnhancementFlags.isEmpty
         else { return false }
         send(ShiftReturn.bytes)
         return true
-    }
-
-    public override func dataReceived(slice: ArraySlice<UInt8>) {
-        lastOutputAt = Date()
-        allowMouseReporting = getTerminal().mouseMode != .off
-        super.dataReceived(slice: slice)
     }
 
     public override func send(source: TerminalView, data: ArraySlice<UInt8>) {
@@ -71,9 +93,13 @@ public final class FeatherTerminalView: LocalProcessTerminalView {
     /// time Enter arrives the terminal's own rendered buffer already shows the real text, even
     /// though none of the individual bytes we ever forwarded ourselves spelled out "/exit".
     private func currentInputLineMatchesExitCommand() -> Bool {
-        let terminal = getTerminal()
-        guard let line = terminal.getLine(row: terminal.buffer.y) else { return false }
-        return matchesExitCommand(line.translateToString(trimRight: true))
+        // Only the live screen is copied, and the caret's row is reported in the same
+        // scroll-invariant numbering as the copied rows — so this reads the row the caret is on
+        // even while the viewport sits somewhere up in the scrollback.
+        guard let screen = terminalContentSnapshot(region: .history(maximumScrollbackRows: -1)),
+              let caretRow = screen.rows.first(where: { $0.absoluteRow == screen.cursorRow })
+        else { return false }
+        return matchesExitCommand(caretRow.text)
     }
 
     /// "/exit" is recognized as a standalone trailing token, not a substring — a prompt's leading
