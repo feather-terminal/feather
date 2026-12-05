@@ -5,11 +5,17 @@ on:
   push:
     branches: [main]
 
+# Nothing here writes to the repo; the release workflow asks for more where it needs it.
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: macos-26
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Install ast-grep
         run: brew install ast-grep
@@ -26,10 +32,31 @@ jobs:
   unused-symbols:
     runs-on: macos-26
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Install Periphery
         run: brew install periphery
 
       - name: Check for unused symbols
         run: bash scripts/check-unused-symbols.sh
+
+  # Guards the SHA pinning the workflows rely on: a tag ref is a High finding, so
+  # adding `uses: foo/bar@v1` fails here instead of surviving until someone notices.
+  # Dependabot cannot enforce this itself -- it only preserves the ref form already written.
+  workflow-security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Audit workflows
+        uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1 # v0.9.2
+        with:
+          # Low findings stay visible in the log without failing the build.
+          min-severity: medium
+          # SARIF upload needs security-events: write; inline annotations do not.
+          advanced-security: false
+          annotations: true
