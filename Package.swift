@@ -1,4 +1,4 @@
-// swift-tools-version: 6.0
+// swift-tools-version: 6.1
 import PackageDescription
 
 let commandLineToolsFrameworks = "/Library/Developer/CommandLineTools/Library/Developer/Frameworks"
@@ -8,7 +8,7 @@ let package = Package(
     name: "Feather",
     platforms: [.macOS(.v14)],
     dependencies: [
-        .package(url: "https://github.com/migueldeicaza/SwiftTerm.git", from: "1.99.5")
+        .package(url: "https://github.com/migueldeicaza/SwiftTerm.git", from: "1.99.5", traits: [])
     ],
     targets: [
         // MARK: - Leaves (zero dependencies on other Feather modules)
