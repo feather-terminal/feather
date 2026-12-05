@@ -6,11 +6,6 @@ APP="$ROOT/Feather.app"
 
 cd "$ROOT"
 
-# Marketing version tracks the nearest `vX.Y.Z` git tag — exactly that string
-# on a tagged commit, or `X.Y.Z-N-gHASH` for N commits past it, so a dev build
-# is always traceable back to source. CFBundleVersion is the total commit
-# count: a plain monotonically increasing integer, per Apple's guidance, that
-# never resets across tags.
 GIT_DESCRIBE="$(git describe --tags --match 'v*' --always --dirty 2>/dev/null || echo v0.0.0)"
 MARKETING_VERSION="${GIT_DESCRIBE#v}"
 BUILD_NUMBER="$(git rev-list --count HEAD 2>/dev/null || echo 0)"

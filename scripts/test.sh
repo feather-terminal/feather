@@ -18,5 +18,5 @@ if ! command -v swiftlint >/dev/null 2>&1; then
     exit 1
 fi
 swiftlint lint --quiet
-bash scripts/check-test-collections-independence.sh
+python3 scripts/check_test_collection_independence.py
 swift run FeatherCoreTestRunner --no-parallel "$@"

@@ -18,32 +18,35 @@ USES_LINE_PINNED_TO_SHA_WITH_VERSION_COMMENT = re.compile(
 SINGLE_OR_DOUBLE_QUOTED_SCALAR = re.compile(r"'[^']*'|\"[^\"]*\"")
 KEY_ENDING_IN_A_BLOCK_SCALAR_INDICATOR = re.compile(r":\s*[|>][-+]?\d*\s*$")
 HASH_AT_LINE_START_OR_AFTER_WHITESPACE = re.compile(r"(?:^|\s)#")
+HEREDOC_DELIMITER_DECLARATION = re.compile(r"<<(?!<)-?\s*[\"']?(\w+)[\"']?")
 
 ONLY_VERSION_COMMENTS_ALLOWED = "only an action version comment is allowed in this file"
 NO_COMMENTS_ALLOWED = "Python files may not carry comments"
+ONLY_A_SHEBANG_ALLOWED = "shell files may carry no comment other than a leading shebang"
 UNREADABLE_PYTHON_SOURCE = "could not be tokenized, so its comments cannot be checked"
 
 
-def yaml_files_under_comment_policy():
-    workflow_directory = REPOSITORY_ROOT / ".github" / "workflows"
-    dependabot_configuration = REPOSITORY_ROOT / ".github" / "dependabot.yml"
-    policed_files = []
-    if dependabot_configuration.exists():
-        policed_files.append(dependabot_configuration)
-    policed_files.extend(sorted(workflow_directory.glob("*.yml")))
-    policed_files.extend(sorted(workflow_directory.glob("*.yaml")))
-    return policed_files
-
-
-def tracked_python_files():
+def version_controlled_files_matching(*patterns):
     listing = subprocess.run(
-        ["git", "ls-files", "-z", "*.py"],
+        ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard", *patterns],
         cwd=REPOSITORY_ROOT,
         capture_output=True,
         text=True,
         check=True,
     )
-    return [REPOSITORY_ROOT / name for name in listing.stdout.split("\0") if name]
+    return sorted({REPOSITORY_ROOT / name for name in listing.stdout.split("\0") if name})
+
+
+def yaml_files_under_comment_policy():
+    return version_controlled_files_matching("*.yml", "*.yaml")
+
+
+def python_files_under_comment_policy():
+    return version_controlled_files_matching("*.py")
+
+
+def shell_files_under_comment_policy():
+    return version_controlled_files_matching("*.sh", "*.bash")
 
 
 def line_is_blank(line):
@@ -62,8 +65,12 @@ def without_quoted_scalars(line):
     return SINGLE_OR_DOUBLE_QUOTED_SCALAR.sub("", line)
 
 
-def line_carries_a_yaml_comment(line):
+def line_carries_a_hash_comment(line):
     return HASH_AT_LINE_START_OR_AFTER_WHITESPACE.search(without_quoted_scalars(line)) is not None
+
+
+def line_is_a_shebang(line):
+    return line.startswith("#!")
 
 
 def line_is_an_action_version_comment(line):
@@ -89,7 +96,29 @@ def disallowed_yaml_comments(yaml_path):
     return [
         (line_number, line.strip(), ONLY_VERSION_COMMENTS_ALLOWED)
         for line_number, line in yaml_lines_outside_block_scalar_bodies(yaml_path)
-        if line_carries_a_yaml_comment(line) and not line_is_an_action_version_comment(line)
+        if line_carries_a_hash_comment(line) and not line_is_an_action_version_comment(line)
+    ]
+
+
+def shell_lines_outside_heredoc_bodies(shell_path):
+    awaited_heredoc_delimiter = None
+    for line_number, line in enumerate(shell_path.read_text().splitlines(), start=1):
+        if awaited_heredoc_delimiter is not None:
+            if line.strip() == awaited_heredoc_delimiter:
+                awaited_heredoc_delimiter = None
+            continue
+        declaration = HEREDOC_DELIMITER_DECLARATION.search(line)
+        if declaration is not None:
+            awaited_heredoc_delimiter = declaration.group(1)
+        yield line_number, line
+
+
+def disallowed_shell_comments(shell_path):
+    return [
+        (line_number, line.strip(), ONLY_A_SHEBANG_ALLOWED)
+        for line_number, line in shell_lines_outside_heredoc_bodies(shell_path)
+        if line_carries_a_hash_comment(line)
+        and not (line_number == 1 and line_is_a_shebang(line))
     ]
 
 
@@ -110,9 +139,12 @@ def collect_findings():
     for yaml_path in yaml_files_under_comment_policy():
         for line_number, text, reason in disallowed_yaml_comments(yaml_path):
             findings.append((yaml_path, line_number, text, reason))
-    for python_path in tracked_python_files():
+    for python_path in python_files_under_comment_policy():
         for line_number, text, reason in python_comments(python_path):
             findings.append((python_path, line_number, text, reason))
+    for shell_path in shell_files_under_comment_policy():
+        for line_number, text, reason in disallowed_shell_comments(shell_path):
+            findings.append((shell_path, line_number, text, reason))
     return findings
 
 
