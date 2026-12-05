@@ -6,6 +6,11 @@ All notable changes to Feather are documented here. Format follows
 
 ## [Unreleased]
 
+### Added
+
+- A window snapshot is now taken when `/clear` is typed into Claude or Codex, not just `/exit`,
+  since `/clear` ends the current agent session and starts a new one in the same process.
+
 ### Removed
 
 - The startup cleanup of the `tab_content_snapshots` directory left over by versions prior to

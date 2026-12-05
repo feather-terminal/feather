@@ -36,9 +36,9 @@ final class LiveTerminalSession: TerminalSession, TerminalViewProviding {
         set { featherTerminalView.onNotify = newValue }
     }
 
-    var onExitCommandTyped: (() -> Void)? {
-        get { featherTerminalView.onExitCommandTyped }
-        set { featherTerminalView.onExitCommandTyped = newValue }
+    var onSessionEndingCommandTyped: (() -> Void)? {
+        get { featherTerminalView.onSessionEndingCommandTyped }
+        set { featherTerminalView.onSessionEndingCommandTyped = newValue }
     }
 
     var lastOutputAt: Date? {

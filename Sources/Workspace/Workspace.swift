@@ -104,7 +104,7 @@ public final class Workspace {
             tab.session.onNotify = { [weak self] message in
                 self?.reportAttention(for: tab, body: message)
             }
-            tab.session.onExitCommandTyped = { [weak self] in
+            tab.session.onSessionEndingCommandTyped = { [weak self] in
                 _ = self?.recordSnapshotBeforeClosing(tab)
             }
         }
