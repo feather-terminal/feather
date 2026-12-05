@@ -26,28 +26,6 @@ Swift 6 are enough.
 
 See [FEATURES.md](FEATURES.md) for what it does.
 
-## Versioning and releases
-
-Feather uses [Semantic Versioning](https://semver.org/). There's no version to bump in a file — the
-app's version is read from git itself at build time:
-
-- `CFBundleShortVersionString` is the nearest `vX.Y.Z` tag (or `X.Y.Z-N-gHASH` for a dev build N
-  commits past it).
-- `CFBundleVersion` is the total commit count — a plain integer that only ever goes up, regardless
-  of tags, per Apple's guidance for that field.
-
-To cut a release: update [CHANGELOG.md](CHANGELOG.md), merge to `main`, then tag it and push the
-tag —
-
-```bash
-git tag v0.2.0
-git push origin v0.2.0
-```
-
-Pushing a `v*` tag runs [`release.yml`](.github/workflows/release.yml), which builds the app, zips
-it, and publishes it as a GitHub Release. [`ci.yml`](.github/workflows/ci.yml) runs the test suite
-on every pull request and push to `main`.
-
 ## License
 
 [MIT](LICENSE)
