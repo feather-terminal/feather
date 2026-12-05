@@ -15,6 +15,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0 # full history, so build-app.sh can compute the version
+          # build-app.sh only reads local history (git describe, git rev-list), so the
+          # release step's gh token is the only credential this job actually needs.
+          persist-credentials: false
 
       - name: Install ast-grep
         run: brew install ast-grep
