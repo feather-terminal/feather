@@ -5,7 +5,6 @@ on:
   push:
     branches: [main]
 
-# Nothing here writes to the repo; the release workflow asks for more where it needs it.
 permissions:
   contents: read
 
@@ -26,9 +25,6 @@ jobs:
       - name: Run tests
         run: bash scripts/test.sh
 
-  # Its own job, not a step in scripts/test.sh: indexing the package for dead-code
-  # analysis costs a full extra build, which would slow every local test run down
-  # for a check that only needs to hold at the merge.
   unused-symbols:
     runs-on: macos-26
     steps:
@@ -42,9 +38,6 @@ jobs:
       - name: Check for unused symbols
         run: bash scripts/check-unused-symbols.sh
 
-  # Guards the SHA pinning the workflows rely on: a tag ref is a High finding, so
-  # adding `uses: foo/bar@v1` fails here instead of surviving until someone notices.
-  # Dependabot cannot enforce this itself -- it only preserves the ref form already written.
   workflow-security:
     runs-on: ubuntu-latest
     steps:
@@ -55,8 +48,6 @@ jobs:
       - name: Audit workflows
         uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1 # v0.9.2
         with:
-          # Low findings stay visible in the log without failing the build.
           min-severity: medium
-          # SARIF upload needs security-events: write; inline annotations do not.
           advanced-security: false
           annotations: true
