@@ -13,9 +13,13 @@ protocol TerminalViewProviding {
 
 final class LiveTerminalSession: TerminalSession, TerminalViewProviding {
     let featherTerminalView: FeatherTerminalView
+    /// SwiftTerm delivers OSC events only while the observation it handed out is alive, so the
+    /// session holds on to it for as long as it holds the view.
+    private let notificationSequenceObservation: TerminalOscObservation
 
-    init(featherTerminalView: FeatherTerminalView) {
+    init(featherTerminalView: FeatherTerminalView, notificationSequenceObservation: TerminalOscObservation) {
         self.featherTerminalView = featherTerminalView
+        self.notificationSequenceObservation = notificationSequenceObservation
     }
 
     var terminalView: NSView {
@@ -111,26 +115,40 @@ final class LiveTerminalSessionFactory: TerminalSessionFactory {
         // composition. That breaks typing on any layout (AZERTY and most other European ones) where
         // Option is the modifier used to compose ordinary punctuation like ~, |, @, {, }, [, ].
         terminalView.optionAsMetaKey = false
-        terminalView.getTerminal().changeScrollback(Tuning.scrollbackLines)
-        Self.registerNotificationHandlers(on: terminalView)
-        return LiveTerminalSession(featherTerminalView: terminalView)
+        terminalView.changeScrollback(Tuning.scrollbackLines)
+        // The factory requirement is not main-actor isolated, while observing the terminal is —
+        // and every caller is already on the main thread, as building an AppKit view here demands.
+        let observation = MainActor.assumeIsolated { Self.observeNotificationSequences(on: terminalView) }
+        return LiveTerminalSession(
+            featherTerminalView: terminalView,
+            notificationSequenceObservation: observation
+        )
     }
 
-    private static func registerNotificationHandlers(on terminalView: FeatherTerminalView) {
-        let terminal = terminalView.getTerminal()
-
-        terminal.registerOscHandler(code: 9) { [weak terminalView] data in
-            let text = String(bytes: data, encoding: .utf8) ?? ""
-            guard !text.hasPrefix("4;"), !text.isEmpty else { return }
-            terminalView?.onNotify?(text)
+    /// SwiftTerm no longer hands out its mutable terminal, so the notification sequences are read
+    /// through an observation instead of an OSC handler. Events arrive on SwiftTerm's own serial
+    /// queue, hence the hop to the main thread before the host is told.
+    @MainActor
+    private static func observeNotificationSequences(on terminalView: FeatherTerminalView) -> TerminalOscObservation {
+        terminalView.observeOscEvents(codes: [9, 777]) { [weak terminalView] event in
+            let payload = String(bytes: event.payload, encoding: .utf8) ?? ""
+            guard let message = notificationMessage(code: event.code, payload: payload) else { return }
+            DispatchQueue.main.async { terminalView?.onNotify?(message) }
         }
+    }
 
-        terminal.registerOscHandler(code: 777) { [weak terminalView] data in
-            let fields = (String(bytes: data, encoding: .utf8) ?? "").components(separatedBy: ";")
-            guard fields.first == "notify" else { return }
+    private static func notificationMessage(code: Int, payload: String) -> String? {
+        switch code {
+        case 9:
+            guard !payload.hasPrefix("4;"), !payload.isEmpty else { return nil }
+            return payload
+        case 777:
+            let fields = payload.components(separatedBy: ";")
+            guard fields.first == "notify" else { return nil }
             let message = fields.dropFirst().filter { !$0.isEmpty }.joined(separator: " — ")
-            guard !message.isEmpty else { return }
-            terminalView?.onNotify?(message)
+            return message.isEmpty ? nil : message
+        default:
+            return nil
         }
     }
 }

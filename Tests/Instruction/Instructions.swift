@@ -1274,6 +1274,18 @@ public struct FeedStandaloneTerminalViewWithBytesInstruction: ActionInstruction 
     }
 }
 
+public struct SelectRowInStandaloneTerminalViewInstruction: ActionInstruction {
+    let row: Int
+
+    public init(row: Int) {
+        self.row = row
+    }
+
+    public func run(in context: ExecutionContext) throws {
+        try context.selectRowInStandaloneTerminalView(row)
+    }
+}
+
 public struct SelectAllInStandaloneTerminalViewInstruction: ActionInstruction {
     public init() {}
 

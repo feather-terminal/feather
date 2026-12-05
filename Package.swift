@@ -8,7 +8,7 @@ let package = Package(
     name: "Feather",
     platforms: [.macOS(.v14)],
     dependencies: [
-        .package(url: "https://github.com/migueldeicaza/SwiftTerm.git", from: "1.2.0")
+        .package(url: "https://github.com/migueldeicaza/SwiftTerm.git", from: "1.99.5")
     ],
     targets: [
         // MARK: - Leaves (zero dependencies on other Feather modules)
@@ -170,7 +170,7 @@ let package = Package(
                 "InstructionInput",
                 "Runtime", "Tuning", "Confirmations", "SidebarModel", "UIFontPreference", "Shortcuts",
                 "AgentModel", "AgentSessions", "TabModel", "TabController", "Snapshots", "Attention", "Workspace",
-                "Terminal", "Settings"
+                "Terminal", "Settings", "SwiftTerm"
             ],
             path: "Tests/Execution",
             exclude: ["output"],
