@@ -199,4 +199,27 @@ struct ShortcutDispatchTests {
             )
         )
     }
+
+    @Test
+    func everyShortcutActionIsFoundBackFromTheMenuItemIdentifyingIt() throws {
+        try run(
+            then(
+                assertThatAMenuItemIdentifiedForActionResolvesBackToIt("newTab"),
+                assertThatAMenuItemIdentifiedForActionResolvesBackToIt("closeTab"),
+                assertThatAMenuItemIdentifiedForActionResolvesBackToIt("renameTab"),
+                assertThatAMenuItemIdentifiedForActionResolvesBackToIt("openSnapshot"),
+                assertThatAMenuItemIdentifiedForActionResolvesBackToIt("saveSnapshot"),
+                assertThatAMenuItemIdentifiedForActionResolvesBackToIt("openSettings")
+            )
+        )
+    }
+
+    @Test
+    func aMenuItemThatCarriesNoShortcutIdentifierResolvesToNoAction() throws {
+        try run(
+            then(
+                assertThatAMenuItemWithoutAShortcutIdentifierResolvesToNoAction()
+            )
+        )
+    }
 }

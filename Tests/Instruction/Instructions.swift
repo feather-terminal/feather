@@ -1871,3 +1871,23 @@ public struct LetTheMenuBarGracePeriodElapseInstruction: ActionInstruction {
         try context.letTheMenuBarGracePeriodElapse()
     }
 }
+
+public struct AssertThatAMenuItemIdentifiedForActionResolvesBackToItInstruction: AssertionInstruction {
+    let name: String
+
+    public init(name: String) {
+        self.name = name
+    }
+
+    public func run(in context: ExecutionContext) throws {
+        try context.assertThatAMenuItemIdentifiedForActionResolvesBackToIt(name)
+    }
+}
+
+public struct AssertThatAMenuItemWithoutAShortcutIdentifierResolvesToNoActionInstruction: AssertionInstruction {
+    public init() {}
+
+    public func run(in context: ExecutionContext) throws {
+        try context.assertThatAMenuItemWithoutAShortcutIdentifierResolvesToNoAction()
+    }
+}

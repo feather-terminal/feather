@@ -2286,4 +2286,22 @@ public final class ExecutionContext {
             work()
         }
     }
+
+    public func assertThatAMenuItemIdentifiedForActionResolvesBackToIt(_ name: String) throws {
+        let action = try shortcutAction(forName: name)
+        let menuItem = NSMenuItem()
+        menuItem.identifier = ShortcutMenu.identifier(for: action)
+        let resolvedAction = ShortcutMenu.action(forMenuItem: menuItem)
+        guard resolvedAction == action else {
+            throw ExecutionError("expected menu item identified for action \"\(name)\" to resolve back to that action but got \(String(describing: resolvedAction))")
+        }
+    }
+
+    public func assertThatAMenuItemWithoutAShortcutIdentifierResolvesToNoAction() throws {
+        let menuItem = NSMenuItem()
+        let resolvedAction = ShortcutMenu.action(forMenuItem: menuItem)
+        guard resolvedAction == nil else {
+            throw ExecutionError("expected menu item without shortcut identifier to resolve to no action but got \(String(describing: resolvedAction))")
+        }
+    }
 }

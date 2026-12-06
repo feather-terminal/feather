@@ -878,3 +878,11 @@ public func dispatchShortcutActionFromTheKeyMonitor(_ name: String) -> ActionIns
 public func letTheMenuBarGracePeriodElapse() -> ActionInstruction {
     LetTheMenuBarGracePeriodElapseInstruction()
 }
+
+public func assertThatAMenuItemIdentifiedForActionResolvesBackToIt(_ name: String) -> AssertionInstruction {
+    AssertThatAMenuItemIdentifiedForActionResolvesBackToItInstruction(name: name)
+}
+
+public func assertThatAMenuItemWithoutAShortcutIdentifierResolvesToNoAction() -> AssertionInstruction {
+    AssertThatAMenuItemWithoutAShortcutIdentifierResolvesToNoActionInstruction()
+}
