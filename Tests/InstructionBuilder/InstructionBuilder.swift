@@ -870,3 +870,11 @@ public func dispatchShortcutActionForCurrentEvent(_ name: String) -> ActionInstr
 public func assertThatShortcutActionRunCount(_ name: String, equals expected: Int) -> AssertionInstruction {
     AssertShortcutActionRunCountInstruction(name: name, expected: expected)
 }
+
+public func dispatchShortcutActionFromTheKeyMonitor(_ name: String) -> ActionInstruction {
+    DispatchShortcutActionFromTheKeyMonitorInstruction(name: name)
+}
+
+public func letTheMenuBarGracePeriodElapse() -> ActionInstruction {
+    LetTheMenuBarGracePeriodElapseInstruction()
+}

@@ -1,6 +1,7 @@
 import AppKit
 import Settings
 import Runtime
+import Tuning
 import TabModel
 import TabController
 import AgentSessions
@@ -16,6 +17,9 @@ final class MainWindowController: NSWindowController, NSWindowDelegate {
     private var workspace: Workspace!
     private lazy var shortcutActionDispatcher = ShortcutActionDispatcher(
         isASheetAlreadyOnScreen: { [weak self] in self?.window?.attachedSheet != nil },
+        afterTheMenuBarHasHadItsChance: { work in
+            DispatchQueue.main.asyncAfter(deadline: .now() + Tuning.menuBarKeyEquivalentGracePeriod, execute: work)
+        },
         performAction: { [weak self] action in self?.performUserConfigurableShortcutAction(action) }
     )
 
@@ -222,6 +226,10 @@ final class MainWindowController: NSWindowController, NSWindowDelegate {
               let action = ShortcutMenu.action(forMenuItem: menuItem)
         else { return }
         shortcutActionDispatcher.dispatch(action, causedBy: NSApp.currentEvent)
+    }
+
+    func dispatchShortcutFromTheKeyMonitor(_ action: ShortcutAction, causedBy event: NSEvent) {
+        shortcutActionDispatcher.dispatchUnlessTheMenuBarDispatchesFirst(action, causedBy: event)
     }
 
     private func performUserConfigurableShortcutAction(_ action: ShortcutAction) {

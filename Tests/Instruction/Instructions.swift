@@ -1851,3 +1851,23 @@ public struct AssertShortcutActionRunCountInstruction: AssertionInstruction {
         try context.assertThatShortcutActionRunCount(name, equals: expected)
     }
 }
+
+public struct DispatchShortcutActionFromTheKeyMonitorInstruction: ActionInstruction {
+    let name: String
+
+    public init(name: String) {
+        self.name = name
+    }
+
+    public func run(in context: ExecutionContext) throws {
+        try context.dispatchShortcutActionFromTheKeyMonitor(name)
+    }
+}
+
+public struct LetTheMenuBarGracePeriodElapseInstruction: ActionInstruction {
+    public init() {}
+
+    public func run(in context: ExecutionContext) throws {
+        try context.letTheMenuBarGracePeriodElapse()
+    }
+}

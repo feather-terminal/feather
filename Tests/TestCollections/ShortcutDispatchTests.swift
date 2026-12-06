@@ -127,4 +127,76 @@ struct ShortcutDispatchTests {
             )
         )
     }
+
+    @Test
+    func aShortcutFromTheKeyMonitorWaitsForTheMenuBarBeforeRunning() throws {
+        try run(
+            given(
+                createShortcutActionDispatcher(),
+                setCurrentEventToKeyPress(characters: "t", modifiers: ["command"])
+            ),
+            when(
+                dispatchShortcutActionFromTheKeyMonitor("newTab")
+            ),
+            then(
+                assertThatShortcutActionRunCount("newTab", equals: 0)
+            )
+        )
+    }
+
+    @Test
+    func aShortcutFromTheKeyMonitorRunsOnceWhenTheMenuBarStaysSilent() throws {
+        try run(
+            given(
+                createShortcutActionDispatcher(),
+                setCurrentEventToKeyPress(characters: "t", modifiers: ["command"])
+            ),
+            when(
+                dispatchShortcutActionFromTheKeyMonitor("newTab"),
+                letTheMenuBarGracePeriodElapse()
+            ),
+            then(
+                assertThatShortcutActionRunCount("newTab", equals: 1)
+            )
+        )
+    }
+
+    @Test
+    func aShortcutTheMenuBarAlreadyRanDoesNotRunAgainWhenTheGracePeriodElapses() throws {
+        try run(
+            given(
+                createShortcutActionDispatcher(),
+                setCurrentEventToKeyPress(characters: "t", modifiers: ["command"])
+            ),
+            when(
+                dispatchShortcutActionFromTheKeyMonitor("newTab"),
+                dispatchShortcutActionForCurrentEvent("newTab"),
+                letTheMenuBarGracePeriodElapse()
+            ),
+            then(
+                assertThatShortcutActionRunCount("newTab", equals: 1)
+            )
+        )
+    }
+
+    @Test
+    func aSecondKeyPressDoesNotReviveTheFirstPressesDeferredDispatch() throws {
+        try run(
+            given(
+                createShortcutActionDispatcher(),
+                setCurrentEventToKeyPress(characters: "t", modifiers: ["command"])
+            ),
+            when(
+                dispatchShortcutActionFromTheKeyMonitor("newTab"),
+                dispatchShortcutActionForCurrentEvent("newTab"),
+                setCurrentEventToKeyPress(characters: "t", modifiers: ["command"]),
+                dispatchShortcutActionFromTheKeyMonitor("newTab"),
+                dispatchShortcutActionForCurrentEvent("newTab"),
+                letTheMenuBarGracePeriodElapse()
+            ),
+            then(
+                assertThatShortcutActionRunCount("newTab", equals: 2)
+            )
+        )
+    }
 }

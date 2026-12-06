@@ -8,6 +8,7 @@ public enum Tuning {
     public static let idleQuietPeriod: TimeInterval = 15
     public static let attentionDebounce: TimeInterval = 2
     public static let startupQuietPeriod: TimeInterval = 2
+    public static let menuBarKeyEquivalentGracePeriod: TimeInterval = 0.15
 
     public static let snapshotRetention: TimeInterval = 30 * 24 * 3600
     public static let windowSnapshotPageSize = 10

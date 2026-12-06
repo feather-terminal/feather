@@ -1,6 +1,5 @@
 import AppKit
 import Darwin
-import Settings
 import Shortcuts
 import Terminal
 import UserNotifications
@@ -53,7 +52,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
     }
 
     private func handle(_ event: NSEvent) -> NSEvent? {
-        if let action = ShortcutBindings.action(matching: event), ShortcutMenu.trigger(action) {
+        if let action = ShortcutBindings.action(matching: event), let controller = windowController {
+            controller.dispatchShortcutFromTheKeyMonitor(action, causedBy: event)
             return nil
         }
         guard let terminalView = FocusedTerminalView.inside(NSApp.keyWindow),
