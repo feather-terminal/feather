@@ -423,6 +423,13 @@ public struct ClearCodexTranscriptPathsInstruction: ActionInstruction {
     }
 }
 
+public struct ClearClaudeTranscriptPathsInstruction: ActionInstruction {
+    public init() {}
+    public func run(in context: ExecutionContext) throws {
+        context.clearClaudeTranscriptPaths()
+    }
+}
+
 public struct RestoreTabFromLastSnapshotInstruction: ActionInstruction {
     public init() {}
     public func run(in context: ExecutionContext) throws {

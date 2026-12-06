@@ -89,6 +89,27 @@ struct CodexSnapshotTests {
     }
 
     @Test
+    func displayNoMessagesNoticeWhenCodexNeverWroteATranscript() throws {
+        try run(
+            givenWhen(
+                startApplication(),
+                openTab(),
+                setTabShellProcessIdentifierAtIndex(0, to: 4242),
+                injectCodexSessionWithoutTranscriptForTabAtIndex(0, sessionId: "874c2fd1-6528-4160-8452-d655ecd863cc", workingDirectory: "/Users/tester/projects/feather", transcriptPath: "/Users/tester/.codex/sessions/2026/10/07/rollout-test.jsonl"),
+                recordWindowSnapshot(),
+                closeTabAtIndex(0),
+                acceptOpenConfirmation(),
+                restoreTabFromLastSnapshot()
+            ),
+            then(
+                assertThatTabSentLinesAtIndex(0, equal: [
+                    "echo \"The Codex session in this tab had no messages, so Codex never wrote a transcript to resume.\""
+                ])
+            )
+        )
+    }
+
+    @Test
     func recordCodexSessionAcrossWindowSnapshots() throws {
         try run(
             givenWhen(

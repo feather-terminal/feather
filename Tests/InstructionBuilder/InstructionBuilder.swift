@@ -230,6 +230,10 @@ public func clearCodexTranscriptPaths() -> ActionInstruction {
     ClearCodexTranscriptPathsInstruction()
 }
 
+public func clearClaudeTranscriptPaths() -> ActionInstruction {
+    ClearClaudeTranscriptPathsInstruction()
+}
+
 public func restoreTabFromLastSnapshot() -> ActionInstruction {
     RestoreTabFromLastSnapshotInstruction()
 }
