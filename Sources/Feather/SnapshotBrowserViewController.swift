@@ -109,17 +109,10 @@ final class SnapshotBrowserViewController: NSViewController {
 
     override func viewWillAppear() {
         super.viewWillAppear()
-        // Pinning min/max to the same size blocks dragging to resize without touching styleMask —
-        // mutating styleMask on an already-presented sheet broke its interactivity entirely.
-        view.window?.minSize = Theme.snapshotBrowserSize
-        view.window?.maxSize = Theme.snapshotBrowserSize
+        pinWindowSizeToBlockResizingWithoutMutatingStyleMask()
         loadWindowSnapshotsIfNeeded()
     }
 
-    // NSTabView did not reliably resize a programmatically-selected tab's view to the already-
-    // established content area (it would keep whatever minimal size it had when first inserted),
-    // so panes are swapped by hand: remove whichever is showing, add the other, and pin it fresh
-    // to the container's edges every time — plain Auto Layout, no caching to go stale.
     private func showPane(_ pane: NSView) {
         contentContainer.subviews.forEach { $0.removeFromSuperview() }
         contentContainer.addSubview(pane)
@@ -129,6 +122,11 @@ final class SnapshotBrowserViewController: NSViewController {
             pane.trailingAnchor.constraint(equalTo: contentContainer.trailingAnchor),
             pane.bottomAnchor.constraint(equalTo: contentContainer.bottomAnchor)
         ])
+    }
+
+    private func pinWindowSizeToBlockResizingWithoutMutatingStyleMask() {
+        view.window?.minSize = Theme.snapshotBrowserSize
+        view.window?.maxSize = Theme.snapshotBrowserSize
     }
 
     @objc private func modeChanged() {
@@ -220,9 +218,6 @@ final class SnapshotBrowserViewController: NSViewController {
         ])
     }
 
-    /// Same template as `buildWindowPane()`, minus the window table on the left: one scroll view
-    /// through the same `makeScrollView(around:columns:)` helper, wrapped in the same
-    /// `makeTableStack(_:)` component, plus a button row pinned the same way.
     private func buildSessionPane() {
         sessionPaneView.translatesAutoresizingMaskIntoConstraints = false
         let scrollView = makeScrollView(
@@ -336,21 +331,18 @@ final class SnapshotBrowserViewController: NSViewController {
         return makeTableStack([(windows, Theme.snapshotBrowserWindowPaneWidth), (tabs, nil)])
     }
 
-    /// The single component both panes use to lay out their scroll views: a horizontal stack
-    /// with `.fill` distribution, so every scroll view stretches to the stack's full height
-    /// regardless of how many rows it currently holds (NSStackView's default distribution does
-    /// NOT do this, and a scroll view's own intrinsic size tracks its row count — without `.fill`
-    /// an empty table collapses even though a populated one happens to look fine).
     private func makeTableStack(_ scrollViews: [(view: NSScrollView, fixedWidth: CGFloat?)]) -> NSView {
         for (scrollView, fixedWidth) in scrollViews {
             guard let fixedWidth else { continue }
             scrollView.widthAnchor.constraint(equalToConstant: fixedWidth).isActive = true
         }
         let stack = NSStackView(views: scrollViews.map(\.view))
-        stack.distribution = .fill
+        stack.distribution = Self.distributionThatStretchesEveryScrollViewToTheStacksFullHeight
         stack.spacing = Theme.snapshotBrowserSpacing
         return stack
     }
+
+    private static let distributionThatStretchesEveryScrollViewToTheStacksFullHeight = NSStackView.Distribution.fill
 
     private func makeScrollView(around tableView: NSTableView, columns: [Column]) -> NSScrollView {
         for column in columns {
@@ -475,7 +467,7 @@ extension SnapshotBrowserViewController: NSTableViewDelegate {
     func tableView(_ tableView: NSTableView, viewFor tableColumn: NSTableColumn?, row: Int) -> NSView? {
         let cell = tableView.makeView(withIdentifier: SnapshotRowCellView.identifier, owner: self)
             as? SnapshotRowCellView ?? makeCell()
-        cell.configure(title: text(in: tableView, column: tableColumn, row: row), maxWidth: tableColumn?.width ?? 0)
+        cell.configure(title: text(in: tableView, column: tableColumn, row: row), columnWidth: tableColumn?.width ?? 0)
         return cell
     }
 
