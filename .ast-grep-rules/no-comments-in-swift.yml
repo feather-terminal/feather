@@ -1,0 +1,20 @@
+id: no-comments-in-swift
+language: Swift
+severity: error
+files:
+  - Package.swift
+  - Sources/**/*.swift
+  - Tests/**/*.swift
+  - scripts/*.swift
+rule:
+  all:
+    - any:
+        - kind: comment
+        - kind: multiline_comment
+    - not:
+        regex: '^//\s*swift-tools-version:'
+message: >-
+  Swift files may carry no comment other than the swift-tools-version line SwiftPM
+  requires. A comment is a name that was never given — extract the explanation into a
+  descriptively named function, predicate or constant, or write a test that asserts it.
+  Long-form rationale belongs in the commit message and the pull request body.
