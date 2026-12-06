@@ -1,7 +1,6 @@
 import AppKit
 import Snapshots
 
-/// Content of the "Snapshots" settings tab: where snapshots are stored.
 final class SnapshotsSettingsViewController: NSViewController {
     init() {
         super.init(nibName: nil, bundle: nil)
@@ -12,8 +11,6 @@ final class SnapshotsSettingsViewController: NSViewController {
     }
 
     private let pathField = NSTextField(labelWithString: "")
-    // Internal rather than private so tests can hit-test it directly — see
-    // SettingsLayoutTests.
     lazy var resetButton = NSButton(
         title: "Reset to Default",
         target: self,
@@ -25,15 +22,9 @@ final class SnapshotsSettingsViewController: NSViewController {
         let locationHeading = NSTextField(labelWithString: "Snapshot Location")
         locationHeading.font = Theme.uiFontBold
 
-        // Kept in the terminal's monospaced font deliberately — this displays a filesystem path,
-        // not dialog chrome text.
         pathField.lineBreakMode = .byTruncatingMiddle
-        pathField.font = Theme.font
-        pathField.setContentHuggingPriority(.defaultLow, for: .horizontal)
-        // Without this, Auto Layout treats the full (untruncated) path as non-negotiable, and a
-        // long path plus both buttons needing more width than the fixed window allows forces the
-        // window itself to grow instead of the path just truncating as intended.
-        pathField.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        pathField.font = Theme.filesystemPathFont
+        letTheLongPathTruncateInsteadOfWideningTheWindow()
 
         let chooseButton = NSButton(title: "Choose…", target: self, action: #selector(choose))
         chooseButton.font = Theme.uiFont
@@ -51,11 +42,7 @@ final class SnapshotsSettingsViewController: NSViewController {
         stack.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(stack)
 
-        // Closes the loop on view's height: without this, nothing ties the container's bottom
-        // edge to anything, leaving its height ambiguous — Auto Layout was resolving that to zero,
-        // so content rendered (unclipped) but had no actual hit-testable area underneath it.
-        let bottom = stack.bottomAnchor.constraint(equalTo: view.bottomAnchor)
-        bottom.priority = .defaultHigh
+        let bottom = SettingsContentLayout.constraintResolvingTheContainersAmbiguousHeight(pinning: stack, to: view)
 
         NSLayoutConstraint.activate([
             stack.topAnchor.constraint(equalTo: view.topAnchor),
@@ -64,6 +51,11 @@ final class SnapshotsSettingsViewController: NSViewController {
             bottom,
             pathRow.widthAnchor.constraint(equalTo: stack.widthAnchor)
         ])
+    }
+
+    private func letTheLongPathTruncateInsteadOfWideningTheWindow() {
+        pathField.setContentHuggingPriority(.defaultLow, for: .horizontal)
+        pathField.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
     }
 
     override func viewWillAppear() {

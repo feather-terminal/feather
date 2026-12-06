@@ -1,8 +1,6 @@
 import AppKit
 import Shortcuts
 
-/// Bridges `ShortcutBindings` (plain Foundation) to the live `NSMenuItem`s that carry the key
-/// equivalents, so a change in Settings → Keyboard Shortcuts is reflected immediately.
 public enum ShortcutMenu {
     public static func identifier(for action: ShortcutAction) -> NSUserInterfaceItemIdentifier {
         NSUserInterfaceItemIdentifier("shortcut.\(action.rawValue)")
@@ -13,17 +11,11 @@ public enum ShortcutMenu {
         item.keyEquivalentModifierMask = binding?.modifiers.nsEventModifierFlags ?? []
     }
 
-    /// Re-reads `action`'s current binding and applies it to its menu item, wherever in the menu
-    /// bar it lives.
     public static func refresh(_ action: ShortcutAction) {
         guard let item = NSApp.mainMenu?.deepItem(withIdentifier: identifier(for: action)) else { return }
         apply(ShortcutBindings.binding(for: action), to: item)
     }
 
-    /// Invokes `action`'s menu item directly through the responder chain, the same way AppKit
-    /// would if the item's key equivalent had matched. Used so a shortcut can fire from
-    /// `ShortcutBindings.action(matching:)` without depending on AppKit's own key-equivalent
-    /// matching.
     @discardableResult
     public static func trigger(_ action: ShortcutAction) -> Bool {
         guard let item = NSApp.mainMenu?.deepItem(withIdentifier: identifier(for: action)),

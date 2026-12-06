@@ -3,6 +3,7 @@ import UIFontPreference
 
 public enum Theme {
     public static let font = NSFont.monospacedSystemFont(ofSize: 13, weight: .regular)
+    public static let filesystemPathFont = font
     public static let terminalBackground = NSColor(calibratedWhite: 1.0, alpha: 1)
     public static let terminalForeground = NSColor(calibratedWhite: 0.13, alpha: 1)
     public static let caret = NSColor(calibratedRed: 0.10, green: 0.45, blue: 0.85, alpha: 1)
@@ -14,18 +15,14 @@ public enum Theme {
     public static let sidebarRowPadding: CGFloat = 10
     public static let sidebarBackground = NSColor(calibratedWhite: 1.0, alpha: 1)
 
-    /// Built-in default for `uiFont`, below. Not used directly elsewhere.
-    public static let sidebarTitleFont = NSFont.systemFont(ofSize: 13, weight: .medium)
+    private static let builtInDefaultUIFont = NSFont.systemFont(ofSize: 13, weight: .medium)
 
-    /// The font used throughout Settings and for sidebar tab names — user-configurable from
-    /// Settings → Appearance, unlike the terminal's own font. Falls back to `sidebarTitleFont`
-    /// until the user picks something else.
     public static var uiFont: NSFont {
         if let override = UIFontPreference.override,
            let font = NSFont(name: override.name, size: CGFloat(override.size)) {
             return font
         }
-        return sidebarTitleFont
+        return builtInDefaultUIFont
     }
 
     public static var uiFontBold: NSFont {

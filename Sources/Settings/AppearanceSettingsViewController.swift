@@ -1,9 +1,6 @@
 import AppKit
 import UIFontPreference
 
-/// Content of the "Appearance" settings tab: the font used in Settings and in the sidebar's tab
-/// names — distinct from the terminal's own font, which stays fixed. Uses the system Font Panel,
-/// and applies immediately.
 final class AppearanceSettingsViewController: NSViewController {
     var onFontChanged: (() -> Void)?
 
@@ -51,10 +48,7 @@ final class AppearanceSettingsViewController: NSViewController {
         stack.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(stack)
 
-        // Closes the loop on view's height — see the matching comment in
-        // SnapshotsSettingsViewController.
-        let bottom = stack.bottomAnchor.constraint(equalTo: view.bottomAnchor)
-        bottom.priority = .defaultHigh
+        let bottom = SettingsContentLayout.constraintResolvingTheContainersAmbiguousHeight(pinning: stack, to: view)
 
         NSLayoutConstraint.activate([
             stack.topAnchor.constraint(equalTo: view.topAnchor),
