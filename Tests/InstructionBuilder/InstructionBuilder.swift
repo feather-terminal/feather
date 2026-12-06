@@ -402,8 +402,6 @@ public func assertThatLastClaudeSessionWithoutTranscript() -> AssertionInstructi
     AssertLastClaudeSessionHasTranscriptInstruction(expected: false)
 }
 
-// MARK: - Codex Session Reader
-
 public func createCodexRootDirectory() -> ActionInstruction {
     CreateCodexRootDirectoryInstruction()
 }
@@ -581,8 +579,6 @@ public func assertThatSessionBrowserRowsHaveDistinctTabSnapshotIdCount(_ expecte
     AssertSessionBrowserRowsDistinctTabSnapshotIdsInstruction(expected: expected)
 }
 
-// MARK: - Shortcut Bindings
-
 public func setShortcutActionBinding(_ action: String, key: String, modifiers: [String]) -> ActionInstruction {
     SetShortcutActionBindingInstruction(action: action, key: key, modifiers: modifiers)
 }
@@ -634,8 +630,6 @@ public func assertThatUIFontPreferenceOverrideIsNil() -> AssertionInstruction {
 public func assertThatUIFontPreferenceOverride(name: String, size: Double) -> AssertionInstruction {
     AssertUIFontPreferenceOverrideInstruction(expectedName: name, expectedSize: size)
 }
-
-// MARK: - Standalone Terminal View
 
 public func createStandaloneTerminalView() -> ActionInstruction {
     CreateStandaloneTerminalViewInstruction()
@@ -693,8 +687,6 @@ public func assertThatStandaloneTerminalViewSelectionEquals(_ text: String) -> A
     AssertStandaloneTerminalViewSelectionEqualsInstruction(text: text)
 }
 
-// MARK: - Sidebar Drag Reorder
-
 public func createSidebarWithRowCount(_ count: Int) -> ActionInstruction {
     CreateSidebarControllerInstruction(rowCount: count)
 }
@@ -731,8 +723,6 @@ public func assertThatSidebarDropValidationReturnsMove() -> AssertionInstruction
     AssertSidebarDropValidationReturnsMoveInstruction()
 }
 
-// MARK: - Settings View Controller
-
 public func createSettingsViewController(tabName: String) -> ActionInstruction {
     CreateSettingsViewControllerInstruction(tabName: tabName)
 }
@@ -748,8 +738,6 @@ public func assertThatSettingsViewHeightGreaterThan(_ minimumHeight: Double) -> 
 public func assertThatSettingsResetButtonIsHitTestable() -> AssertionInstruction {
     AssertSettingsResetButtonIsHitTestableInstruction()
 }
-
-// MARK: - Shift Return Tests
 
 public func createProcessTerminalView() -> ActionInstruction {
     CreateProcessTerminalViewInstruction()

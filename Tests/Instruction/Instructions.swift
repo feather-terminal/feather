@@ -792,8 +792,6 @@ public struct AssertLastClaudeSessionHasTranscriptInstruction: AssertionInstruct
     }
 }
 
-// MARK: - Codex Session Reader
-
 public struct CreateCodexRootDirectoryInstruction: ActionInstruction {
     public init() {}
     public func run(in context: ExecutionContext) throws {
@@ -1114,8 +1112,6 @@ public struct AssertSessionBrowserRowsDistinctTabSnapshotIdsInstruction: Asserti
     }
 }
 
-// MARK: - Shortcut Bindings
-
 public struct SetShortcutActionBindingInstruction: ActionInstruction {
     let action: String
     let key: String
@@ -1251,8 +1247,6 @@ public struct AssertUIFontPreferenceOverrideInstruction: AssertionInstruction {
         try context.assertUIFontPreferenceOverride(expectedName: expectedName, expectedSize: expectedSize, expectNil: expectNil)
     }
 }
-
-// MARK: - Standalone Terminal View
 
 public struct CreateStandaloneTerminalViewInstruction: ActionInstruction {
     public init() {}
@@ -1400,8 +1394,6 @@ public struct AssertStandaloneTerminalViewSelectionEqualsInstruction: AssertionI
     }
 }
 
-// MARK: - Sidebar Drag-Reorder
-
 public struct CreateSidebarControllerInstruction: ActionInstruction {
     let rowCount: Int
 
@@ -1492,8 +1484,6 @@ public struct AssertSidebarDropValidationReturnsMoveInstruction: AssertionInstru
     }
 }
 
-// MARK: - Settings View Controller
-
 public struct CreateSettingsViewControllerInstruction: ActionInstruction {
     let tabName: String
 
@@ -1533,8 +1523,6 @@ public struct AssertSettingsResetButtonIsHitTestableInstruction: AssertionInstru
         try context.assertSettingsResetButtonIsHitTestable()
     }
 }
-
-// MARK: - Shift Return Tests
 
 public struct CreateProcessTerminalViewInstruction: ActionInstruction {
     public init() {}

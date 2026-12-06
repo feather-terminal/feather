@@ -34,15 +34,14 @@ final class SnapshotRowCellView: NSTableCellView {
         ])
     }
 
-    /// `maxWidth` is the column's width, used to decide whether to show a tooltip at all. The
-    /// tooltip lives on the cell view itself (which already spans the full row) rather than on
-    /// `titleField` (which is only as tall as its text) — that way it triggers anywhere over the
-    /// row without needing to stretch the text field and break its vertical centering. A plain
-    /// `toolTip` string also hides the instant the mouse leaves, unlike `allowsExpansionToolTips`.
-    func configure(title: String, maxWidth: CGFloat) {
+    func configure(title: String, columnWidth: CGFloat) {
         titleField.stringValue = title
-        let availableWidth = maxWidth - 2 * Theme.sidebarRowPadding
+        toolTip = titleIsTruncated(title, within: columnWidth) ? title : nil
+    }
+
+    private func titleIsTruncated(_ title: String, within columnWidth: CGFloat) -> Bool {
+        let availableWidth = columnWidth - 2 * Theme.sidebarRowPadding
         let textWidth = (title as NSString).size(withAttributes: [.font: Theme.uiFont]).width
-        toolTip = textWidth > availableWidth ? title : nil
+        return textWidth > availableWidth
     }
 }

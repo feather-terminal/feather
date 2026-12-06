@@ -187,9 +187,6 @@ public final class Workspace {
         } onCancel: {}
     }
 
-    /// Kills every tab's shell (and whatever it's running) immediately, bypassing the usual
-    /// close/quit confirmation and snapshotting — for a termination request that gives us no
-    /// time to ask anything, such as a SIGTERM delivered outside the normal AppKit quit flow.
     public func terminateAllTabsImmediately() {
         tabController.terminateAllTabs()
     }

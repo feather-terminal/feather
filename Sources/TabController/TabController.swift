@@ -97,10 +97,6 @@ public final class TabController {
         onActiveTabChanged?()
     }
 
-    /// Reorders tabs — `toIndex` is where the moved tab ends up, using the same semantics as
-    /// `Array.insert(at:)` after the element at `fromIndex` has already been removed. Whichever tab
-    /// was active stays selected, tracked by identity rather than index, regardless of where the
-    /// move leaves it.
     public func moveTab(fromIndex: Int, toIndex: Int) {
         guard tabs.indices.contains(fromIndex), tabs.indices.contains(toIndex), fromIndex != toIndex
         else { return }
@@ -156,9 +152,6 @@ public final class TabController {
         return true
     }
 
-    /// Terminates every tab's underlying shell without touching `tabs` or firing change
-    /// callbacks — for app-quit, where the window is about to go away rather than being
-    /// torn down tab by tab, but every spawned process still needs to die with it.
     public func terminateAllTabs() {
         for tab in tabs {
             tab.terminate()

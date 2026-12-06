@@ -181,20 +181,12 @@ public final class ExecutionContext {
         self.snapshotRootDirectory = testOutputDirectory.appendingPathComponent("scratch/\(UUID().uuidString)")
         try? FileManager.default.removeItem(at: snapshotRootDirectory)
         try? FileManager.default.createDirectory(at: snapshotRootDirectory, withIntermediateDirectories: true)
-
-        // Deliberately does NOT reset ShortcutBindings or UIFontPreference. Both persist to the
-        // process-wide UserDefaults.standard, so resetting them here — on every context, for every
-        // test — had each suite clearing state the shortcut and font suites were midway through
-        // asserting on, and suites run concurrently. The two suites that read this state reset it
-        // themselves instead, and are serialized so they cannot race each other.
         clock = TestClock(startingAt: Self.startDate)
         confirmationPresenter = AnsweringConfirmationPresenter()
         recordingNotifier = RecordingAttentionNotifier()
         claudeSessionReader = FakeClaudeSessionReader()
         codexSessionReader = FakeCodexSessionReader()
     }
-
-    // MARK: - Actions
 
     public func setTimeZoneOffsetSeconds(_ seconds: Int) {
         timeZoneOffsetSeconds = seconds
@@ -438,22 +430,22 @@ public final class ExecutionContext {
     }
 
     public func advanceClock(byTimeInterval interval: TimeInterval) {
-        // Routed through here rather than calling `clock.advance` directly so that a poll tick
-        // crossed along the way — e.g. AttentionMonitor noticing an agent just started — still
-        // updates `lastTabSnapshotId`/`lastWindowSnapshotId` for `expectLastTabSnapshot...`/
-        // `expectLastWindowSnapshot...` assertions, the same as `renameTab`/`answerOpenConfirmation`.
+        recordingAnySnapshotTakenByAPollTickCrossedAlongTheWay {
+            clock.advance(by: interval)
+        }
+    }
+
+    private func recordingAnySnapshotTakenByAPollTickCrossedAlongTheWay(_ advance: () -> Void) {
         let previousTabSnapshotCount = store.listTabSnapshots().count
         let previousWindowSnapshotCount = store.listWindowSnapshots().count
 
-        clock.advance(by: interval)
+        advance()
 
-        let currentTabSnapshotCount = store.listTabSnapshots().count
-        let currentWindowSnapshotCount = store.listWindowSnapshots().count
-
-        if currentTabSnapshotCount > previousTabSnapshotCount, let tabSnapshot = store.listTabSnapshots().last {
+        if store.listTabSnapshots().count > previousTabSnapshotCount, let tabSnapshot = store.listTabSnapshots().last {
             lastTabSnapshotId = tabSnapshot.id
         }
-        if currentWindowSnapshotCount > previousWindowSnapshotCount, let windowSnapshot = store.listWindowSnapshots().last {
+        if store.listWindowSnapshots().count > previousWindowSnapshotCount,
+           let windowSnapshot = store.listWindowSnapshots().last {
             lastWindowSnapshotId = windowSnapshot.id
         }
     }
@@ -485,8 +477,6 @@ public final class ExecutionContext {
     public func restoreSelectedWindowSnapshot() {
         workspace.snapshotBrowserPresenter.restoreSelectedWindow()
     }
-
-    // MARK: - Assertions
 
     public func assertSidebarTitles(_ expected: [String]) throws {
         let actual = workspace.sidebarRows.map(\.title)
@@ -896,8 +886,6 @@ public final class ExecutionContext {
         }
     }
 
-    // MARK: - Claude Session Reader
-
     public func createClaudeRootDirectory() throws {
         let testOutputDirectory = URL(fileURLWithPath: NSTemporaryDirectory())
             .appendingPathComponent("feather-dsl-tests")
@@ -1025,8 +1013,6 @@ public final class ExecutionContext {
             throw ExecutionError("expected session hasTranscript \(expected) but file existence is \(hasTranscript)")
         }
     }
-
-    // MARK: - Codex Session Reader
 
     public func createCodexRootDirectory() throws {
         let testOutputDirectory = URL(fileURLWithPath: NSTemporaryDirectory())
@@ -1266,7 +1252,16 @@ public final class ExecutionContext {
         guard var record = record else { throw ExecutionError("could not deserialize transcript") }
         guard var payload = record["payload"] as? [String: Any] else { throw ExecutionError("missing payload") }
 
-        // Read the session ID from the indexed transcript
+        let parentSessionId = try parentSessionId(ofCodexTranscriptAt: index)
+
+        payload["source"] = ["subagent": ["thread_spawn": ["parent_thread_id": parentSessionId]]]
+        record["payload"] = payload
+        var data = try JSONSerialization.data(withJSONObject: record)
+        data.append(10)
+        try data.write(to: url)
+    }
+
+    private func parentSessionId(ofCodexTranscriptAt index: Int) throws -> String {
         let indexedUrl = writtenCodexTranscripts[index]
         let indexedRecord = try JSONSerialization.jsonObject(with: Data(contentsOf: indexedUrl)) as? [String: Any]
         guard let indexedPayload = indexedRecord?["payload"] as? [String: Any] else {
@@ -1275,12 +1270,7 @@ public final class ExecutionContext {
         guard let parentSessionId = indexedPayload["id"] as? String else {
             throw ExecutionError("could not get id from indexed transcript")
         }
-
-        payload["source"] = ["subagent": ["thread_spawn": ["parent_thread_id": parentSessionId]]]
-        record["payload"] = payload
-        var data = try JSONSerialization.data(withJSONObject: record)
-        data.append(10)
-        try data.write(to: url)
+        return parentSessionId
     }
 
     public func overwriteTranscriptAtFileIndexWithNewFile(_ fileIndex: Int) throws {
@@ -1332,8 +1322,6 @@ public final class ExecutionContext {
         try openTranscriptFileHandle?.close()
         openTranscriptFileHandle = nil
     }
-
-    // MARK: - Shortcut Bindings
 
     public func setShortcutActionBinding(action actionName: String, key: String, modifiers: [String]) throws {
         let action = try shortcutAction(forName: actionName)
@@ -1405,11 +1393,6 @@ public final class ExecutionContext {
         }
     }
 
-    /// Builds a synthetic key-down `NSEvent` carrying exactly `characters` as both `characters`
-    /// and `charactersIgnoringModifiers` (there is no dead-key composition involved here) under
-    /// `modifiers`, the way a real key press on some other keyboard layout would — e.g. an AZERTY
-    /// "$" key pressed with no Shift held — and checks which `ShortcutAction`, if any,
-    /// `ShortcutBindings.action(matching:)` reports for it.
     public func assertActionMatchingEvent(characters: String, modifiers: [String], expectedAction: String?) throws {
         let flags = try keyModifiers(fromNames: modifiers).nsEventModifierFlags
         let event = NSEvent.keyEvent(
@@ -1439,8 +1422,6 @@ public final class ExecutionContext {
         }
     }
 
-    // MARK: - Private
-
     private func shortcutAction(forName name: String) throws -> ShortcutAction {
         switch name {
         case "newTab": return .newTab
@@ -1466,8 +1447,6 @@ public final class ExecutionContext {
         }
         return modifiers
     }
-
-    // MARK: - UIFontPreference
 
     public func setUIFontPreferenceOverride(name: String, size: Double) {
         UIFontPreference.override = (name: name, size: size)
@@ -1496,8 +1475,6 @@ public final class ExecutionContext {
             }
         }
     }
-
-    // MARK: - Standalone Terminal View
 
     public func createStandaloneTerminalView() {
         standaloneTerminalView = FeatherTerminalView(frame: NSRect(x: 0, y: 0, width: 400, height: 200))
@@ -1542,8 +1519,6 @@ public final class ExecutionContext {
             throw ExecutionError("expected standalone terminal view to have no active selection but it does")
         }
     }
-
-    // MARK: - Terminal Search
 
     @MainActor
     public func createTerminalSearchSessionOnStandaloneTerminalView() throws {
@@ -1619,8 +1594,6 @@ public final class ExecutionContext {
             throw ExecutionError("expected selection \"\(expectedText)\" but got \"\(actualSelection ?? "nil")\"")
         }
     }
-
-    // MARK: - Sidebar Drag-Reorder
 
     public func createSidebarController(rowCount: Int) {
         let rows = (1...rowCount).map { SidebarRowState(tabId: UUID(), title: "Tab \($0)", needsAttention: false, isSelected: false) }
@@ -1719,8 +1692,6 @@ public final class ExecutionContext {
         }
     }
 
-    // MARK: - Settings View Controller
-
     public func createSettingsViewController(tabName: String) throws {
         let controller: NSViewController = switch tabName {
         case "snapshots":
@@ -1798,8 +1769,6 @@ public final class ExecutionContext {
         return session
     }
 
-    // MARK: - Shift Return Tests
-
     public func createProcessTerminalView() {
         processTerminalView = FeatherTerminalView(frame: NSRect(x: 0, y: 0, width: 400, height: 200))
     }
@@ -1868,39 +1837,19 @@ public final class ExecutionContext {
         }
     }
 
-    // MARK: - Real Process Tree Tests
-    //
-    // `terminateProcessTree()` has to be proven against a real shell and a real foreground
-    // child process — a fake session can't tell us whether the right OS process groups were
-    // actually signaled, since that's an OS-level fact a mock has no way to model.
-
-    /// Starts a real interactive shell (mirroring how `LiveTerminalSession` starts one) and gets
-    /// it to run a nested command as its current foreground job — a stand-in for a tab running
-    /// an interactive command like `claude`, which sits in its own process group, distinct from
-    /// the shell's.
     public func startRealProcessTree() throws {
         let directory = URL(fileURLWithPath: NSTemporaryDirectory())
             .appendingPathComponent("feather-process-tree-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         let childPidPath = directory.appendingPathComponent("child.pid").path
 
-        // Swift Testing doesn't guarantee this test body runs on the real main thread, but
-        // creating an NSView and starting a process on it does need to be — off the main thread
-        // this intermittently crashes the whole process with AppKit's "unexpected thread"
-        // exception (its input-method/remote-view bridging asserts on it), rather than failing
-        // just this one test.
         var shellPid: pid_t = 0
-        Self.runOnMainThread {
+        Self.runOnTheMainThreadSwiftTestingDoesNotGuarantee {
             let view = FeatherTerminalView(frame: NSRect(x: 0, y: 0, width: 400, height: 200))
             self.processTreeTestView = view
-            // `set -m` turns on job control in this non-interactive shell (the same monitor mode
-            // an interactive login shell gets for free), so the nested `sh` below runs as a
-            // genuine foreground job in its own process group — mirroring a real tab running
-            // something like `claude` — without needing to type input into an interactive shell
-            // after the fact and race its startup.
             view.startProcess(
                 executable: "/bin/bash",
-                args: ["-c", "set -m; sh -c 'echo $$ > \(childPidPath); exec sleep 60'"]
+                args: ["-c", Self.foregroundJobShellCommand(writingChildProcessIdentifierTo: childPidPath)]
             )
             shellPid = view.process?.shellPid ?? 0
         }
@@ -1913,6 +1862,12 @@ public final class ExecutionContext {
         let childPid = try Self.waitForPid(atPath: childPidPath)
         try Self.waitUntilRunning(childPid)
         processTreeTestChildPid = childPid
+    }
+
+    private static let enableJobControlSoANestedCommandGetsItsOwnProcessGroup = "set -m"
+
+    private static func foregroundJobShellCommand(writingChildProcessIdentifierTo path: String) -> String {
+        "\(enableJobControlSoANestedCommandGetsItsOwnProcessGroup); sh -c 'echo $$ > \(path); exec sleep 60'"
     }
 
     public func assertRealProcessTreeIsRunning() throws {
@@ -1929,7 +1884,7 @@ public final class ExecutionContext {
         guard let view = processTreeTestView else {
             throw ExecutionError("no real process tree was started")
         }
-        Self.runOnMainThread {
+        Self.runOnTheMainThreadSwiftTestingDoesNotGuarantee {
             view.terminateProcessTree()
         }
     }
@@ -1959,31 +1914,32 @@ public final class ExecutionContext {
         throw ExecutionError("timeout waiting for child pid file at \(path)")
     }
 
-    /// `kill(pid, 0)` alone can't tell a truly-running process from a zombie: our test process
-    /// is the real parent of the shell but nothing here pumps the main run loop, so neither
-    /// SwiftTerm's own exit monitor nor anyone else ever calls `waitpid` to reap it — a killed
-    /// process would sit as a zombie (process table entry intact) and `kill(pid, 0)` would keep
-    /// reporting it as alive forever. Reading its BSD process state distinguishes "exited, just
-    /// not yet reaped" (SZOMB) from genuinely still running.
+    private static let bsdProcessStatusZombie: UInt32 = 5
+
     private static func isProcessAlive(_ pid: pid_t) -> Bool {
-        guard kill(pid, 0) == 0 else { return false }
+        processTableEntryExists(for: pid) && !hasExitedWithoutBeingReaped(pid)
+    }
+
+    private static func processTableEntryExists(for pid: pid_t) -> Bool {
+        kill(pid, 0) == 0
+    }
+
+    private static func hasExitedWithoutBeingReaped(_ pid: pid_t) -> Bool {
+        guard let status = bsdProcessStatus(of: pid) else { return true }
+        return status == bsdProcessStatusZombie
+    }
+
+    private static func bsdProcessStatus(of pid: pid_t) -> UInt32? {
         var info = proc_bsdinfo()
         let size = Int32(MemoryLayout<proc_bsdinfo>.size)
         let written = withUnsafeMutablePointer(to: &info) {
             proc_pidinfo(pid, PROC_PIDTBSDINFO, 0, $0, size)
         }
-        // `proc_pidinfo` fails with ESRCH specifically for zombies, even though `kill(pid, 0)`
-        // still reports them present (their process-table slot hasn't been reaped yet) — so a
-        // failure here, after `kill` already succeeded, means zombie, not "still running."
-        guard written == size else { return false }
-        let zombieState: UInt32 = 5 // SZOMB, from <sys/proc.h>
-        return info.pbi_status != zombieState
+        guard written == size else { return nil }
+        return info.pbi_status
     }
 
-    /// Swift Testing doesn't guarantee a test body runs on the real OS main thread (only
-    /// `--no-parallel` ordering), but SwiftTerm's view asserts on it in debug builds — so any
-    /// call into it that isn't already provably on the main thread has to be marshaled there.
-    private static func runOnMainThread(_ work: () -> Void) {
+    private static func runOnTheMainThreadSwiftTestingDoesNotGuarantee(_ work: () -> Void) {
         if Thread.isMainThread {
             work()
         } else {

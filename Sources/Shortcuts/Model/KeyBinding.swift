@@ -19,9 +19,6 @@ public struct KeyModifiers: OptionSet, Equatable {
     }
 }
 
-/// A single key plus modifiers, e.g. ⌘T. `key` is the lowercased character a key produces with no
-/// modifiers applied (what `NSEvent.charactersIgnoringModifiers` reports), so it round-trips with
-/// `NSMenuItem.keyEquivalent`.
 public struct KeyBinding: Equatable {
     public var key: String
     public var modifiers: KeyModifiers

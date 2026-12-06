@@ -5,15 +5,10 @@ private struct SettingsTab {
     let makeContent: () -> NSViewController
 }
 
-/// Settings window chrome: a vertical, alphabetically-ordered list of tabs on the left, the
-/// selected tab's content on the right, and a shared Close button. The window is a fixed size —
-/// content wraps or gets clipped to fit it, rather than the window growing to fit content.
 public final class SettingsViewController: NSViewController, NSTableViewDataSource, NSTableViewDelegate {
     private static let tabIdentifier = NSUserInterfaceItemIdentifier("tab")
     private static let tabRowInset: CGFloat = 8
 
-    /// Called after the UI font changes, so the owner can refresh anything outside this window
-    /// that also uses it (the main window's sidebar tab names).
     public var onAppearanceChanged: (() -> Void)?
 
     private lazy var tabs: [SettingsTab] = [
@@ -91,8 +86,10 @@ public final class SettingsViewController: NSViewController, NSTableViewDataSour
             tabList.selectRowIndexes([0], byExtendingSelection: false)
         }
         showContent(for: tabList.selectedRow)
-        // Pinning min/max to the same size blocks dragging to resize without touching styleMask —
-        // mutating styleMask on an already-presented sheet broke its interactivity entirely.
+        pinWindowSizeToBlockResizingWithoutMutatingStyleMask()
+    }
+
+    private func pinWindowSizeToBlockResizingWithoutMutatingStyleMask() {
         view.window?.minSize = Theme.settingsSize
         view.window?.maxSize = Theme.settingsSize
     }
