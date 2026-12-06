@@ -7,9 +7,6 @@ public enum SnapshotLocation {
 
     private static let overrideKey = "FeatherSnapshotRootOverride"
 
-    /// User-chosen override from Settings, or `nil` to use `defaultRoot`. Read once at launch when
-    /// `MainWindowController` builds its `SnapshotStore`, so a change here only takes effect the
-    /// next time Feather starts.
     public static var override: URL? {
         get {
             guard let path = UserDefaults.standard.string(forKey: overrideKey), !path.isEmpty

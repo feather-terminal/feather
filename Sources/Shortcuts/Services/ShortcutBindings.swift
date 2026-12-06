@@ -1,8 +1,5 @@
 import Foundation
 
-/// Persists user-chosen key bindings for `ShortcutAction`, one per action, falling back to its
-/// `defaultBinding` until explicitly changed. Unlike the Snapshots settings, a change here is read
-/// live by the menu, so it takes effect immediately rather than on next launch.
 public enum ShortcutBindings {
     private static let unboundMarker = "unbound"
 
@@ -26,7 +23,6 @@ public enum ShortcutBindings {
         UserDefaults.standard.removeObject(forKey: storageKey(for: action))
     }
 
-    /// The action currently bound to `binding`, if any, other than `excluding`.
     public static func action(boundTo binding: KeyBinding, excluding: ShortcutAction) -> ShortcutAction? {
         ShortcutAction.allCases.first { $0 != excluding && Self.binding(for: $0) == binding }
     }
