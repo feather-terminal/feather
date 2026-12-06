@@ -6,15 +6,36 @@ All notable changes to Feather are documented here. Format follows
 
 ## [Unreleased]
 
+## [0.5.0]
+
 ### Added
 
-- A window snapshot is now taken when `/clear` is typed into Claude or Codex, not just `/exit`,
-  since `/clear` ends the current agent session and starts a new one in the same process.
+- Window snapshots are now also taken when an agent starts in a tab, when a tab is renamed, and
+  when `/exit` or `/clear` is typed into Claude or Codex. `/clear` counts because it ends the
+  current agent session and starts a new one in the same process.
+
+### Changed
+
+- Terminal emulation moves to SwiftTerm 1.99.5, up from 1.20.0.
 
 ### Removed
 
+- The hourly snapshot timer, along with the "Take a snapshot automatically every hour" setting
+  and the Automatic Snapshots section that held it. Snapshots settings now configures the
+  storage location alone, and snapshots are written at the moments listed above instead.
 - The startup cleanup of the `tab_content_snapshots` directory left over by versions prior to
   0.4.0, which no longer applies.
+
+### Fixed
+
+- Option-composed characters and symbol keyboard shortcuts did not work on non-US keyboard
+  layouts.
+- A reassignable keyboard shortcut could run its action twice for a single key press, which
+  could put two copies of the same sheet on screen.
+- Pressing a reassignable shortcut now both flashes its menu bar item and runs the action,
+  rather than one at the expense of the other.
+- Restoring a tab whose agent session had no messages claimed the transcript no longer existed.
+  It now says the session had no messages, so no transcript was ever written to resume.
 
 ## [0.4.0]
 
