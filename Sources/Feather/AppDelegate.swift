@@ -11,10 +11,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
     private var terminationSignalSource: DispatchSourceSignal?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        // AppKit reads this key (from the app's own defaults domain, not the system-wide one) to
-        // decide how long to wait before showing a tooltip, including the expansion tooltips used
-        // for truncated table cell text — there's no typed API for it.
-        UserDefaults.standard.register(defaults: ["NSInitialToolTipDelay": 500])
+        registerTheToolTipDelayAppKitOffersNoTypedApiFor()
 
         NSApp.appearance = NSAppearance(named: .aqua)
         NSApp.mainMenu = MainMenu.make()
@@ -35,12 +32,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
         NSApp.activate(ignoringOtherApps: true)
     }
 
-    /// Covers termination requests delivered as a raw signal rather than through AppKit's normal
-    /// quit flow (a plain `kill <pid>`, or a system shutdown/logout) — `applicationShouldTerminate`
-    /// never runs for those, so without this every tab's shell (and anything running in it, like a
-    /// `claude` session) would be orphaned. This can't help against SIGKILL — that signal can't be
-    /// caught by any process, on any app, so a literal `kill -9` or Activity Monitor's "Force Quit"
-    /// remains unrecoverable here exactly as it is for every other terminal emulator.
     private func installEmergencyTerminationHandler() {
         signal(SIGTERM, SIG_IGN)
         let source = DispatchSource.makeSignalSource(signal: SIGTERM, queue: .main)
@@ -50,6 +41,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
         }
         source.resume()
         terminationSignalSource = source
+    }
+
+    private static let appKitInitialToolTipDelayDefaultsKey = "NSInitialToolTipDelay"
+    private static let initialToolTipDelayInMilliseconds = 500
+
+    private func registerTheToolTipDelayAppKitOffersNoTypedApiFor() {
+        UserDefaults.standard.register(
+            defaults: [Self.appKitInitialToolTipDelayDefaultsKey: Self.initialToolTipDelayInMilliseconds]
+        )
     }
 
     private func handle(_ event: NSEvent) -> NSEvent? {
