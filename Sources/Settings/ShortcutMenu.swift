@@ -6,6 +6,10 @@ public enum ShortcutMenu {
         NSUserInterfaceItemIdentifier("shortcut.\(action.rawValue)")
     }
 
+    public static func action(forMenuItem item: NSMenuItem) -> ShortcutAction? {
+        ShortcutAction.allCases.first { identifier(for: $0) == item.identifier }
+    }
+
     public static func apply(_ binding: KeyBinding?, to item: NSMenuItem) {
         item.keyEquivalent = binding?.key ?? ""
         item.keyEquivalentModifierMask = binding?.modifiers.nsEventModifierFlags ?? []

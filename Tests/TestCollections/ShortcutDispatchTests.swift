@@ -1,0 +1,130 @@
+import Testing
+import InstructionRunner
+import InstructionBuilder
+
+@Suite(.serialized)
+struct ShortcutDispatchTests {
+    @Test
+    func aShortcutActionDispatchedTwiceForOneKeyPressRunsOnce() throws {
+        try run(
+            given(
+                createShortcutActionDispatcher(),
+                setCurrentEventToKeyPress(characters: "t", modifiers: ["command"])
+            ),
+            when(
+                dispatchShortcutActionForCurrentEvent("newTab"),
+                dispatchShortcutActionForCurrentEvent("newTab")
+            ),
+            then(
+                assertThatShortcutActionRunCount("newTab", equals: 1)
+            )
+        )
+    }
+
+    @Test
+    func aShortcutActionDispatchedForTwoSeparateKeyPressesRunsTwice() throws {
+        try run(
+            given(
+                createShortcutActionDispatcher(),
+                setCurrentEventToKeyPress(characters: "t", modifiers: ["command"])
+            ),
+            when(
+                dispatchShortcutActionForCurrentEvent("newTab"),
+                setCurrentEventToKeyPress(characters: "t", modifiers: ["command"]),
+                dispatchShortcutActionForCurrentEvent("newTab")
+            ),
+            then(
+                assertThatShortcutActionRunCount("newTab", equals: 2)
+            )
+        )
+    }
+
+    @Test
+    func twoShortcutActionsSharingOneKeyPressBothRun() throws {
+        try run(
+            given(
+                createShortcutActionDispatcher(),
+                setCurrentEventToKeyPress(characters: "t", modifiers: ["command"])
+            ),
+            when(
+                dispatchShortcutActionForCurrentEvent("newTab"),
+                dispatchShortcutActionForCurrentEvent("closeTab")
+            ),
+            then(
+                assertThatShortcutActionRunCount("newTab", equals: 1),
+                assertThatShortcutActionRunCount("closeTab", equals: 1)
+            )
+        )
+    }
+
+    @Test
+    func aShortcutActionDispatchedWithoutAnyEventRunsEveryTime() throws {
+        try run(
+            given(
+                createShortcutActionDispatcher()
+            ),
+            when(
+                dispatchShortcutActionForCurrentEvent("openSettings"),
+                dispatchShortcutActionForCurrentEvent("openSettings")
+            ),
+            then(
+                assertThatShortcutActionRunCount("openSettings", equals: 2)
+            )
+        )
+    }
+
+    @Test
+    func aMenuClickAfterAKeyPressRunsTheActionAgain() throws {
+        try run(
+            given(
+                createShortcutActionDispatcher(),
+                setCurrentEventToKeyPress(characters: "t", modifiers: ["command"])
+            ),
+            when(
+                dispatchShortcutActionForCurrentEvent("newTab"),
+                setCurrentEventToMouseClick(),
+                dispatchShortcutActionForCurrentEvent("newTab")
+            ),
+            then(
+                assertThatShortcutActionRunCount("newTab", equals: 2)
+            )
+        )
+    }
+
+    @Test
+    func aShortcutPressedWhileASheetIsOnScreenDoesNotRun() throws {
+        try run(
+            given(
+                createShortcutActionDispatcher(),
+                showASheetOnTheWindow(),
+                setCurrentEventToKeyPress(characters: "o", modifiers: ["command"])
+            ),
+            when(
+                dispatchShortcutActionForCurrentEvent("openSnapshot")
+            ),
+            then(
+                assertThatShortcutActionRunCount("openSnapshot", equals: 0)
+            )
+        )
+    }
+
+    @Test
+    func aShortcutPressedAfterTheSheetClosesRunsAgain() throws {
+        try run(
+            given(
+                createShortcutActionDispatcher(),
+                showASheetOnTheWindow(),
+                setCurrentEventToKeyPress(characters: "o", modifiers: ["command"])
+            ),
+            when(
+                dispatchShortcutActionForCurrentEvent("openSnapshot"),
+                closeTheSheetOnTheWindow(),
+                setCurrentEventToKeyPress(characters: "o", modifiers: ["command"]),
+                dispatchShortcutActionForCurrentEvent("openSnapshot")
+            ),
+            then(
+                assertThatShortcutActionRunCount("openSnapshot", equals: 1)
+            )
+        )
+    }
+}
