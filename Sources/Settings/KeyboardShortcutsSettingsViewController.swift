@@ -1,9 +1,6 @@
 import AppKit
 import Shortcuts
 
-/// Content of the "Keyboard Shortcuts" settings tab: one recordable shortcut per configurable
-/// action, a way to unbind it, and a visible warning when a new shortcut steals one already in use
-/// elsewhere. Changes apply immediately — there's no "next launch" note here, unlike Snapshots.
 final class KeyboardShortcutsSettingsViewController: NSViewController {
     private static let titleColumnWidth: CGFloat = 160
 
@@ -40,10 +37,7 @@ final class KeyboardShortcutsSettingsViewController: NSViewController {
         stack.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(stack)
 
-        // Closes the loop on view's height — see the matching comment in
-        // SnapshotsSettingsViewController.
-        let bottom = stack.bottomAnchor.constraint(equalTo: view.bottomAnchor)
-        bottom.priority = .defaultHigh
+        let bottom = SettingsContentLayout.constraintResolvingTheContainersAmbiguousHeight(pinning: stack, to: view)
 
         NSLayoutConstraint.activate([
             stack.topAnchor.constraint(equalTo: view.topAnchor),

@@ -1,15 +1,13 @@
 import AppKit
 import Shortcuts
 
-/// A click-to-record shortcut field, in the style of VSCode's or Warp's keybinding editors: shows
-/// the current binding as a chip (e.g. "⌘T"), and on click waits for the next key combination.
-/// Escape while recording cancels without changing anything.
 final class ShortcutRecorderControl: NSButton {
     var binding: KeyBinding? {
         didSet { updateTitle() }
     }
     var onBindingRecorded: ((KeyBinding) -> Void)?
 
+    private static let escapeKeyCode: UInt16 = 53
     private var isRecording = false
     private var monitor: Any?
 
@@ -59,7 +57,7 @@ final class ShortcutRecorderControl: NSButton {
     }
 
     private func handle(_ event: NSEvent) {
-        guard event.keyCode != 53 else { // Escape cancels
+        guard event.keyCode != Self.escapeKeyCode else {
             stopRecording()
             return
         }

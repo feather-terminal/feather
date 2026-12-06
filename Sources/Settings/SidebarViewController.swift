@@ -98,11 +98,17 @@ extension SidebarViewController: NSTableViewDataSource {
         proposedRow row: Int,
         proposedDropOperation dropOperation: NSTableView.DropOperation
     ) -> NSDragOperation {
-        // Dragging a row only ever means "insert it here" — never "drop onto this row".
-        if dropOperation == .on {
-            tableView.setDropRow(row, dropOperation: .above)
-        }
+        redirectDropOntoARowToAnInsertionAboveIt(row, in: tableView, proposedBy: dropOperation)
         return .move
+    }
+
+    private func redirectDropOntoARowToAnInsertionAboveIt(
+        _ row: Int,
+        in tableView: NSTableView,
+        proposedBy dropOperation: NSTableView.DropOperation
+    ) {
+        guard dropOperation == .on else { return }
+        tableView.setDropRow(row, dropOperation: .above)
     }
 
     public func tableView(
@@ -116,12 +122,14 @@ extension SidebarViewController: NSTableViewDataSource {
               rows.indices.contains(fromIndex)
         else { return false }
 
-        // `row` is "insert before this index" in the table as it stands before the drag; moving
-        // forward shifts everything after the source left by one once it's removed.
-        let toIndex = fromIndex < row ? row - 1 : row
+        let toIndex = indexAfterTheDraggedRowIsRemoved(insertingBefore: row, draggedFrom: fromIndex)
         guard toIndex != fromIndex else { return false }
         onRowMoved?(fromIndex, toIndex)
         return true
+    }
+
+    private func indexAfterTheDraggedRowIsRemoved(insertingBefore row: Int, draggedFrom fromIndex: Int) -> Int {
+        fromIndex < row ? row - 1 : row
     }
 }
 
