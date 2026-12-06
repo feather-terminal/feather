@@ -2,10 +2,6 @@ import Testing
 import InstructionRunner
 import InstructionBuilder
 
-// Serialized: UIFontPreference stores to the shared, global UserDefaults.standard, so these tests
-// cannot run concurrently with each other — one test's clear would wipe another's just-set state
-// mid-assertion. Each test clears the override itself rather than relying on ExecutionContext,
-// which deliberately leaves this process-wide state alone.
 @Suite(.serialized)
 struct UIFontPreferenceTests {
     @Test

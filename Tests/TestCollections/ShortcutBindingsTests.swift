@@ -2,10 +2,6 @@ import Testing
 import InstructionRunner
 import InstructionBuilder
 
-// Serialized: these tests set actions' keys in the shared, global UserDefaults.standard, so they
-// cannot run concurrently with each other — one test's reset would wipe another's just-set state
-// mid-assertion. Each test resets the bindings itself rather than relying on ExecutionContext,
-// which deliberately leaves this process-wide state alone.
 @Suite(.serialized)
 struct ShortcutBindingsTests {
     @Test
@@ -94,9 +90,6 @@ struct ShortcutBindingsTests {
         )
     }
 
-    // On AZERTY the "$" key needs no Shift, unlike on a US keyboard, so a binding recorded there
-    // never carries a shift modifier — matching must honor that instead of assuming Shift is
-    // always needed to produce "$".
     @Test
     func anEventMatchesABindingRecordedWithoutShiftForAShiftedUSCharacter() throws {
         try run(
