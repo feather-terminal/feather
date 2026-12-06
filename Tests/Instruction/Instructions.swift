@@ -1851,3 +1851,43 @@ public struct AssertShortcutActionRunCountInstruction: AssertionInstruction {
         try context.assertThatShortcutActionRunCount(name, equals: expected)
     }
 }
+
+public struct DispatchShortcutActionFromTheKeyMonitorInstruction: ActionInstruction {
+    let name: String
+
+    public init(name: String) {
+        self.name = name
+    }
+
+    public func run(in context: ExecutionContext) throws {
+        try context.dispatchShortcutActionFromTheKeyMonitor(name)
+    }
+}
+
+public struct LetTheMenuBarGracePeriodElapseInstruction: ActionInstruction {
+    public init() {}
+
+    public func run(in context: ExecutionContext) throws {
+        try context.letTheMenuBarGracePeriodElapse()
+    }
+}
+
+public struct AssertThatAMenuItemIdentifiedForActionResolvesBackToItInstruction: AssertionInstruction {
+    let name: String
+
+    public init(name: String) {
+        self.name = name
+    }
+
+    public func run(in context: ExecutionContext) throws {
+        try context.assertThatAMenuItemIdentifiedForActionResolvesBackToIt(name)
+    }
+}
+
+public struct AssertThatAMenuItemWithoutAShortcutIdentifierResolvesToNoActionInstruction: AssertionInstruction {
+    public init() {}
+
+    public func run(in context: ExecutionContext) throws {
+        try context.assertThatAMenuItemWithoutAShortcutIdentifierResolvesToNoAction()
+    }
+}

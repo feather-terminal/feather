@@ -179,6 +179,7 @@ public final class ExecutionContext {
     private var shortcutActionRunCounts: [ShortcutAction: Int] = [:]
     private var currentEvent: NSEvent?
     private var syntheticEventTimestampCounter: Int = 0
+    private var workWaitingOnTheMenuBarGracePeriod: [() -> Void] = []
 
     public init() {
         let testOutputDirectory = URL(fileURLWithPath: NSTemporaryDirectory())
@@ -2202,6 +2203,7 @@ public final class ExecutionContext {
     public func createShortcutActionDispatcher() {
         shortcutActionDispatcher = ShortcutActionDispatcher(
             isASheetAlreadyOnScreen: { [weak self] in self?.isASheetOnScreen ?? false },
+            afterTheMenuBarHasHadItsChance: { [weak self] work in self?.workWaitingOnTheMenuBarGracePeriod.append(work) },
             performAction: { [weak self] action in
                 self?.shortcutActionRunCounts[action, default: 0] += 1
             }
@@ -2260,6 +2262,46 @@ public final class ExecutionContext {
         let actual = shortcutActionRunCounts[action] ?? 0
         guard actual == expected else {
             throw ExecutionError("expected shortcut action \"\(name)\" run count \(expected) but got \(actual)")
+        }
+    }
+
+    public func dispatchShortcutActionFromTheKeyMonitor(_ name: String) throws {
+        guard let dispatcher = shortcutActionDispatcher else {
+            throw ExecutionError("no shortcut action dispatcher created")
+        }
+        guard let event = currentEvent else {
+            throw ExecutionError("no current event set")
+        }
+        let action = try shortcutAction(forName: name)
+        dispatcher.dispatchUnlessTheMenuBarDispatchesFirst(action, causedBy: event)
+    }
+
+    public func letTheMenuBarGracePeriodElapse() throws {
+        guard !workWaitingOnTheMenuBarGracePeriod.isEmpty else {
+            throw ExecutionError("no work waiting on the menu bar grace period")
+        }
+        let queue = workWaitingOnTheMenuBarGracePeriod
+        workWaitingOnTheMenuBarGracePeriod = []
+        for work in queue {
+            work()
+        }
+    }
+
+    public func assertThatAMenuItemIdentifiedForActionResolvesBackToIt(_ name: String) throws {
+        let action = try shortcutAction(forName: name)
+        let menuItem = NSMenuItem()
+        menuItem.identifier = ShortcutMenu.identifier(for: action)
+        let resolvedAction = ShortcutMenu.action(forMenuItem: menuItem)
+        guard resolvedAction == action else {
+            throw ExecutionError("expected menu item identified for action \"\(name)\" to resolve back to that action but got \(String(describing: resolvedAction))")
+        }
+    }
+
+    public func assertThatAMenuItemWithoutAShortcutIdentifierResolvesToNoAction() throws {
+        let menuItem = NSMenuItem()
+        let resolvedAction = ShortcutMenu.action(forMenuItem: menuItem)
+        guard resolvedAction == nil else {
+            throw ExecutionError("expected menu item without shortcut identifier to resolve to no action but got \(String(describing: resolvedAction))")
         }
     }
 }

@@ -7,11 +7,18 @@ public final class ShortcutActionDispatcher {
     }
 
     private let isASheetAlreadyOnScreen: () -> Bool
+    private let afterTheMenuBarHasHadItsChance: (@escaping () -> Void) -> Void
     private let performAction: (ShortcutAction) -> Void
-    private var mostRecentDispatch: ShortcutDispatch?
+    private let howManyRecentDispatchesToRemember = 8
+    private var recentDispatches: [ShortcutDispatch] = []
 
-    public init(isASheetAlreadyOnScreen: @escaping () -> Bool, performAction: @escaping (ShortcutAction) -> Void) {
+    public init(
+        isASheetAlreadyOnScreen: @escaping () -> Bool,
+        afterTheMenuBarHasHadItsChance: @escaping (@escaping () -> Void) -> Void,
+        performAction: @escaping (ShortcutAction) -> Void
+    ) {
         self.isASheetAlreadyOnScreen = isASheetAlreadyOnScreen
+        self.afterTheMenuBarHasHadItsChance = afterTheMenuBarHasHadItsChance
         self.performAction = performAction
     }
 
@@ -23,11 +30,24 @@ public final class ShortcutActionDispatcher {
         }
         let dispatch = ShortcutDispatch(action: action, causingEventTimestamp: event.timestamp)
         guard !isTheSameEventDispatchedAgain(dispatch) else { return }
-        mostRecentDispatch = dispatch
+        remember(dispatch)
         performAction(action)
     }
 
+    public func dispatchUnlessTheMenuBarDispatchesFirst(_ action: ShortcutAction, causedBy event: NSEvent) {
+        afterTheMenuBarHasHadItsChance { [weak self] in
+            self?.dispatch(action, causedBy: event)
+        }
+    }
+
     private func isTheSameEventDispatchedAgain(_ dispatch: ShortcutDispatch) -> Bool {
-        dispatch == mostRecentDispatch
+        recentDispatches.contains(dispatch)
+    }
+
+    private func remember(_ dispatch: ShortcutDispatch) {
+        recentDispatches.append(dispatch)
+        if recentDispatches.count > howManyRecentDispatchesToRemember {
+            recentDispatches.removeFirst()
+        }
     }
 }

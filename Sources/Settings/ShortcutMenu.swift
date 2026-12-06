@@ -20,13 +20,6 @@ public enum ShortcutMenu {
         apply(ShortcutBindings.binding(for: action), to: item)
     }
 
-    @discardableResult
-    public static func trigger(_ action: ShortcutAction) -> Bool {
-        guard let item = NSApp.mainMenu?.deepItem(withIdentifier: identifier(for: action)),
-              let selector = item.action
-        else { return false }
-        return NSApp.sendAction(selector, to: item.target, from: item)
-    }
 }
 
 extension KeyModifiers {
