@@ -31,18 +31,17 @@ public final class AttentionMonitor {
     }
 
     private func poll() {
-        // Collected across the whole tick, rather than reported tab by tab, so a caller that
-        // reacts to a newly started command (e.g. snapshotting the window) sees every tab that
-        // started one in this same tick as a single batch — not as one call per tab, which for a
-        // window with several tabs starting agents at once would mean one redundant snapshot per
-        // tab instead of one for the whole tick.
+        let tabsThatStartedAForegroundCommandDuringThisTick = pollEveryTabCollectingNewForegroundCommands()
+        guard !tabsThatStartedAForegroundCommandDuringThisTick.isEmpty else { return }
+        onForegroundCommandsStarted?(tabsThatStartedAForegroundCommandDuringThisTick)
+    }
+
+    private func pollEveryTabCollectingNewForegroundCommands() -> [TerminalTab] {
         var tabsWithNewForegroundCommand: [TerminalTab] = []
         for tab in tabController.tabs {
             pollTab(tab, tabsWithNewForegroundCommand: &tabsWithNewForegroundCommand)
         }
-        if !tabsWithNewForegroundCommand.isEmpty {
-            onForegroundCommandsStarted?(tabsWithNewForegroundCommand)
-        }
+        return tabsWithNewForegroundCommand
     }
 
     private func pollTab(_ tab: TerminalTab, tabsWithNewForegroundCommand: inout [TerminalTab]) {
