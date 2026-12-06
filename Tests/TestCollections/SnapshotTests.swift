@@ -365,7 +365,7 @@ struct SnapshotTests {
     }
 
     @Test
-    func restoringATabWhoseTranscriptIsGoneSaysSoAndLaunchesNothing() throws {
+    func restoringATabWhoseClaudeNeverWroteATranscriptSaysTheSessionHadNoMessages() throws {
         try run(
             givenWhen(
                 startApplication(),
@@ -376,6 +376,28 @@ struct SnapshotTests {
                 closeTabAtIndex(0),
                 acceptOpenConfirmation(),
                 restoreTabFromSnapshotAtIndex(0)
+            ),
+            then(
+                assertThatTabSentLinesAtIndex(0, equal: [
+                    "echo \"The Claude session in this tab had no messages, so Claude never wrote a transcript to resume.\""
+                ])
+            )
+        )
+    }
+
+    @Test
+    func restoringATabWhoseClaudeTranscriptWasDeletedSaysTheTranscriptIsGone() throws {
+        try run(
+            givenWhen(
+                startApplication(),
+                openTab(),
+                setTabShellProcessIdentifierAtIndex(0, to: 4242),
+                injectClaudeSessionWithTranscriptForTabAtIndex(0, sessionId: "874c2fd1-6528-4160-8452-d655ecd863cc", workingDirectory: "/Users/tester/projects/notes"),
+                recordWindowSnapshot(),
+                closeTabAtIndex(0),
+                acceptOpenConfirmation(),
+                clearClaudeTranscriptPaths(),
+                restoreTabFromLastSnapshot()
             ),
             then(
                 assertThatTabSentLinesAtIndex(0, equal: [

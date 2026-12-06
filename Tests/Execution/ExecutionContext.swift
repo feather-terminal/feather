@@ -391,6 +391,10 @@ public final class ExecutionContext {
         codexSessionReader.transcriptPathsThatExist = []
     }
 
+    public func clearClaudeTranscriptPaths() {
+        claudeSessionReader.transcriptPathsThatExist = []
+    }
+
     public func restoreTab(fromSnapshotId snapshotId: UUID) throws {
         _ = try tabRestorer.restoreTab(tabSnapshotId: snapshotId)
         if let tab = workspace.tabs.last, let session = tab.session as? FakeTerminalSession {

@@ -22,10 +22,15 @@ public struct TabSnapshot: Codable, Equatable {
     public let workingDirectory: String
     public let claudeSession: ClaudeSession?
     public let codexSession: CodexSession?
+    public let transcriptExistedWhenRecorded: Bool?
 
     public var agentSession: AgentSession? {
         if let codexSession { return .codex(codexSession) }
         return claudeSession.map(AgentSession.claude)
+    }
+
+    public var agentSessionNeverWroteTranscript: Bool {
+        transcriptExistedWhenRecorded == false
     }
 
     public init(
@@ -36,7 +41,8 @@ public struct TabSnapshot: Codable, Equatable {
         lastActiveAt: Date?,
         workingDirectory: String,
         claudeSession: ClaudeSession?,
-        codexSession: CodexSession? = nil
+        codexSession: CodexSession? = nil,
+        transcriptExistedWhenRecorded: Bool? = nil
     ) {
         self.id = id
         self.tabId = tabId
@@ -46,6 +52,7 @@ public struct TabSnapshot: Codable, Equatable {
         self.workingDirectory = workingDirectory
         self.claudeSession = claudeSession
         self.codexSession = codexSession
+        self.transcriptExistedWhenRecorded = transcriptExistedWhenRecorded
     }
 }
 

@@ -1,4 +1,5 @@
 import Foundation
+import AgentModel
 import TabModel
 import TabController
 import AgentSessions
@@ -42,11 +43,17 @@ public final class TabRestorer {
             tab.resumableAgentSession = resumableSession
             tab.isAwaitingFirstVisit = true
             tab.session.sendLine(resumableSession.resumeCommand)
-        } else if let goneSession = tabSnapshot.agentSession {
-            tab.session.sendLine(
-                "echo \"The \(goneSession.displayName) session in this tab is gone — its transcript no longer exists.\""
-            )
+        } else if let unresumableSession = tabSnapshot.agentSession {
+            tab.session.sendLine("echo \"\(missingTranscriptNotice(for: unresumableSession, in: tabSnapshot))\"")
         }
         return tab
+    }
+
+    private func missingTranscriptNotice(for session: AgentSession, in tabSnapshot: TabSnapshot) -> String {
+        if tabSnapshot.agentSessionNeverWroteTranscript {
+            return "The \(session.displayName) session in this tab had no messages, so \(session.displayName) never wrote a transcript to resume."
+        } else {
+            return "The \(session.displayName) session in this tab is gone — its transcript no longer exists."
+        }
     }
 }

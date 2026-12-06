@@ -38,7 +38,8 @@ public final class SnapshotRecorder {
             lastActiveAt: agentSession != nil ? tab.lastActivityAt : nil,
             workingDirectory: workingDirectory,
             claudeSession: agentSession?.claudeSession,
-            codexSession: agentSession?.codexSession
+            codexSession: agentSession?.codexSession,
+            transcriptExistedWhenRecorded: agentSession.map { agentSessionReader.hasTranscript(for: $0) }
         )
         try store.writeTabSnapshot(snapshot)
         try verify(snapshot)
