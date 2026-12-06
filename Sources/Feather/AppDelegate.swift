@@ -62,6 +62,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
         return nil
     }
 
+    @objc func performUserConfigurableShortcut(_ sender: Any?) {
+        windowController?.performUserConfigurableShortcut(sender)
+    }
+
     func userNotificationCenter(
         _ center: UNUserNotificationCenter,
         willPresent notification: UNNotification,

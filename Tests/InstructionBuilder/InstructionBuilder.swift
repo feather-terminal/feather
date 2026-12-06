@@ -842,3 +842,31 @@ public func assertThatSessionEndingCommandIsSubmittedInPastedText(_ text: String
 public func assertThatSessionEndingCommandIsNotSubmittedInPastedText(_ text: String) -> AssertionInstruction {
     AssertSessionEndingCommandIsNotSubmittedInPastedTextInstruction(text: text)
 }
+
+public func createShortcutActionDispatcher() -> ActionInstruction {
+    CreateShortcutActionDispatcherInstruction()
+}
+
+public func showASheetOnTheWindow() -> ActionInstruction {
+    ShowASheetOnTheWindowInstruction()
+}
+
+public func closeTheSheetOnTheWindow() -> ActionInstruction {
+    CloseTheSheetOnTheWindowInstruction()
+}
+
+public func setCurrentEventToKeyPress(characters: String, modifiers: [String]) -> ActionInstruction {
+    SetCurrentEventToKeyPressInstruction(characters: characters, modifiers: modifiers)
+}
+
+public func setCurrentEventToMouseClick() -> ActionInstruction {
+    SetCurrentEventToMouseClickInstruction()
+}
+
+public func dispatchShortcutActionForCurrentEvent(_ name: String) -> ActionInstruction {
+    DispatchShortcutActionForCurrentEventInstruction(name: name)
+}
+
+public func assertThatShortcutActionRunCount(_ name: String, equals expected: Int) -> AssertionInstruction {
+    AssertShortcutActionRunCountInstruction(name: name, expected: expected)
+}

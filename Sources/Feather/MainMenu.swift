@@ -21,7 +21,7 @@ enum MainMenu {
         let menu = NSMenu(title: "Feather")
         menu.addItem(withTitle: "About Feather", action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
         menu.addItem(.separator())
-        menu.addItem(userConfigurableShortcutItem(.openSettings, title: "Settings…", selector: #selector(MainWindowController.openSettings(_:))))
+        menu.addItem(userConfigurableShortcutItem(.openSettings, title: "Settings…"))
         menu.addItem(.separator())
         menu.addItem(withTitle: "Hide Feather", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
         menu.addItem(.separator())
@@ -31,13 +31,13 @@ enum MainMenu {
 
     private static func fileMenu() -> NSMenu {
         let menu = NSMenu(title: "File")
-        menu.addItem(userConfigurableShortcutItem(.newTab, title: "New Tab", selector: #selector(MainWindowController.newTab(_:))))
-        menu.addItem(userConfigurableShortcutItem(.openSnapshot, title: "Open Snapshot…", selector: #selector(MainWindowController.openSnapshotBrowser(_:))))
-        menu.addItem(userConfigurableShortcutItem(.saveSnapshot, title: "Snapshot Window…", selector: #selector(MainWindowController.snapshotWindow(_:))))
-        menu.addItem(userConfigurableShortcutItem(.renameTab, title: "Rename Tab…", selector: #selector(MainWindowController.renameActiveTab(_:))))
+        menu.addItem(userConfigurableShortcutItem(.newTab, title: "New Tab"))
+        menu.addItem(userConfigurableShortcutItem(.openSnapshot, title: "Open Snapshot…"))
+        menu.addItem(userConfigurableShortcutItem(.saveSnapshot, title: "Snapshot Window…"))
+        menu.addItem(userConfigurableShortcutItem(.renameTab, title: "Rename Tab…"))
 
         menu.addItem(.separator())
-        menu.addItem(userConfigurableShortcutItem(.closeTab, title: "Close Tab", selector: #selector(MainWindowController.closeActiveTab(_:))))
+        menu.addItem(userConfigurableShortcutItem(.closeTab, title: "Close Tab"))
         return menu
     }
 
@@ -51,8 +51,8 @@ enum MainMenu {
         return menu
     }
 
-    private static func userConfigurableShortcutItem(_ shortcutAction: ShortcutAction, title: String, selector: Selector) -> NSMenuItem {
-        let item = NSMenuItem(title: title, action: selector, keyEquivalent: "")
+    private static func userConfigurableShortcutItem(_ shortcutAction: ShortcutAction, title: String) -> NSMenuItem {
+        let item = NSMenuItem(title: title, action: #selector(MainWindowController.performUserConfigurableShortcut(_:)), keyEquivalent: "")
         item.identifier = ShortcutMenu.identifier(for: shortcutAction)
         ShortcutMenu.apply(ShortcutBindings.binding(for: shortcutAction), to: item)
         return item

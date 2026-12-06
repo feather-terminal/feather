@@ -7,12 +7,17 @@ import AgentSessions
 import Snapshots
 import Attention
 import Workspace
+import Shortcuts
 
 final class MainWindowController: NSWindowController, NSWindowDelegate {
     private let confirmSheet = ConfirmSheet()
     private let terminalArea = TerminalAreaViewController()
     private var sidebar: SidebarViewController!
     private var workspace: Workspace!
+    private lazy var shortcutActionDispatcher = ShortcutActionDispatcher(
+        isASheetAlreadyOnScreen: { [weak self] in self?.window?.attachedSheet != nil },
+        performAction: { [weak self] action in self?.performUserConfigurableShortcutAction(action) }
+    )
 
     init() {
         super.init(window: nil)
@@ -175,19 +180,19 @@ final class MainWindowController: NSWindowController, NSWindowDelegate {
         return false
     }
 
-    @objc func newTab(_: Any?) {
+    private func openNewTab() {
         workspace.openTab()
     }
 
-    @objc func closeActiveTab(_: Any?) {
+    private func closeActiveTab() {
         workspace.requestCloseOfActiveTab()
     }
 
-    @objc func renameActiveTab(_: Any?) {
+    private func beginRenamingActiveTab() {
         sidebar.beginRenamingSelectedRow()
     }
 
-    @objc func openSnapshotBrowser(_: Any?) {
+    private func openSnapshotBrowser() {
         let browser = SnapshotBrowserViewController(
             windowPresenter: workspace.snapshotBrowserPresenter,
             sessionPresenter: workspace.sessionBrowserPresenter
@@ -195,7 +200,7 @@ final class MainWindowController: NSWindowController, NSWindowDelegate {
         window?.contentViewController?.presentAsSheet(browser)
     }
 
-    @objc func openSettings(_: Any?) {
+    private func openSettings() {
         let settings = SettingsViewController()
         settings.onAppearanceChanged = { [weak self] in
             guard let self else { return }
@@ -208,7 +213,25 @@ final class MainWindowController: NSWindowController, NSWindowDelegate {
         terminalArea.beginSearch()
     }
 
-    @objc func snapshotWindow(_: Any?) {
+    private func snapshotWindow() {
         workspace.requestWindowSnapshot()
+    }
+
+    @objc func performUserConfigurableShortcut(_ sender: Any?) {
+        guard let menuItem = sender as? NSMenuItem,
+              let action = ShortcutMenu.action(forMenuItem: menuItem)
+        else { return }
+        shortcutActionDispatcher.dispatch(action, causedBy: NSApp.currentEvent)
+    }
+
+    private func performUserConfigurableShortcutAction(_ action: ShortcutAction) {
+        switch action {
+        case .newTab: openNewTab()
+        case .closeTab: closeActiveTab()
+        case .renameTab: beginRenamingActiveTab()
+        case .openSnapshot: openSnapshotBrowser()
+        case .saveSnapshot: snapshotWindow()
+        case .openSettings: openSettings()
+        }
     }
 }

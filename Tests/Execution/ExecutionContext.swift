@@ -174,6 +174,11 @@ public final class ExecutionContext {
     private var testWindow: NSWindow?
     private var lastShiftReturnHandled: Bool?
     private var receivedInputHelper: ReceivedInputHelper?
+    private var isASheetOnScreen = false
+    private var shortcutActionDispatcher: ShortcutActionDispatcher?
+    private var shortcutActionRunCounts: [ShortcutAction: Int] = [:]
+    private var currentEvent: NSEvent?
+    private var syntheticEventTimestampCounter: Int = 0
 
     public init() {
         let testOutputDirectory = URL(fileURLWithPath: NSTemporaryDirectory())
@@ -2191,6 +2196,70 @@ public final class ExecutionContext {
         let found = FocusedTerminalView.inside(window)
         guard found == nil else {
             throw ExecutionError("expected focused terminal view to not be found but it was")
+        }
+    }
+
+    public func createShortcutActionDispatcher() {
+        shortcutActionDispatcher = ShortcutActionDispatcher(
+            isASheetAlreadyOnScreen: { [weak self] in self?.isASheetOnScreen ?? false },
+            performAction: { [weak self] action in
+                self?.shortcutActionRunCounts[action, default: 0] += 1
+            }
+        )
+    }
+
+    public func showASheetOnTheWindow() {
+        isASheetOnScreen = true
+    }
+
+    public func closeTheSheetOnTheWindow() {
+        isASheetOnScreen = false
+    }
+
+    public func setCurrentEventToKeyPress(characters: String, modifiers: [String]) throws {
+        syntheticEventTimestampCounter += 1
+        let modifierFlags = try keyModifiers(fromNames: modifiers).nsEventModifierFlags
+        currentEvent = NSEvent.keyEvent(
+            with: .keyDown,
+            location: .zero,
+            modifierFlags: modifierFlags,
+            timestamp: TimeInterval(syntheticEventTimestampCounter),
+            windowNumber: 0,
+            context: nil,
+            characters: characters,
+            charactersIgnoringModifiers: characters,
+            isARepeat: false,
+            keyCode: 0
+        )!
+    }
+
+    public func setCurrentEventToMouseClick() {
+        currentEvent = NSEvent.mouseEvent(
+            with: .leftMouseUp,
+            location: .zero,
+            modifierFlags: [],
+            timestamp: 0,
+            windowNumber: 0,
+            context: nil,
+            eventNumber: 1,
+            clickCount: 1,
+            pressure: 1
+        )!
+    }
+
+    public func dispatchShortcutActionForCurrentEvent(_ name: String) throws {
+        guard let dispatcher = shortcutActionDispatcher else {
+            throw ExecutionError("no shortcut action dispatcher created")
+        }
+        let action = try shortcutAction(forName: name)
+        dispatcher.dispatch(action, causedBy: currentEvent)
+    }
+
+    public func assertThatShortcutActionRunCount(_ name: String, equals expected: Int) throws {
+        let action = try shortcutAction(forName: name)
+        let actual = shortcutActionRunCounts[action] ?? 0
+        guard actual == expected else {
+            throw ExecutionError("expected shortcut action \"\(name)\" run count \(expected) but got \(actual)")
         }
     }
 }

@@ -1779,3 +1779,75 @@ public struct AssertSessionEndingCommandIsNotSubmittedInPastedTextInstruction: A
         try context.assertThatSessionEndingCommandIsNotSubmittedInPastedText(text)
     }
 }
+
+public struct CreateShortcutActionDispatcherInstruction: ActionInstruction {
+    public init() {}
+
+    public func run(in context: ExecutionContext) throws {
+        context.createShortcutActionDispatcher()
+    }
+}
+
+public struct ShowASheetOnTheWindowInstruction: ActionInstruction {
+    public init() {}
+
+    public func run(in context: ExecutionContext) throws {
+        context.showASheetOnTheWindow()
+    }
+}
+
+public struct CloseTheSheetOnTheWindowInstruction: ActionInstruction {
+    public init() {}
+
+    public func run(in context: ExecutionContext) throws {
+        context.closeTheSheetOnTheWindow()
+    }
+}
+
+public struct SetCurrentEventToKeyPressInstruction: ActionInstruction {
+    let characters: String
+    let modifiers: [String]
+
+    public init(characters: String, modifiers: [String]) {
+        self.characters = characters
+        self.modifiers = modifiers
+    }
+
+    public func run(in context: ExecutionContext) throws {
+        try context.setCurrentEventToKeyPress(characters: characters, modifiers: modifiers)
+    }
+}
+
+public struct SetCurrentEventToMouseClickInstruction: ActionInstruction {
+    public init() {}
+
+    public func run(in context: ExecutionContext) throws {
+        context.setCurrentEventToMouseClick()
+    }
+}
+
+public struct DispatchShortcutActionForCurrentEventInstruction: ActionInstruction {
+    let name: String
+
+    public init(name: String) {
+        self.name = name
+    }
+
+    public func run(in context: ExecutionContext) throws {
+        try context.dispatchShortcutActionForCurrentEvent(name)
+    }
+}
+
+public struct AssertShortcutActionRunCountInstruction: AssertionInstruction {
+    let name: String
+    let expected: Int
+
+    public init(name: String, expected: Int) {
+        self.name = name
+        self.expected = expected
+    }
+
+    public func run(in context: ExecutionContext) throws {
+        try context.assertThatShortcutActionRunCount(name, equals: expected)
+    }
+}
