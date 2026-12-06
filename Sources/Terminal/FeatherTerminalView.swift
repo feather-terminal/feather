@@ -21,13 +21,10 @@ public final class FeatherTerminalView: LocalProcessTerminalView {
     public var onSessionEndingCommandTyped: (() -> Void)?
     public private(set) var lastInputAt: Date?
 
-    /// SwiftTerm parses process output on its own I/O thread, so the arrival time is recorded
-    /// behind a lock rather than in a plain property the attention monitor reads from the main
-    /// thread.
-    private let lastOutputTimestamp = OSAllocatedUnfairLock<Date?>(initialState: nil)
+    private let lastOutputTimestampWrittenOnTheParseThread = OSAllocatedUnfairLock<Date?>(initialState: nil)
 
     public var lastOutputAt: Date? {
-        lastOutputTimestamp.withLock { $0 }
+        lastOutputTimestampWrittenOnTheParseThread.withLock { $0 }
     }
 
     public override init(frame: CGRect) {
@@ -40,12 +37,8 @@ public final class FeatherTerminalView: LocalProcessTerminalView {
         recordWhenProcessOutputArrives()
     }
 
-    /// The handler runs on the parse thread once a batch of process output has been applied, with
-    /// no terminal state and a requirement to return promptly — so it only stamps the clock. The
-    /// mouse mode no longer needs following here: SwiftTerm itself now gates reporting on the mode
-    /// the application last asked for, with `allowMouseReporting` left as the host's own veto.
     private func recordWhenProcessOutputArrives() {
-        let timestamp = lastOutputTimestamp
+        let timestamp = lastOutputTimestampWrittenOnTheParseThread
         setProcessOutputHandler { timestamp.withLock { $0 = Date() } }
     }
 
@@ -59,28 +52,27 @@ public final class FeatherTerminalView: LocalProcessTerminalView {
 
     public override func send(source: TerminalView, data: ArraySlice<UInt8>) {
         lastInputAt = Date()
-        // Checked, and the callback (if any) run, before forwarding — a snapshot taken from the
-        // callback needs the agent process still alive to read its resumable session, and once
-        // these bytes reach the child it may already be on its way out.
-        if SessionEndingCommand.isSubmitted(in: data) || (data.elementsEqual([13]) && currentInputLineMatchesSessionEndingCommand()) {
-            onSessionEndingCommandTyped?()
-        }
+        notifyBeforeTheAgentProcessCanExit(ifSessionEndingCommandIsSubmittedIn: data)
         super.send(source: source, data: data)
     }
 
-    /// Catches a plain Enter submitting a line that was typed character-by-character, or recalled
-    /// from the CLI's own command history with the arrow keys — in both cases the CLI has already
-    /// redrawn the line (it has to, for the user to see what they're about to submit), so by the
-    /// time Enter arrives the terminal's own rendered buffer already shows the real text, even
-    /// though none of the individual bytes we ever forwarded ourselves spelled out the command.
+    private static let carriageReturn: [UInt8] = [13]
+
+    private func notifyBeforeTheAgentProcessCanExit(ifSessionEndingCommandIsSubmittedIn data: ArraySlice<UInt8>) {
+        let submitted = SessionEndingCommand.isSubmitted(in: data)
+            || (data.elementsEqual(Self.carriageReturn) && currentInputLineMatchesSessionEndingCommand())
+        guard submitted else { return }
+        onSessionEndingCommandTyped?()
+    }
+
     private func currentInputLineMatchesSessionEndingCommand() -> Bool {
-        // Only the live screen is copied, and the caret's row is reported in the same
-        // scroll-invariant numbering as the copied rows — so this reads the row the caret is on
-        // even while the viewport sits somewhere up in the scrollback.
-        guard let screen = terminalContentSnapshot(region: .history(maximumScrollbackRows: -1)),
-              let caretRow = screen.rows.first(where: { $0.absoluteRow == screen.cursorRow })
-        else { return false }
-        return SessionEndingCommand.matches(caretRow.text)
+        guard let caretRowText = textOfTheRowTheCaretIsOnRegardlessOfScrollPosition() else { return false }
+        return SessionEndingCommand.matches(caretRowText)
+    }
+
+    private func textOfTheRowTheCaretIsOnRegardlessOfScrollPosition() -> String? {
+        guard let screen = terminalContentSnapshot(region: .history(maximumScrollbackRows: -1)) else { return nil }
+        return screen.rows.first { $0.absoluteRow == screen.cursorRow }?.text
     }
 
     public override func bell(source: Terminal) {
@@ -88,29 +80,24 @@ public final class FeatherTerminalView: LocalProcessTerminalView {
         super.bell(source: source)
     }
 
-    /// `LocalProcess.terminate()` only signals the shell's own pid, so a foreground command the
-    /// shell launched (e.g. a running `claude` session) sits in its own process group and never
-    /// receives that signal — it's reparented to launchd and keeps running after the tab closes.
-    /// Real terminals avoid this by hanging up the whole tty's process tree instead of the shell
-    /// alone; we do the same by signaling the foreground process group (if one is active) as well
-    /// as the shell's own group before falling back to the base implementation. SIGHUP goes first
-    /// to give a well-behaved foreground command (or a shell trap) a chance to react normally to
-    /// what looks like a real hangup; SIGKILL follows immediately after to guarantee the process
-    /// actually dies even if SIGHUP was blocked, trapped, or ignored — the whole point here is no
-    /// orphaned processes, not a graceful exit.
     public func terminateProcessTree() {
         defer { terminate() }
         guard let process, process.shellPid > 0 else { return }
-
-        let shellPid = process.shellPid
-        if process.childfd >= 0 {
-            let foregroundGroup = tcgetpgrp(process.childfd)
-            if foregroundGroup > 0, foregroundGroup != shellPid {
-                killpg(foregroundGroup, SIGHUP)
-                killpg(foregroundGroup, SIGKILL)
-            }
+        if let foregroundGroup = foregroundProcessGroupDistinctFromTheShell(of: process) {
+            hangUpThenKill(processGroup: foregroundGroup)
         }
-        killpg(shellPid, SIGHUP)
-        killpg(shellPid, SIGKILL)
+        hangUpThenKill(processGroup: process.shellPid)
+    }
+
+    private func foregroundProcessGroupDistinctFromTheShell(of process: LocalProcess) -> pid_t? {
+        guard process.childfd >= 0 else { return nil }
+        let foregroundGroup = tcgetpgrp(process.childfd)
+        guard foregroundGroup > 0, foregroundGroup != process.shellPid else { return nil }
+        return foregroundGroup
+    }
+
+    private func hangUpThenKill(processGroup: pid_t) {
+        killpg(processGroup, SIGHUP)
+        killpg(processGroup, SIGKILL)
     }
 }

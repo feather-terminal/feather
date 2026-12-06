@@ -13,13 +13,11 @@ protocol TerminalViewProviding {
 
 final class LiveTerminalSession: TerminalSession, TerminalViewProviding {
     let featherTerminalView: FeatherTerminalView
-    /// SwiftTerm delivers OSC events only while the observation it handed out is alive, so the
-    /// session holds on to it for as long as it holds the view.
-    private let notificationSequenceObservation: TerminalOscObservation
+    private let notificationSequenceObservationHeldToKeepOscEventsFlowing: TerminalOscObservation
 
     init(featherTerminalView: FeatherTerminalView, notificationSequenceObservation: TerminalOscObservation) {
         self.featherTerminalView = featherTerminalView
-        self.notificationSequenceObservation = notificationSequenceObservation
+        self.notificationSequenceObservationHeldToKeepOscEventsFlowing = notificationSequenceObservation
     }
 
     var terminalView: NSView {
@@ -110,24 +108,25 @@ final class LiveTerminalSessionFactory: TerminalSessionFactory {
         terminalView.nativeForegroundColor = Theme.terminalForeground
         terminalView.nativeBackgroundColor = Theme.terminalBackground
         terminalView.caretColor = Theme.caret
-        // SwiftTerm defaults this to `true`, which hijacks every Option-held keypress into an
-        // ESC-prefixed Meta sequence before macOS's text input system gets a chance to run dead-key
-        // composition. That breaks typing on any layout (AZERTY and most other European ones) where
-        // Option is the modifier used to compose ordinary punctuation like ~, |, @, {, }, [, ].
-        terminalView.optionAsMetaKey = false
+        Self.letMacOSComposeDeadKeysInsteadOfSendingOptionAsMeta(terminalView)
         terminalView.changeScrollback(Tuning.scrollbackLines)
-        // The factory requirement is not main-actor isolated, while observing the terminal is —
-        // and every caller is already on the main thread, as building an AppKit view here demands.
-        let observation = MainActor.assumeIsolated { Self.observeNotificationSequences(on: terminalView) }
+        let observation = Self.observeNotificationSequencesOnTheCallersMainThread(terminalView)
         return LiveTerminalSession(
             featherTerminalView: terminalView,
             notificationSequenceObservation: observation
         )
     }
 
-    /// SwiftTerm no longer hands out its mutable terminal, so the notification sequences are read
-    /// through an observation instead of an OSC handler. Events arrive on SwiftTerm's own serial
-    /// queue, hence the hop to the main thread before the host is told.
+    private static func letMacOSComposeDeadKeysInsteadOfSendingOptionAsMeta(_ terminalView: FeatherTerminalView) {
+        terminalView.optionAsMetaKey = false
+    }
+
+    private static func observeNotificationSequencesOnTheCallersMainThread(
+        _ terminalView: FeatherTerminalView
+    ) -> TerminalOscObservation {
+        MainActor.assumeIsolated { observeNotificationSequences(on: terminalView) }
+    }
+
     @MainActor
     private static func observeNotificationSequences(on terminalView: FeatherTerminalView) -> TerminalOscObservation {
         terminalView.observeOscEvents(codes: [9, 777]) { [weak terminalView] event in
