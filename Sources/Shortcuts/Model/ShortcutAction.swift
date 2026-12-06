@@ -1,7 +1,5 @@
 import Foundation
 
-/// The commands whose keyboard shortcut can be changed from Settings → Keyboard Shortcuts. Every
-/// other shortcut in the app (Copy, Quit, …) stays fixed.
 public enum ShortcutAction: String, CaseIterable, Equatable {
     case newTab
     case closeTab

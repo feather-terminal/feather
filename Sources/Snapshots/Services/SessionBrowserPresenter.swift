@@ -7,9 +7,9 @@ public final class SessionBrowserPresenter {
     private let restorer: TabRestorer
     private let failurePresenter: FailurePresenting
 
-    private var windowReferences: [SnapshotReference] = []
+    private var windowReferencesNewestFirst: [SnapshotReference] = []
     private var consumedWindowCount = 0
-    private var seenDedupeKeys: Set<String> = []
+    private var dedupeKeysOfSessionsAlreadySeen: Set<String> = []
     private var loadedSessions: [TabSnapshot] = []
     private var selectedIndex: Int?
 
@@ -35,17 +35,13 @@ public final class SessionBrowserPresenter {
     }
 
     public var canLoadMoreSessions: Bool {
-        consumedWindowCount < windowReferences.count
+        consumedWindowCount < windowReferencesNewestFirst.count
     }
 
-    /// Window snapshots are already newest-first, and a session's most recent recording is
-    /// whichever window snapshot referencing it was taken last — so walking windows newest-first
-    /// and keeping only the first (i.e. newest) sighting of each session id naturally yields
-    /// sessions most-recently-active first, without decoding every tab snapshot up front.
     public func loadSessions() {
-        windowReferences = store.listWindowSnapshots()
+        windowReferencesNewestFirst = store.listWindowSnapshots()
         consumedWindowCount = 0
-        seenDedupeKeys = []
+        dedupeKeysOfSessionsAlreadySeen = []
         loadedSessions = []
         selectedIndex = nil
         appendNextPageOfSessions()
@@ -77,14 +73,14 @@ public final class SessionBrowserPresenter {
 
     private func appendNextPageOfSessions() {
         var addedCount = 0
-        while addedCount < Tuning.windowSnapshotPageSize, consumedWindowCount < windowReferences.count {
-            let reference = windowReferences[consumedWindowCount]
+        while addedCount < Tuning.windowSnapshotPageSize, consumedWindowCount < windowReferencesNewestFirst.count {
+            let reference = windowReferencesNewestFirst[consumedWindowCount]
             consumedWindowCount += 1
             guard let window = try? store.readWindowSnapshot(at: reference) else { continue }
             for tabId in window.tabSnapshotIds {
                 guard let tab = try? store.readTabSnapshot(id: tabId),
                       let agentSession = tab.agentSession,
-                      seenDedupeKeys.insert(agentSession.dedupeKey).inserted
+                      dedupeKeysOfSessionsAlreadySeen.insert(agentSession.dedupeKey).inserted
                 else { continue }
                 loadedSessions.append(tab)
                 addedCount += 1
