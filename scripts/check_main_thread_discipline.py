@@ -7,6 +7,7 @@ TEST_COLLECTION_DIRECTORY = REPOSITORY_ROOT / "Tests" / "TestCollections"
 INSTRUCTION_PROTOCOL_FILE = REPOSITORY_ROOT / "Tests" / "Instruction" / "Instruction.swift"
 TERMINAL_SOURCE_DIRECTORY = REPOSITORY_ROOT / "Sources" / "Terminal"
 SWIFTTERM_SOURCE_DIRECTORY = REPOSITORY_ROOT / ".build" / "checkouts" / "SwiftTerm" / "Sources" / "SwiftTerm"
+RECORDED_DELEGATE_SURFACE_FILE = REPOSITORY_ROOT / "scripts" / "swiftterm-off-main-delegate-methods.txt"
 
 ISOLATED_RUN_REQUIREMENT = "@MainActor func run(in context: ExecutionContext) throws"
 
@@ -35,19 +36,38 @@ def violations_of_main_actor_test_collections():
     return offenders
 
 
-def delegate_methods_swiftterm_calls_off_the_main_thread():
+def recorded_delegate_methods():
+    return {
+        line.strip()
+        for line in RECORDED_DELEGATE_SURFACE_FILE.read_text().splitlines()
+        if line.strip()
+    }
+
+
+def delegate_methods_found_in_the_swiftterm_checkout():
     if not SWIFTTERM_SOURCE_DIRECTORY.is_dir():
-        print(
-            f"error: {SWIFTTERM_SOURCE_DIRECTORY} is missing — run a build first so the delegate surface "
-            "can be derived from SwiftTerm itself",
-            file=sys.stderr,
-        )
-        sys.exit(1)
+        return None
     names = set()
     for path in SWIFTTERM_SOURCE_DIRECTORY.rglob("*.swift"):
-        for match in re.finditer(r"nonisolated\s+(?:open|public)\s+func\s+(\w+)\s*\(\s*source:\s*Terminal\b", path.read_text()):
+        for match in re.finditer(
+            r"nonisolated\s+(?:open|public)\s+func\s+(\w+)\s*\(\s*source:\s*Terminal\b",
+            path.read_text(),
+        ):
             names.add(match.group(1))
     return names
+
+
+def violations_of_the_recorded_delegate_surface():
+    found = delegate_methods_found_in_the_swiftterm_checkout()
+    if found is None or found == recorded_delegate_methods():
+        return []
+    recorded = recorded_delegate_methods()
+    return [
+        f"{RECORDED_DELEGATE_SURFACE_FILE.relative_to(REPOSITORY_ROOT)} no longer matches SwiftTerm. "
+        f"Added in SwiftTerm: {sorted(found - recorded) or 'none'}. "
+        f"Gone from SwiftTerm: {sorted(recorded - found) or 'none'}. "
+        "Regenerate the file so the override check covers the current delegate surface."
+    ]
 
 
 def violations_of_nonisolated_delegate_overrides(watched_names):
@@ -72,7 +92,8 @@ def violations_of_nonisolated_delegate_overrides(watched_names):
 def main():
     offenders = violations_of_the_isolated_run_requirement()
     offenders += violations_of_main_actor_test_collections()
-    offenders += violations_of_nonisolated_delegate_overrides(delegate_methods_swiftterm_calls_off_the_main_thread())
+    offenders += violations_of_the_recorded_delegate_surface()
+    offenders += violations_of_nonisolated_delegate_overrides(recorded_delegate_methods())
     if offenders:
         for offender in offenders:
             print(f"error: {offender}", file=sys.stderr)
