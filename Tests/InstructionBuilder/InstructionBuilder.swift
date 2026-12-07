@@ -747,6 +747,22 @@ public func createProcessTerminalView() -> ActionInstruction {
     CreateProcessTerminalViewInstruction()
 }
 
+public func recordWhichThreadTheBellHandlerRunsOn() -> ActionInstruction {
+    RecordWhichThreadTheBellHandlerRunsOnInstruction()
+}
+
+public func startProcessEmittingBellInTerminalView() -> ActionInstruction {
+    StartProcessEmittingBellInTerminalViewInstruction()
+}
+
+public func waitForTheTerminalToParseTheBell() -> ActionInstruction {
+    WaitForTheTerminalToParseTheBellInstruction()
+}
+
+public func assertThatTheBellHandlerNeverRanOffTheMainThread() -> AssertionInstruction {
+    AssertBellHandlerNeverRanOffTheMainThreadInstruction()
+}
+
 public func startProcessInTerminalView(recordedByteCount: Int = 2) -> ActionInstruction {
     StartProcessInTerminalViewInstruction(recordedByteCount: recordedByteCount)
 }
