@@ -189,7 +189,7 @@ public final class ExecutionContext {
     private var settingsViewController: NSViewController?
     private var settingsWindow: NSWindow?
     private var processTerminalView: FeatherTerminalView?
-    private let bellHandlerThreadRecorder = BellHandlerThreadRecorder()
+    private let terminalCallbackThreadRecorder = TerminalCallbackThreadRecorder()
     private var processTreeTestView: FeatherTerminalView?
     private var processTreeTestChildPid: pid_t?
     private var testWindow: NSWindow?
@@ -1825,8 +1825,55 @@ public final class ExecutionContext {
         guard let view = processTerminalView else {
             throw ExecutionError("no process terminal view created")
         }
-        let recorder = bellHandlerThreadRecorder
-        view.onBell = { recorder.recordThatTheHandlerRan(onMainThread: Thread.isMainThread) }
+        let recorder = terminalCallbackThreadRecorder
+        view.onBell = { recorder.recordThatCallbackRan(named: "onBell", onMainThread: Thread.isMainThread) }
+    }
+
+    public func recordWhichThreadEveryTerminalCallbackRunsOn() throws {
+        guard let view = processTerminalView else {
+            throw ExecutionError("no process terminal view created")
+        }
+        let recorder = terminalCallbackThreadRecorder
+        view.onBell = { recorder.recordThatCallbackRan(named: "onBell", onMainThread: Thread.isMainThread) }
+        view.onNotify = { _ in
+            recorder.recordThatCallbackRan(named: "onNotify", onMainThread: Thread.isMainThread)
+        }
+        view.onSessionEndingCommandTyped = {
+            recorder.recordThatCallbackRan(named: "onSessionEndingCommandTyped", onMainThread: Thread.isMainThread)
+        }
+    }
+
+    public func startProcessEmittingMixedEscapeSequencesInTerminalView() throws {
+        guard let view = processTerminalView else {
+            throw ExecutionError("no process terminal view created")
+        }
+        view.startProcess(executable: "/bin/sh", args: ["-c", Self.mixedEscapeSequenceBattery])
+    }
+
+    private static let mixedEscapeSequenceBattery = [
+        #"printf '\033]0;Feather test\a'"#,
+        #"printf '\a'"#,
+        #"printf '\033]7;file://localhost/tmp\a'"#,
+        #"printf '\033]9;Build finished\a'"#,
+        #"printf '\033]777;notify;Build;finished\a'"#,
+        #"printf '\033[2 q'"#,
+        #"printf '\033[?1000h'"#,
+        #"printf '\033[31mred\033[0m'"#,
+        #"printf '\033[?1049h'"#,
+        #"printf '\a\a\a\a\a'"#,
+        #"printf '\033[?1049l'"#,
+        #"printf '\a'"#,
+        "sleep 5"
+    ].joined(separator: "; ")
+
+    public func assertNoTerminalCallbackRanOffTheMainThread() throws {
+        let offenders = terminalCallbackThreadRecorder.callbacksThatRanOffTheMainThread
+        guard offenders.isEmpty else {
+            throw ExecutionError(
+                "\(offenders.joined(separator: ", ")) ran on SwiftTerm's parse thread, "
+                + "where touching AppKit aborts the process"
+            )
+        }
     }
 
     public func startProcessEmittingBellInTerminalView() throws {
@@ -1848,7 +1895,7 @@ public final class ExecutionContext {
     }
 
     public func assertBellHandlerNeverRanOffTheMainThread() throws {
-        guard bellHandlerThreadRecorder.ranOnMainThread != false else {
+        guard !terminalCallbackThreadRecorder.callbacksThatRanOffTheMainThread.contains("onBell") else {
             throw ExecutionError(
                 "the bell handler ran on SwiftTerm's parse thread, where touching AppKit aborts the process"
             )
@@ -2457,21 +2504,21 @@ public final class ExecutionContext {
 }
 
 
-final class BellHandlerThreadRecorder: @unchecked Sendable {
+final class TerminalCallbackThreadRecorder: @unchecked Sendable {
     private let state = NSLock()
-    private var recordedMainThread: Bool?
+    private var offThreadCallbackNames: Set<String> = []
 
-    var ranOnMainThread: Bool? {
+    var callbacksThatRanOffTheMainThread: [String] {
         state.lock()
         defer { state.unlock() }
-        return recordedMainThread
+        return offThreadCallbackNames.sorted()
     }
 
-    func recordThatTheHandlerRan(onMainThread isMainThread: Bool) {
+    func recordThatCallbackRan(named name: String, onMainThread isMainThread: Bool) {
+        guard !isMainThread else { return }
         state.lock()
         defer { state.unlock() }
-        guard recordedMainThread == nil else { return }
-        recordedMainThread = isMainThread
+        offThreadCallbackNames.insert(name)
     }
 }
 

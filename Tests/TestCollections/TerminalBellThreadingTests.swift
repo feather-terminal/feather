@@ -18,4 +18,19 @@ struct TerminalBellThreadingTests {
             )
         )
     }
+
+    @Test
+    func noTerminalCallbackReachesFeatherOnTheParseThreadForAMixedEscapeSequenceStream() throws {
+        try run(
+            givenWhen(
+                createProcessTerminalView(),
+                recordWhichThreadEveryTerminalCallbackRunsOn(),
+                startProcessEmittingMixedEscapeSequencesInTerminalView(),
+                waitForTheTerminalToParseTheBell()
+            ),
+            then(
+                assertThatNoTerminalCallbackRanOffTheMainThread()
+            )
+        )
+    }
 }

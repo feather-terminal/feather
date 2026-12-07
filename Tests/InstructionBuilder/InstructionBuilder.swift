@@ -751,6 +751,18 @@ public func recordWhichThreadTheBellHandlerRunsOn() -> ActionInstruction {
     RecordWhichThreadTheBellHandlerRunsOnInstruction()
 }
 
+public func recordWhichThreadEveryTerminalCallbackRunsOn() -> ActionInstruction {
+    RecordWhichThreadEveryTerminalCallbackRunsOnInstruction()
+}
+
+public func startProcessEmittingMixedEscapeSequencesInTerminalView() -> ActionInstruction {
+    StartProcessEmittingMixedEscapeSequencesInTerminalViewInstruction()
+}
+
+public func assertThatNoTerminalCallbackRanOffTheMainThread() -> AssertionInstruction {
+    AssertNoTerminalCallbackRanOffTheMainThreadInstruction()
+}
+
 public func startProcessEmittingBellInTerminalView() -> ActionInstruction {
     StartProcessEmittingBellInTerminalViewInstruction()
 }

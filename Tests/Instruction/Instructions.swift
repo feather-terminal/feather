@@ -1547,6 +1547,30 @@ public struct RecordWhichThreadTheBellHandlerRunsOnInstruction: ActionInstructio
     }
 }
 
+public struct RecordWhichThreadEveryTerminalCallbackRunsOnInstruction: ActionInstruction {
+    public init() {}
+
+    public func run(in context: ExecutionContext) throws {
+        try context.recordWhichThreadEveryTerminalCallbackRunsOn()
+    }
+}
+
+public struct StartProcessEmittingMixedEscapeSequencesInTerminalViewInstruction: ActionInstruction {
+    public init() {}
+
+    public func run(in context: ExecutionContext) throws {
+        try context.startProcessEmittingMixedEscapeSequencesInTerminalView()
+    }
+}
+
+public struct AssertNoTerminalCallbackRanOffTheMainThreadInstruction: AssertionInstruction {
+    public init() {}
+
+    public func run(in context: ExecutionContext) throws {
+        try context.assertNoTerminalCallbackRanOffTheMainThread()
+    }
+}
+
 public struct StartProcessEmittingBellInTerminalViewInstruction: ActionInstruction {
     public init() {}
 
