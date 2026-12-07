@@ -2,10 +2,10 @@ import AppKit
 
 @MainActor
 public final class TerminalSearchBar: NSView, NSTextFieldDelegate {
-    public var onTermChanged: ((String) -> Void)?
-    public var onNext: (() -> Void)?
-    public var onPrevious: (() -> Void)?
-    public var onClose: (() -> Void)?
+    public var onTermChanged: (@MainActor (String) -> Void)?
+    public var onNext: (@MainActor () -> Void)?
+    public var onPrevious: (@MainActor () -> Void)?
+    public var onClose: (@MainActor () -> Void)?
 
     private let field = NSTextField()
     private let counter = NSTextField(labelWithString: "")

@@ -1,0 +1,15 @@
+id: terminal-callbacks-must-declare-main-actor
+language: Swift
+severity: error
+files:
+  - Sources/Terminal/**/*.swift
+message: >-
+  Terminal callbacks must be typed (@MainActor ...) -> Void. SwiftTerm invokes
+  its delegate methods on a dedicated parse thread, so a callback that does not
+  declare main-actor isolation can reach AppKit off the main thread and abort
+  the process. Declaring the isolation makes the compiler reject the inline
+  call and forces an explicit hop to the main thread.
+rule:
+  any:
+    - pattern: "public var $NAME: (() -> Void)?"
+    - pattern: "public var $NAME: (($ARGUMENT) -> Void)?"
