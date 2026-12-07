@@ -1,0 +1,15 @@
+id: no-preconcurrency
+language: Swift
+severity: error
+files:
+  - Sources/**/*.swift
+  - Tests/**/*.swift
+message: >-
+  @preconcurrency defers an isolation check from compile time to run time.
+  Every former use in this repository sat on our own Instruction protocol and
+  marked code that already needed main-actor isolation, so the annotation hid
+  the fix instead of applying it. Isolate the declaration properly, or declare
+  the member nonisolated and hop to the main thread explicitly.
+rule:
+  kind: attribute
+  regex: "^@preconcurrency$"

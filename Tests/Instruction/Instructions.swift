@@ -89,7 +89,7 @@ public struct TerminateAllTabsImmediatelyInstruction: ActionInstruction {
     }
 }
 
-public struct StartRealProcessTreeInstruction: ActionInstruction, @preconcurrency Instruction {
+public struct StartRealProcessTreeInstruction: ActionInstruction {
     public init() {}
     @MainActor
     public func run(in context: ExecutionContext) throws {
@@ -104,7 +104,7 @@ public struct AssertRealProcessTreeIsRunningInstruction: AssertionInstruction {
     }
 }
 
-public struct TerminateRealProcessTreeInstruction: ActionInstruction, @preconcurrency Instruction {
+public struct TerminateRealProcessTreeInstruction: ActionInstruction {
     public init() {}
     @MainActor
     public func run(in context: ExecutionContext) throws {
@@ -1311,7 +1311,7 @@ public struct AssertStandaloneTerminalViewHasNoActiveSelectionInstruction: Asser
     }
 }
 
-public struct CreateTerminalSearchSessionOnStandaloneTerminalViewInstruction: ActionInstruction, @preconcurrency Instruction {
+public struct CreateTerminalSearchSessionOnStandaloneTerminalViewInstruction: ActionInstruction {
     public init() {}
 
     @MainActor
@@ -1320,7 +1320,7 @@ public struct CreateTerminalSearchSessionOnStandaloneTerminalViewInstruction: Ac
     }
 }
 
-public struct ResumeTerminalSearchSessionWithTermInstruction: ActionInstruction, @preconcurrency Instruction {
+public struct ResumeTerminalSearchSessionWithTermInstruction: ActionInstruction {
     let term: String
 
     public init(term: String) {
@@ -1333,7 +1333,7 @@ public struct ResumeTerminalSearchSessionWithTermInstruction: ActionInstruction,
     }
 }
 
-public struct SearchLookForInstruction: ActionInstruction, @preconcurrency Instruction {
+public struct SearchLookForInstruction: ActionInstruction {
     let term: String
 
     public init(term: String) {
@@ -1346,7 +1346,7 @@ public struct SearchLookForInstruction: ActionInstruction, @preconcurrency Instr
     }
 }
 
-public struct SearchNextInstruction: ActionInstruction, @preconcurrency Instruction {
+public struct SearchNextInstruction: ActionInstruction {
     public init() {}
 
     @MainActor
@@ -1355,7 +1355,7 @@ public struct SearchNextInstruction: ActionInstruction, @preconcurrency Instruct
     }
 }
 
-public struct SearchPreviousInstruction: ActionInstruction, @preconcurrency Instruction {
+public struct SearchPreviousInstruction: ActionInstruction {
     public init() {}
 
     @MainActor
@@ -1364,7 +1364,7 @@ public struct SearchPreviousInstruction: ActionInstruction, @preconcurrency Inst
     }
 }
 
-public struct SearchEndInstruction: ActionInstruction, @preconcurrency Instruction {
+public struct SearchEndInstruction: ActionInstruction {
     public init() {}
 
     @MainActor
@@ -1373,7 +1373,7 @@ public struct SearchEndInstruction: ActionInstruction, @preconcurrency Instructi
     }
 }
 
-public struct AssertSearchSummaryInstruction: AssertionInstruction, @preconcurrency Instruction {
+public struct AssertSearchSummaryInstruction: AssertionInstruction {
     let expectedIndex: Int
     let expectedTotal: Int
 
@@ -1388,7 +1388,7 @@ public struct AssertSearchSummaryInstruction: AssertionInstruction, @preconcurre
     }
 }
 
-public struct AssertStandaloneTerminalViewSelectionEqualsInstruction: AssertionInstruction, @preconcurrency Instruction {
+public struct AssertStandaloneTerminalViewSelectionEqualsInstruction: AssertionInstruction {
     let expectedText: String
 
     public init(text: String) {
@@ -1536,6 +1536,62 @@ public struct CreateProcessTerminalViewInstruction: ActionInstruction {
 
     public func run(in context: ExecutionContext) throws {
         context.createProcessTerminalView()
+    }
+}
+
+public struct RecordWhichThreadTheBellHandlerRunsOnInstruction: ActionInstruction {
+    public init() {}
+
+    public func run(in context: ExecutionContext) throws {
+        try context.recordWhichThreadTheBellHandlerRunsOn()
+    }
+}
+
+public struct RecordWhichThreadEveryTerminalCallbackRunsOnInstruction: ActionInstruction {
+    public init() {}
+
+    public func run(in context: ExecutionContext) throws {
+        try context.recordWhichThreadEveryTerminalCallbackRunsOn()
+    }
+}
+
+public struct StartProcessEmittingMixedEscapeSequencesInTerminalViewInstruction: ActionInstruction {
+    public init() {}
+
+    public func run(in context: ExecutionContext) throws {
+        try context.startProcessEmittingMixedEscapeSequencesInTerminalView()
+    }
+}
+
+public struct AssertNoTerminalCallbackRanOffTheMainThreadInstruction: AssertionInstruction {
+    public init() {}
+
+    public func run(in context: ExecutionContext) throws {
+        try context.assertNoTerminalCallbackRanOffTheMainThread()
+    }
+}
+
+public struct StartProcessEmittingBellInTerminalViewInstruction: ActionInstruction {
+    public init() {}
+
+    public func run(in context: ExecutionContext) throws {
+        try context.startProcessEmittingBellInTerminalView()
+    }
+}
+
+public struct WaitForTheTerminalToParseTheBellInstruction: ActionInstruction {
+    public init() {}
+
+    public func run(in context: ExecutionContext) throws {
+        try context.waitForTheTerminalToParseTheBell()
+    }
+}
+
+public struct AssertBellHandlerNeverRanOffTheMainThreadInstruction: AssertionInstruction {
+    public init() {}
+
+    public func run(in context: ExecutionContext) throws {
+        try context.assertBellHandlerNeverRanOffTheMainThread()
     }
 }
 

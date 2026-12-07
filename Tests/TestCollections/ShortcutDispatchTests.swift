@@ -3,6 +3,7 @@ import InstructionRunner
 import InstructionBuilder
 
 @Suite(.serialized)
+@MainActor
 struct ShortcutDispatchTests {
     @Test
     func aShortcutActionDispatchedTwiceForOneKeyPressRunsOnce() throws {

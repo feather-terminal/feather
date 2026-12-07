@@ -3,6 +3,7 @@ import Testing
 import InstructionRunner
 import InstructionBuilder
 
+@MainActor
 struct ClaudeSessionTests {
     private static let shellProcessIdentifier: Int32 = 900
     private static let claudeProcessIdentifier: Int32 = 901

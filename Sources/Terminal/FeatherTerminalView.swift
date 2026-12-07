@@ -16,9 +16,9 @@ enum ShiftReturn {
 }
 
 public final class FeatherTerminalView: LocalProcessTerminalView {
-    public var onBell: (() -> Void)?
-    public var onNotify: ((String) -> Void)?
-    public var onSessionEndingCommandTyped: (() -> Void)?
+    public var onBell: (@MainActor () -> Void)?
+    public var onNotify: (@MainActor (String) -> Void)?
+    public var onSessionEndingCommandTyped: (@MainActor () -> Void)?
     public private(set) var lastInputAt: Date?
 
     private let lastOutputTimestampWrittenOnTheParseThread = OSAllocatedUnfairLock<Date?>(initialState: nil)
@@ -82,9 +82,13 @@ public final class FeatherTerminalView: LocalProcessTerminalView {
         return screen.rows.first { $0.absoluteRow == screen.cursorRow }?.text
     }
 
-    public override func bell(source: Terminal) {
-        onBell?()
+    public override nonisolated func bell(source: Terminal) {
+        deliverBellOnTheMainThreadBecauseSwiftTermParsesOnADedicatedThread()
         super.bell(source: source)
+    }
+
+    private nonisolated func deliverBellOnTheMainThreadBecauseSwiftTermParsesOnADedicatedThread() {
+        DispatchQueue.main.async { MainActor.assumeIsolated { self.onBell?() } }
     }
 
     public func terminateProcessTree() {

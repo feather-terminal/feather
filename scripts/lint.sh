@@ -19,3 +19,4 @@ if ! command -v swiftlint >/dev/null 2>&1; then
 fi
 swiftlint lint --quiet
 python3 scripts/check_test_collection_independence.py
+python3 scripts/check_main_thread_discipline.py

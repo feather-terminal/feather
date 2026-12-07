@@ -2,6 +2,7 @@ import Testing
 import InstructionRunner
 import InstructionBuilder
 
+@MainActor
 struct ProcessTerminationTests {
     @Test
     func anEmergencyShutdownTerminatesEveryOpenTabWithoutAskingForConfirmation() throws {

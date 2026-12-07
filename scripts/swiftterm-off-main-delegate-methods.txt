@@ -1,0 +1,17 @@
+bell
+bufferActivated
+cellSizeInPixels
+cursorStyleChanged
+hideCursor
+isProcessTrusted
+mouseModeChanged
+mousePointerShapeChanged
+selectionChanged
+send
+setTerminalIconTitle
+setTerminalTitle
+showCursor
+sizeChanged
+supportsMousePointerShape
+terminalControlBytesForPaste
+windowCommand
