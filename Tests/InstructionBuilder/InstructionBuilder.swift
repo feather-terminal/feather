@@ -747,8 +747,8 @@ public func createProcessTerminalView() -> ActionInstruction {
     CreateProcessTerminalViewInstruction()
 }
 
-public func startProcessInTerminalView() -> ActionInstruction {
-    StartProcessInTerminalViewInstruction()
+public func startProcessInTerminalView(recordedByteCount: Int = 2) -> ActionInstruction {
+    StartProcessInTerminalViewInstruction(recordedByteCount: recordedByteCount)
 }
 
 public func waitForProcessReadiness() -> ActionInstruction {
@@ -759,8 +759,28 @@ public func sendShiftReturnToProcess() -> ActionInstruction {
     SendShiftReturnToProcessInstruction()
 }
 
+public func pressOptionBackspaceInProcessTerminalView() -> ActionInstruction {
+    PressOptionBackspaceInProcessTerminalViewInstruction()
+}
+
+public func pressOptionReturnInProcessTerminalView() -> ActionInstruction {
+    PressOptionReturnInProcessTerminalViewInstruction()
+}
+
+public func pressOptionLetterInProcessTerminalView() -> ActionInstruction {
+    PressOptionLetterInProcessTerminalViewInstruction()
+}
+
+public func pressControlLetterInProcessTerminalView() -> ActionInstruction {
+    PressControlLetterInProcessTerminalViewInstruction()
+}
+
 public func assertThatProcessReceivedBytes(_ bytes: [Int]) -> AssertionInstruction {
     AssertProcessReceivedBytesInstruction(expectedBytes: bytes.map(UInt8.init))
+}
+
+public func assertThatTerminalViewLeavesOptionToTheKeyboardLayoutExceptOnKeysThatComposeNothing() -> AssertionInstruction {
+    AssertTerminalViewOptionKeyConfigurationInstruction()
 }
 
 public func assertThatTerminalEnvironmentVariablesCorrect() -> AssertionInstruction {

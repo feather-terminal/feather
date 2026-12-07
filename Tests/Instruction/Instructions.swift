@@ -1540,10 +1540,14 @@ public struct CreateProcessTerminalViewInstruction: ActionInstruction {
 }
 
 public struct StartProcessInTerminalViewInstruction: ActionInstruction {
-    public init() {}
+    let recordedByteCount: Int
+
+    public init(recordedByteCount: Int) {
+        self.recordedByteCount = recordedByteCount
+    }
 
     public func run(in context: ExecutionContext) throws {
-        try context.startProcessInTerminalView()
+        try context.startProcessInTerminalView(recordedByteCount: recordedByteCount)
     }
 }
 
@@ -1563,6 +1567,38 @@ public struct SendShiftReturnToProcessInstruction: ActionInstruction {
     }
 }
 
+public struct PressOptionBackspaceInProcessTerminalViewInstruction: ActionInstruction {
+    public init() {}
+
+    public func run(in context: ExecutionContext) throws {
+        try context.pressOptionBackspaceInProcessTerminalView()
+    }
+}
+
+public struct PressOptionReturnInProcessTerminalViewInstruction: ActionInstruction {
+    public init() {}
+
+    public func run(in context: ExecutionContext) throws {
+        try context.pressOptionReturnInProcessTerminalView()
+    }
+}
+
+public struct PressOptionLetterInProcessTerminalViewInstruction: ActionInstruction {
+    public init() {}
+
+    public func run(in context: ExecutionContext) throws {
+        try context.pressOptionLetterInProcessTerminalView()
+    }
+}
+
+public struct PressControlLetterInProcessTerminalViewInstruction: ActionInstruction {
+    public init() {}
+
+    public func run(in context: ExecutionContext) throws {
+        try context.pressControlLetterInProcessTerminalView()
+    }
+}
+
 public struct AssertProcessReceivedBytesInstruction: AssertionInstruction {
     let expectedBytes: [UInt8]
 
@@ -1572,6 +1608,14 @@ public struct AssertProcessReceivedBytesInstruction: AssertionInstruction {
 
     public func run(in context: ExecutionContext) throws {
         try context.assertProcessReceivedBytes(expectedBytes)
+    }
+}
+
+public struct AssertTerminalViewOptionKeyConfigurationInstruction: AssertionInstruction {
+    public init() {}
+
+    public func run(in context: ExecutionContext) throws {
+        try context.assertTerminalViewLeavesOptionToTheKeyboardLayoutExceptOnKeysThatComposeNothing()
     }
 }
 

@@ -24,17 +24,22 @@ private struct ReceivedInputHelper {
     private let directory: URL
     private let readyPath: String
     private let outputPath: String
+    private let recordedByteCount: Int
 
-    init() throws {
+    init(recordedByteCount: Int) throws {
         directory = URL(fileURLWithPath: NSTemporaryDirectory())
-            .appendingPathComponent("feather-shift-return-\(UUID().uuidString)")
+            .appendingPathComponent("feather-terminal-input-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         readyPath = directory.appendingPathComponent("ready").path
         outputPath = directory.appendingPathComponent("input").path
+        self.recordedByteCount = recordedByteCount
     }
 
+    private static let putThePseudoTerminalInRawModeSoEveryByteArrivesUnchanged = "stty raw -echo"
+
     var recordingCommand: String {
-        "touch '\(readyPath)'; head -c 2 > '\(outputPath)'"
+        "\(Self.putThePseudoTerminalInRawModeSoEveryByteArrivesUnchanged); "
+            + "touch '\(readyPath)'; head -c \(recordedByteCount) > '\(outputPath)'"
     }
 
     func waitUntilReady() throws {
@@ -42,7 +47,7 @@ private struct ReceivedInputHelper {
     }
 
     func bytes() throws -> [UInt8] {
-        try waitForFile(atPath: outputPath, minimumSize: 2)
+        try waitForFile(atPath: outputPath, minimumSize: recordedByteCount)
         return [UInt8](try Data(contentsOf: URL(fileURLWithPath: outputPath)))
     }
 
@@ -1783,12 +1788,12 @@ public final class ExecutionContext {
         processTerminalView = FeatherTerminalView(frame: NSRect(x: 0, y: 0, width: 400, height: 200))
     }
 
-    public func startProcessInTerminalView() throws {
+    public func startProcessInTerminalView(recordedByteCount: Int) throws {
         guard let view = processTerminalView else {
             throw ExecutionError("no process terminal view created")
         }
         do {
-            receivedInputHelper = try ReceivedInputHelper()
+            receivedInputHelper = try ReceivedInputHelper(recordedByteCount: recordedByteCount)
             guard let helper = receivedInputHelper else {
                 throw ExecutionError("failed to create received input helper")
             }
@@ -1824,6 +1829,68 @@ public final class ExecutionContext {
         _ = view.sendShiftReturn(for: event)
     }
 
+    public func pressOptionBackspaceInProcessTerminalView() throws {
+        try pressInProcessTerminalView(
+            modifierFlags: .option,
+            characters: "\u{7f}",
+            charactersIgnoringModifiers: "\u{7f}",
+            keyCode: UInt16(kVK_Delete)
+        )
+    }
+
+    public func pressOptionReturnInProcessTerminalView() throws {
+        try pressInProcessTerminalView(
+            modifierFlags: .option,
+            characters: "\r",
+            charactersIgnoringModifiers: "\r",
+            keyCode: UInt16(kVK_Return)
+        )
+    }
+
+    private static let characterTheUnitedStatesLayoutComposesForOptionQ = "\u{153}"
+
+    public func pressOptionLetterInProcessTerminalView() throws {
+        try pressInProcessTerminalView(
+            modifierFlags: .option,
+            characters: Self.characterTheUnitedStatesLayoutComposesForOptionQ,
+            charactersIgnoringModifiers: "q",
+            keyCode: UInt16(kVK_ANSI_Q)
+        )
+    }
+
+    public func pressControlLetterInProcessTerminalView() throws {
+        try pressInProcessTerminalView(
+            modifierFlags: .control,
+            characters: "\u{01}",
+            charactersIgnoringModifiers: "a",
+            keyCode: UInt16(kVK_ANSI_A)
+        )
+    }
+
+    private func pressInProcessTerminalView(
+        modifierFlags: NSEvent.ModifierFlags,
+        characters: String,
+        charactersIgnoringModifiers: String,
+        keyCode: UInt16
+    ) throws {
+        guard let view = processTerminalView else {
+            throw ExecutionError("no process terminal view created")
+        }
+        let event = NSEvent.keyEvent(
+            with: .keyDown,
+            location: .zero,
+            modifierFlags: modifierFlags,
+            timestamp: 0,
+            windowNumber: 0,
+            context: nil,
+            characters: characters,
+            charactersIgnoringModifiers: charactersIgnoringModifiers,
+            isARepeat: false,
+            keyCode: keyCode
+        )!
+        view.keyDown(with: event)
+    }
+
     public func assertProcessReceivedBytes(_ expectedBytes: [UInt8]) throws {
         guard let helper = receivedInputHelper else {
             throw ExecutionError("no received input helper created")
@@ -1831,6 +1898,18 @@ public final class ExecutionContext {
         let receivedBytes = try helper.bytes()
         guard receivedBytes == expectedBytes else {
             throw ExecutionError("expected process to receive \(expectedBytes) but got \(receivedBytes)")
+        }
+    }
+
+    public func assertTerminalViewLeavesOptionToTheKeyboardLayoutExceptOnKeysThatComposeNothing() throws {
+        guard let view = standaloneTerminalView else {
+            throw ExecutionError("no standalone terminal view created")
+        }
+        guard view.optionAsMetaKey == false else {
+            throw ExecutionError("expected option to be left to the keyboard layout for composable characters")
+        }
+        guard view.optionAsMetaKeyForFunctionalKeys else {
+            throw ExecutionError("expected option to stay meta on keys the layout composes nothing for")
         }
     }
 
