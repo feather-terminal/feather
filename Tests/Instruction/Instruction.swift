@@ -1,7 +1,7 @@
 import Execution
 
 public protocol Instruction {
-    func run(in context: ExecutionContext) throws
+    @MainActor func run(in context: ExecutionContext) throws
 }
 
 public protocol ActionInstruction: Instruction {}

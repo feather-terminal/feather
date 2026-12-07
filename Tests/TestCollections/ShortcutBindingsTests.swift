@@ -3,6 +3,7 @@ import InstructionRunner
 import InstructionBuilder
 
 @Suite(.serialized)
+@MainActor
 struct ShortcutBindingsTests {
     @Test
     func anActionNeverConfiguredReportsItsDefaultBinding() throws {

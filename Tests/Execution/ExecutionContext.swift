@@ -167,6 +167,21 @@ public final class ExecutionContext {
     private var currentTerminalSearchSession: TerminalSearch?
     private var lastTerminalSearchResult: TerminalSearchSummary?
     private var sidebarViewController: SidebarViewController?
+    private let workspaceSidebarViewController = SidebarViewController()
+    private lazy var workspaceSidebarWindow: NSWindow = {
+        let window = NSWindow(
+            contentRect: NSRect(x: 0, y: 0, width: 250, height: 400),
+            styleMask: [.titled],
+            backing: .buffered,
+            defer: false
+        )
+        window.contentViewController = workspaceSidebarViewController
+        return window
+    }()
+    private lazy var workspaceSidebarTableView: NSTableView = {
+        _ = workspaceSidebarWindow
+        return firstTableView(under: workspaceSidebarViewController.view) ?? NSTableView()
+    }()
     private var sidebarTableView: NSTableView?
     private var sidebarRowMovedCapture: (from: Int, to: Int)?
     private var lastSidebarDraggingInfo: NSDraggingInfo?
@@ -246,8 +261,25 @@ public final class ExecutionContext {
             clock: clock
         )
         workspace.isApplicationFocused = { [weak self] in self?.isApplicationFocused ?? false }
-        workspace.onSidebarChanged = { [weak self] rows in self?.sidebarRows = rows }
+        workspace.onSidebarChanged = { [weak self] rows in
+            self?.sidebarRows = rows
+            self?.renderRowsInTheRealSidebarSoAppKitEnforcesTheMainThread(rows)
+        }
         workspace.start()
+    }
+
+    private func renderRowsInTheRealSidebarSoAppKitEnforcesTheMainThread(_ rows: [SidebarRowState]) {
+        workspaceSidebarViewController.render(rows)
+        realizeSidebarRowViewsSoTheAutoLayoutEngineIsLive(rowCount: rows.count)
+    }
+
+    private func realizeSidebarRowViewsSoTheAutoLayoutEngineIsLive(rowCount: Int) {
+        let tableView = workspaceSidebarTableView
+        for row in 0..<rowCount {
+            _ = tableView.rowView(atRow: row, makeIfNecessary: true)
+            _ = tableView.view(atColumn: 0, row: row, makeIfNecessary: true)
+        }
+        tableView.layoutSubtreeIfNeeded()
     }
 
     public func openTab() {
@@ -2441,4 +2473,13 @@ final class BellHandlerThreadRecorder: @unchecked Sendable {
         guard recordedMainThread == nil else { return }
         recordedMainThread = isMainThread
     }
+}
+
+
+func firstTableView(under view: NSView) -> NSTableView? {
+    if let tableView = view as? NSTableView { return tableView }
+    for subview in view.subviews {
+        if let found = firstTableView(under: subview) { return found }
+    }
+    return nil
 }

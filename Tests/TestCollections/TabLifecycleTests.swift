@@ -2,6 +2,7 @@ import Testing
 import InstructionRunner
 import InstructionBuilder
 
+@MainActor
 struct TabLifecycleTests {
     @Test
     func openingASecondTabSelectsItAndStartsItInTheFirstTabsDirectory() throws {

@@ -2,6 +2,7 @@ import Testing
 import InstructionRunner
 import InstructionBuilder
 
+@MainActor
 struct SnapshotTests {
     @Test
     func closingATabWritesAWindowSnapshotCoveringEveryTabIncludingTheClosingOne() throws {

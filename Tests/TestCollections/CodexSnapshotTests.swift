@@ -3,6 +3,7 @@ import Testing
 import InstructionRunner
 import InstructionBuilder
 
+@MainActor
 struct CodexSnapshotTests {
     private static let sessionId = "874c2fd1-6528-4160-8452-d655ecd863cc"
     private static let workingDirectory = "/Users/tester/projects/feather"

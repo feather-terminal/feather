@@ -3,6 +3,7 @@ import Testing
 import InstructionRunner
 import InstructionBuilder
 
+@MainActor
 struct CodexSessionTests {
     private static let shellProcessIdentifier: Int32 = 800
     private static let codexProcessIdentifier: Int32 = 801
