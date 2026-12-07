@@ -174,6 +174,7 @@ public final class ExecutionContext {
     private var settingsViewController: NSViewController?
     private var settingsWindow: NSWindow?
     private var processTerminalView: FeatherTerminalView?
+    private let bellHandlerThreadRecorder = BellHandlerThreadRecorder()
     private var processTreeTestView: FeatherTerminalView?
     private var processTreeTestChildPid: pid_t?
     private var testWindow: NSWindow?
@@ -1788,6 +1789,40 @@ public final class ExecutionContext {
         processTerminalView = FeatherTerminalView(frame: NSRect(x: 0, y: 0, width: 400, height: 200))
     }
 
+    public func recordWhichThreadTheBellHandlerRunsOn() throws {
+        guard let view = processTerminalView else {
+            throw ExecutionError("no process terminal view created")
+        }
+        let recorder = bellHandlerThreadRecorder
+        view.onBell = { recorder.recordThatTheHandlerRan(onMainThread: Thread.isMainThread) }
+    }
+
+    public func startProcessEmittingBellInTerminalView() throws {
+        guard let view = processTerminalView else {
+            throw ExecutionError("no process terminal view created")
+        }
+        view.startProcess(executable: "/bin/sh", args: ["-c", #"printf '\a'; sleep 5"#])
+    }
+
+    public func waitForTheTerminalToParseTheBell() throws {
+        guard let view = processTerminalView else {
+            throw ExecutionError("no process terminal view created")
+        }
+        for _ in 0..<400 {
+            if view.lastOutputAt != nil { return }
+            Thread.sleep(forTimeInterval: 0.025)
+        }
+        throw ExecutionError("the terminal never parsed any process output")
+    }
+
+    public func assertBellHandlerNeverRanOffTheMainThread() throws {
+        guard bellHandlerThreadRecorder.ranOnMainThread != false else {
+            throw ExecutionError(
+                "the bell handler ran on SwiftTerm's parse thread, where touching AppKit aborts the process"
+            )
+        }
+    }
+
     public func startProcessInTerminalView(recordedByteCount: Int) throws {
         guard let view = processTerminalView else {
             throw ExecutionError("no process terminal view created")
@@ -2386,5 +2421,24 @@ public final class ExecutionContext {
         guard resolvedAction == nil else {
             throw ExecutionError("expected menu item without shortcut identifier to resolve to no action but got \(String(describing: resolvedAction))")
         }
+    }
+}
+
+
+final class BellHandlerThreadRecorder: @unchecked Sendable {
+    private let state = NSLock()
+    private var recordedMainThread: Bool?
+
+    var ranOnMainThread: Bool? {
+        state.lock()
+        defer { state.unlock() }
+        return recordedMainThread
+    }
+
+    func recordThatTheHandlerRan(onMainThread isMainThread: Bool) {
+        state.lock()
+        defer { state.unlock() }
+        guard recordedMainThread == nil else { return }
+        recordedMainThread = isMainThread
     }
 }
