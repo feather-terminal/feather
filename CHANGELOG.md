@@ -6,6 +6,16 @@ All notable changes to Feather are documented here. Format follows
 
 ## [Unreleased]
 
+## [0.5.1]
+
+### Fixed
+
+- Feather could crash with an abort trap minutes into a session, most visibly after restoring
+  tabs. A terminal bell from an unfocused tab was handled on the thread SwiftTerm parses process
+  output on, which reached AppKit off the main thread and corrupted the Auto Layout engine.
+- Option is kept as Meta on the keys no keyboard layout composes, so those shortcuts reach the
+  shell instead of inserting a composed character.
+
 ## [0.5.0]
 
 ### Added
