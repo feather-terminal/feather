@@ -14,7 +14,7 @@ struct ShiftReturnTests {
                 sendShiftReturnToProcess()
             ),
             then(
-                assertThatProcessReceivedBytes([0x1b, 0x0a])
+                assertThatProcessReceivedBytes([0x1b, 0x0d])
             )
         )
     }

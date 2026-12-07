@@ -29,12 +29,19 @@ public final class FeatherTerminalView: LocalProcessTerminalView {
 
     public override init(frame: CGRect) {
         super.init(frame: frame)
+        keepOptionForKeyboardLayoutCompositionButMetaOnKeysThatComposeNothing()
         recordWhenProcessOutputArrives()
     }
 
     public required init?(coder: NSCoder) {
         super.init(coder: coder)
+        keepOptionForKeyboardLayoutCompositionButMetaOnKeysThatComposeNothing()
         recordWhenProcessOutputArrives()
+    }
+
+    private func keepOptionForKeyboardLayoutCompositionButMetaOnKeysThatComposeNothing() {
+        optionAsMetaKey = false
+        optionAsMetaKeyForFunctionalKeys = true
     }
 
     private func recordWhenProcessOutputArrives() {

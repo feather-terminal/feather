@@ -108,17 +108,12 @@ final class LiveTerminalSessionFactory: TerminalSessionFactory {
         terminalView.nativeForegroundColor = Theme.terminalForeground
         terminalView.nativeBackgroundColor = Theme.terminalBackground
         terminalView.caretColor = Theme.caret
-        Self.letMacOSComposeDeadKeysInsteadOfSendingOptionAsMeta(terminalView)
         terminalView.changeScrollback(Tuning.scrollbackLines)
         let observation = Self.observeNotificationSequencesOnTheCallersMainThread(terminalView)
         return LiveTerminalSession(
             featherTerminalView: terminalView,
             notificationSequenceObservation: observation
         )
-    }
-
-    private static func letMacOSComposeDeadKeysInsteadOfSendingOptionAsMeta(_ terminalView: FeatherTerminalView) {
-        terminalView.optionAsMetaKey = false
     }
 
     private static func observeNotificationSequencesOnTheCallersMainThread(
