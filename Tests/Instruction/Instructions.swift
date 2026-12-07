@@ -1539,6 +1539,38 @@ public struct CreateProcessTerminalViewInstruction: ActionInstruction {
     }
 }
 
+public struct RecordWhichThreadTheBellHandlerRunsOnInstruction: ActionInstruction {
+    public init() {}
+
+    public func run(in context: ExecutionContext) throws {
+        try context.recordWhichThreadTheBellHandlerRunsOn()
+    }
+}
+
+public struct StartProcessEmittingBellInTerminalViewInstruction: ActionInstruction {
+    public init() {}
+
+    public func run(in context: ExecutionContext) throws {
+        try context.startProcessEmittingBellInTerminalView()
+    }
+}
+
+public struct WaitForTheTerminalToParseTheBellInstruction: ActionInstruction {
+    public init() {}
+
+    public func run(in context: ExecutionContext) throws {
+        try context.waitForTheTerminalToParseTheBell()
+    }
+}
+
+public struct AssertBellHandlerNeverRanOffTheMainThreadInstruction: AssertionInstruction {
+    public init() {}
+
+    public func run(in context: ExecutionContext) throws {
+        try context.assertBellHandlerNeverRanOffTheMainThread()
+    }
+}
+
 public struct StartProcessInTerminalViewInstruction: ActionInstruction {
     let recordedByteCount: Int
 
