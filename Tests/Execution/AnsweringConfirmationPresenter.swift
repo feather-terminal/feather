@@ -30,6 +30,10 @@ final class AnsweringConfirmationPresenter: ConfirmationPresenting, FailurePrese
         failures.append(Prompt(message: message, detail: detail))
     }
 
+    var pendingConfirmationCount: Int {
+        pendingConfirmations.count
+    }
+
     func answerOldestPendingConfirmation(accept: Bool) throws {
         guard !pendingConfirmations.isEmpty else {
             throw ExecutionError("no confirmation is currently open to answer")

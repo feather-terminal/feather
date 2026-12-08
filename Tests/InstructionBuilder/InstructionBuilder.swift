@@ -170,6 +170,10 @@ public func triggerTabNotifyAtIndex(_ index: Int, message: String) -> ActionInst
     TriggerTabNotifyInstruction(index: index, message: message)
 }
 
+public func focusApplication() -> ActionInstruction {
+    SetApplicationFocusedInstruction(focused: true)
+}
+
 public func unfocusApplication() -> ActionInstruction {
     SetApplicationFocusedInstruction(focused: false)
 }

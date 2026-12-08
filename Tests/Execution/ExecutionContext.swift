@@ -282,6 +282,49 @@ public final class ExecutionContext {
         tableView.layoutSubtreeIfNeeded()
     }
 
+    public struct FuzzObservableState: Hashable, Sendable {
+        public let tabCount: Int
+        public let activeIndex: Int
+        public let isApplicationFocused: Bool
+        public let pendingConfirmationCount: Int
+        public let postedNotificationCount: Int
+        public let flaggedTabCount: Int
+    }
+
+    public var fuzzObservableState: FuzzObservableState {
+        let rows = workspace.sidebarRows
+        return FuzzObservableState(
+            tabCount: rows.count,
+            activeIndex: rows.firstIndex(where: \.isSelected) ?? -1,
+            isApplicationFocused: isApplicationFocused,
+            pendingConfirmationCount: confirmationPresenter.pendingConfirmationCount,
+            postedNotificationCount: recordingNotifier.postedNotifications.count,
+            flaggedTabCount: rows.filter(\.needsAttention).count
+        )
+    }
+
+    public func focusApplication() {
+        setApplicationFocused(true)
+    }
+
+    public func checkWorkspaceInvariants() throws {
+        let currentRows = workspace.sidebarRows
+        guard sidebarRows == currentRows else {
+            throw ExecutionError(
+                "the sidebar was last rendered with \(sidebarRows.map(\.title)) "
+                + "but the workspace now holds \(currentRows.map(\.title))"
+            )
+        }
+        let selectedRowCount = currentRows.filter(\.isSelected).count
+        guard selectedRowCount == (currentRows.isEmpty ? 0 : 1) else {
+            throw ExecutionError("\(selectedRowCount) sidebar rows are selected across \(currentRows.count) tabs")
+        }
+        let distinctTabIdentifiers = Set(currentRows.map(\.tabId))
+        guard distinctTabIdentifiers.count == currentRows.count else {
+            throw ExecutionError("the sidebar lists the same tab more than once")
+        }
+    }
+
     public func openTab() {
         workspace.openTab()
         if let tab = workspace.tabs.last, let session = tab.session as? FakeTerminalSession {
