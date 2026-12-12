@@ -4,6 +4,7 @@ import Tuning
 import TabModel
 import TabController
 
+@MainActor
 public final class AttentionMonitor {
     private let tabController: TabController
     private let clock: Clock

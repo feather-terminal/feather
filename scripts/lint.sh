@@ -20,3 +20,4 @@ fi
 swiftlint lint --quiet
 python3 scripts/check_test_collection_independence.py
 python3 scripts/check_main_thread_discipline.py
+python3 scripts/check_strict_concurrency.py

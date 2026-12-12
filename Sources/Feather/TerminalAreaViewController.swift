@@ -23,7 +23,7 @@ final class TerminalAreaViewController: NSViewController {
         super.viewDidLayout()
         resizeTimer?.invalidate()
         resizeTimer = Timer.scheduledTimer(withTimeInterval: Theme.resizeSettleDelay, repeats: false) { [weak self] _ in
-            self?.applyTerminalFrame()
+            MainActor.assumeIsolated { self?.applyTerminalFrame() }
         }
     }
 
@@ -45,8 +45,10 @@ final class TerminalAreaViewController: NSViewController {
 
     func focusTerminal() {
         RunLoop.main.perform(inModes: [.default]) { [weak self] in
-            guard let self, let terminalView = shownTerminalView else { return }
-            view.window?.makeFirstResponder(terminalView)
+            MainActor.assumeIsolated {
+                guard let self, let terminalView = self.shownTerminalView else { return }
+                self.view.window?.makeFirstResponder(terminalView)
+            }
         }
     }
 

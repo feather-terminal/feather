@@ -1,18 +1,18 @@
 import Foundation
-import Runtime
 import Tuning
 
-public final class SnapshotCollector {
-    private let store: SnapshotStoring
-    private let clock: Clock
+public final class SnapshotCollector: Sendable {
+    private let store: any SnapshotStoring
 
-    public init(store: SnapshotStoring, clock: Clock) {
+    public init(store: any SnapshotStoring) {
         self.store = store
-        self.clock = clock
     }
 
-    public func collect() {
-        let expiryDate = clock.now().addingTimeInterval(-Tuning.snapshotRetention)
+    public static func expiryDate(forSnapshotsAt now: Date) -> Date {
+        now.addingTimeInterval(-Tuning.snapshotRetention)
+    }
+
+    public func collect(removingSnapshotsCreatedBefore expiryDate: Date) {
 
         let survivingWindowSnapshots = store.listWindowSnapshots().filter { reference in
             guard reference.createdAt < expiryDate else { return true }

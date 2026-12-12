@@ -3,6 +3,7 @@ import AppKit
 final class FakeDraggingInfo: NSObject, NSDraggingInfo {
     let draggingPasteboard: NSPasteboard
 
+    @MainActor
     init(pasteboard: NSPasteboard) {
         self.draggingPasteboard = pasteboard
     }

@@ -1,6 +1,6 @@
 import AppKit
 
-public struct KeyModifiers: OptionSet, Equatable {
+public struct KeyModifiers: OptionSet, Equatable, Sendable {
     public let rawValue: Int
     public init(rawValue: Int) { self.rawValue = rawValue }
 

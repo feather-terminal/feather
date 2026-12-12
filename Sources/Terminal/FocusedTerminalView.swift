@@ -1,5 +1,6 @@
 import AppKit
 
+@MainActor
 public enum FocusedTerminalView {
     public static func inside(_ window: NSWindow?) -> FeatherTerminalView? {
         guard let window else { return nil }
