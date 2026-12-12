@@ -170,6 +170,10 @@ public func triggerTabNotifyAtIndex(_ index: Int, message: String) -> ActionInst
     TriggerTabNotifyInstruction(index: index, message: message)
 }
 
+public func focusApplication() -> ActionInstruction {
+    SetApplicationFocusedInstruction(focused: true)
+}
+
 public func unfocusApplication() -> ActionInstruction {
     SetApplicationFocusedInstruction(focused: false)
 }
@@ -745,6 +749,22 @@ public func assertThatSettingsResetButtonIsHitTestable() -> AssertionInstruction
 
 public func createProcessTerminalView() -> ActionInstruction {
     CreateProcessTerminalViewInstruction()
+}
+
+public func startApplicationWithRealTerminalPipelines() -> ActionInstruction {
+    StartApplicationWithRealTerminalPipelinesInstruction()
+}
+
+public func assertThatEveryTerminalEmitterIsTheByteCopier() -> AssertionInstruction {
+    AssertEveryTerminalEmitterIsTheByteCopierInstruction()
+}
+
+public func assertThatEveryTerminalEmitterReadsOnlyAScratchPipe() -> AssertionInstruction {
+    AssertEveryTerminalEmitterReadsOnlyAScratchPipeInstruction()
+}
+
+public func assertThatAnOversizedCorpusIsRefusedForTabAtIndex(_ index: Int) -> AssertionInstruction {
+    AssertAnOversizedCorpusIsRefusedInstruction(index: index)
 }
 
 public func recordWhichThreadTheBellHandlerRunsOn() -> ActionInstruction {

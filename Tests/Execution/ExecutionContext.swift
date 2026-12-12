@@ -201,6 +201,9 @@ public final class ExecutionContext {
     private var currentEvent: NSEvent?
     private var syntheticEventTimestampCounter: Int = 0
     private var workWaitingOnTheMenuBarGracePeriod: [() -> Void] = []
+    private let offMainThreadSidebarRenders = OffMainThreadRenderCounter()
+    private var emittedTerminalCorpus: EmittedTerminalCorpus?
+    private var corpusEmittingTerminalSessionFactory: CorpusEmittingTerminalSessionFactory?
 
     public init() {
         let testOutputDirectory = URL(fileURLWithPath: NSTemporaryDirectory())
@@ -220,7 +223,94 @@ public final class ExecutionContext {
     }
 
     public func startApplication() {
-        let terminalSessionFactory = FakeTerminalSessionFactory()
+        startApplication(terminalSessionFactory: FakeTerminalSessionFactory())
+    }
+
+    public func startApplicationWithRealTerminalPipelines() throws {
+        let corpus = try EmittedTerminalCorpus()
+        emittedTerminalCorpus = corpus
+        let factory = CorpusEmittingTerminalSessionFactory(corpus: corpus)
+        corpusEmittingTerminalSessionFactory = factory
+        startApplication(terminalSessionFactory: factory)
+    }
+
+    public func emitTerminalBytes(_ bytes: [UInt8], intoTabAt index: Int) throws {
+        guard let factory = corpusEmittingTerminalSessionFactory else {
+            throw ExecutionError("the workspace was not started with real terminal pipelines")
+        }
+        guard workspace.tabs.indices.contains(index) else { return }
+        guard let session = workspace.tabs[index].session as? CorpusEmittingTerminalSession else {
+            throw ExecutionError("tab at index \(index) is not backed by a real terminal pipeline")
+        }
+        guard session.isShellRunning else { return }
+        do {
+            try session.emit(bytes)
+        } catch {
+            factory.recordRefusal("\(error)")
+            throw error
+        }
+    }
+
+    public var terminalCorpusRefusals: [String] {
+        corpusEmittingTerminalSessionFactory?.refusals ?? []
+    }
+
+    public func assertEveryTerminalEmitterIsTheByteCopier() throws {
+        let paths = emitterExecutablePathsInUse
+        guard !paths.isEmpty else { throw ExecutionError("no terminal emitter was started") }
+        let unexpected = paths.filter { $0 != TerminalCorpusLimits.emitterExecutablePath }
+        guard unexpected.isEmpty else {
+            throw ExecutionError(
+                "terminal emitters ran \(unexpected) instead of \(TerminalCorpusLimits.emitterExecutablePath); "
+                + "fuzzed bytes must never reach a process that interprets them"
+            )
+        }
+    }
+
+    public func assertEveryTerminalEmitterReadsOnlyAPipeInTheTemporaryDirectory() throws {
+        let argumentLists = emitterArgumentsInUse
+        guard !argumentLists.isEmpty else { throw ExecutionError("no terminal emitter was started") }
+        for arguments in argumentLists {
+            guard arguments.count == 1 else {
+                throw ExecutionError("a terminal emitter was given \(arguments.count) arguments, expected one")
+            }
+            let path = arguments[0]
+            guard path.hasPrefix(NSTemporaryDirectory()), path.hasSuffix(".fifo") else {
+                throw ExecutionError("a terminal emitter was pointed at \(path), outside the scratch directory")
+            }
+        }
+    }
+
+    public func assertAnOversizedCorpusIsRefusedForTab(atIndex index: Int) throws {
+        do {
+            try emitDeliberatelyOversizedCorpusIntoTabAt(index)
+        } catch {
+            return
+        }
+        throw ExecutionError("a corpus larger than the cap was emitted instead of refused")
+    }
+
+    public var emitterExecutablePathsInUse: [String] {
+        (corpusEmittingTerminalSessionFactory?.madeSessions ?? []).map(\.emitterExecutablePathUsed)
+    }
+
+    public var emitterArgumentsInUse: [[String]] {
+        (corpusEmittingTerminalSessionFactory?.madeSessions ?? []).map(\.emitterArgumentsUsed)
+    }
+
+    public func emitDeliberatelyOversizedCorpusIntoTabAt(_ index: Int) throws {
+        let oversized = [UInt8](repeating: 0x41, count: TerminalCorpusLimits.maximumCorpusByteCount + 1)
+        try emitTerminalBytes(oversized, intoTabAt: index)
+    }
+
+    public func discardEmittedTerminalCorpora() {
+        for session in corpusEmittingTerminalSessionFactory?.madeSessions ?? [] {
+            session.terminate()
+        }
+        emittedTerminalCorpus?.removeEverythingWritten()
+    }
+
+    private func startApplication(terminalSessionFactory: any TerminalSessionFactory) {
         let identifierGenerator = SequentialIdentifierGenerator()
         let baseStore = SnapshotStore(rootDirectory: snapshotRootDirectory, timeZone: TimeZone(secondsFromGMT: timeZoneOffsetSeconds)!)
         instrumentedStore = InstrumentedStore(store: baseStore)
@@ -262,6 +352,10 @@ public final class ExecutionContext {
         )
         workspace.isApplicationFocused = { [weak self] in self?.isApplicationFocused ?? false }
         workspace.onSidebarChanged = { [weak self] rows in
+            guard Thread.isMainThread else {
+                self?.offMainThreadSidebarRenders.recordOneRender()
+                return
+            }
             self?.sidebarRows = rows
             self?.renderRowsInTheRealSidebarSoAppKitEnforcesTheMainThread(rows)
         }
@@ -280,6 +374,52 @@ public final class ExecutionContext {
             _ = tableView.view(atColumn: 0, row: row, makeIfNecessary: true)
         }
         tableView.layoutSubtreeIfNeeded()
+    }
+
+    public struct FuzzObservableState: Hashable, Sendable {
+        public let tabCount: Int
+        public let activeIndex: Int
+        public let isApplicationFocused: Bool
+        public let pendingConfirmationCount: Int
+        public let postedNotificationCount: Int
+        public let flaggedTabCount: Int
+    }
+
+    public var fuzzObservableState: FuzzObservableState {
+        let rows = workspace.sidebarRows
+        return FuzzObservableState(
+            tabCount: rows.count,
+            activeIndex: rows.firstIndex(where: \.isSelected) ?? -1,
+            isApplicationFocused: isApplicationFocused,
+            pendingConfirmationCount: confirmationPresenter.pendingConfirmationCount,
+            postedNotificationCount: recordingNotifier.postedNotifications.count,
+            flaggedTabCount: rows.filter(\.needsAttention).count
+        )
+    }
+
+    public func checkWorkspaceInvariants() throws {
+        let offMainRenderCount = offMainThreadSidebarRenders.renderCount
+        guard offMainRenderCount == 0 else {
+            throw ExecutionError(
+                "the sidebar was asked to render \(offMainRenderCount) time(s) off the main thread, "
+                + "which corrupts the Auto Layout engine and aborts the process"
+            )
+        }
+        let currentRows = workspace.sidebarRows
+        guard sidebarRows == currentRows else {
+            throw ExecutionError(
+                "the sidebar was last rendered with \(sidebarRows.map(\.title)) "
+                + "but the workspace now holds \(currentRows.map(\.title))"
+            )
+        }
+        let selectedRowCount = currentRows.filter(\.isSelected).count
+        guard selectedRowCount == (currentRows.isEmpty ? 0 : 1) else {
+            throw ExecutionError("\(selectedRowCount) sidebar rows are selected across \(currentRows.count) tabs")
+        }
+        let distinctTabIdentifiers = Set(currentRows.map(\.tabId))
+        guard distinctTabIdentifiers.count == currentRows.count else {
+            throw ExecutionError("the sidebar lists the same tab more than once")
+        }
     }
 
     public func openTab() {
@@ -2529,4 +2669,22 @@ func firstTableView(under view: NSView) -> NSTableView? {
         if let found = firstTableView(under: subview) { return found }
     }
     return nil
+}
+
+
+final class OffMainThreadRenderCounter: @unchecked Sendable {
+    private let state = NSLock()
+    private var observedRenderCount = 0
+
+    var renderCount: Int {
+        state.lock()
+        defer { state.unlock() }
+        return observedRenderCount
+    }
+
+    func recordOneRender() {
+        state.lock()
+        defer { state.unlock() }
+        observedRenderCount += 1
+    }
 }

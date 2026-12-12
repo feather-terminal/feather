@@ -1539,6 +1539,40 @@ public struct CreateProcessTerminalViewInstruction: ActionInstruction {
     }
 }
 
+public struct StartApplicationWithRealTerminalPipelinesInstruction: ActionInstruction {
+    public init() {}
+
+    public func run(in context: ExecutionContext) throws {
+        try context.startApplicationWithRealTerminalPipelines()
+    }
+}
+
+public struct AssertEveryTerminalEmitterIsTheByteCopierInstruction: AssertionInstruction {
+    public init() {}
+
+    public func run(in context: ExecutionContext) throws {
+        try context.assertEveryTerminalEmitterIsTheByteCopier()
+    }
+}
+
+public struct AssertEveryTerminalEmitterReadsOnlyAScratchPipeInstruction: AssertionInstruction {
+    public init() {}
+
+    public func run(in context: ExecutionContext) throws {
+        try context.assertEveryTerminalEmitterReadsOnlyAPipeInTheTemporaryDirectory()
+    }
+}
+
+public struct AssertAnOversizedCorpusIsRefusedInstruction: AssertionInstruction {
+    let index: Int
+
+    public init(index: Int) { self.index = index }
+
+    public func run(in context: ExecutionContext) throws {
+        try context.assertAnOversizedCorpusIsRefusedForTab(atIndex: index)
+    }
+}
+
 public struct RecordWhichThreadTheBellHandlerRunsOnInstruction: ActionInstruction {
     public init() {}
 

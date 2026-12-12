@@ -187,9 +187,15 @@ let domainSpecificLanguageTestInfrastructureTargets: [Target] = [
         swiftSettings: [.swiftLanguageMode(.v5), .unsafeFlags(["-warnings-as-errors"])]
     ),
     .target(
+        name: "Fuzzing",
+        dependencies: ["Instruction", "InstructionBuilder", "Execution"],
+        path: "Tests/Fuzzing",
+        swiftSettings: [.swiftLanguageMode(.v5), .unsafeFlags(["-warnings-as-errors"])]
+    ),
+    .target(
         name: "TestCollections",
         dependencies: [
-            "InstructionRunner", "InstructionBuilder"
+            "InstructionRunner", "InstructionBuilder", "Fuzzing"
         ],
         path: "Tests/TestCollections",
         swiftSettings: [
