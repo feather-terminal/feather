@@ -18,7 +18,9 @@ final class MainWindowController: NSWindowController, NSWindowDelegate {
     private lazy var shortcutActionDispatcher = ShortcutActionDispatcher(
         isASheetAlreadyOnScreen: { [weak self] in self?.window?.attachedSheet != nil },
         afterTheMenuBarHasHadItsChance: { work in
-            DispatchQueue.main.asyncAfter(deadline: .now() + Tuning.menuBarKeyEquivalentGracePeriod, execute: work)
+            DispatchQueue.main.asyncAfter(deadline: .now() + Tuning.menuBarKeyEquivalentGracePeriod) {
+                MainActor.assumeIsolated(work)
+            }
         },
         performAction: { [weak self] action in self?.performUserConfigurableShortcutAction(action) }
     )
@@ -73,7 +75,7 @@ final class MainWindowController: NSWindowController, NSWindowDelegate {
                 identifierGenerator: RandomIdentifierGenerator(),
                 agentSessionReader: agentSessionReader
             ),
-            snapshotCollector: SnapshotCollector(store: store, clock: clock),
+            snapshotCollector: SnapshotCollector(store: store),
             backgroundRunner: DispatchBackgroundRunner(),
             snapshotBrowserPresenter: SnapshotBrowserPresenter(
                 store: store,

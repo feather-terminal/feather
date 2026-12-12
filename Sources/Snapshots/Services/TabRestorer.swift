@@ -4,6 +4,7 @@ import TabModel
 import TabController
 import AgentSessions
 
+@MainActor
 public final class TabRestorer {
     private let tabController: TabController
     private let store: SnapshotStoring

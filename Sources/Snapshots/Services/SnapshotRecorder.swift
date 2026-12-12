@@ -4,6 +4,7 @@ import AgentModel
 import AgentSessions
 import TabModel
 
+@MainActor
 public final class SnapshotRecorder {
     private let store: SnapshotStoring
     private let clock: Clock

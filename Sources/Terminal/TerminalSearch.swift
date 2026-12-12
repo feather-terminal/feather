@@ -1,7 +1,7 @@
 import AppKit
 import SwiftTerm
 
-public struct TerminalSearchSummary: Equatable {
+public struct TerminalSearchSummary: Equatable, Sendable {
     public let index: Int
     public let total: Int
 
