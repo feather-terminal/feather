@@ -751,6 +751,26 @@ public func createProcessTerminalView() -> ActionInstruction {
     CreateProcessTerminalViewInstruction()
 }
 
+public func startApplicationWithRealTerminalPipelines() -> ActionInstruction {
+    StartApplicationWithRealTerminalPipelinesInstruction()
+}
+
+public func discardEmittedTerminalCorpora() -> ActionInstruction {
+    DiscardEmittedTerminalCorporaInstruction()
+}
+
+public func assertThatEveryTerminalEmitterIsTheByteCopier() -> AssertionInstruction {
+    AssertEveryTerminalEmitterIsTheByteCopierInstruction()
+}
+
+public func assertThatEveryTerminalEmitterReadsOnlyAScratchPipe() -> AssertionInstruction {
+    AssertEveryTerminalEmitterReadsOnlyAScratchPipeInstruction()
+}
+
+public func assertThatAnOversizedCorpusIsRefusedForTabAtIndex(_ index: Int) -> AssertionInstruction {
+    AssertAnOversizedCorpusIsRefusedInstruction(index: index)
+}
+
 public func recordWhichThreadTheBellHandlerRunsOn() -> ActionInstruction {
     RecordWhichThreadTheBellHandlerRunsOnInstruction()
 }

@@ -21,6 +21,17 @@ public enum WorkspaceFuzzAction: Hashable, Sendable, CaseIterable {
     case requestQuit
     case acceptConfirmation
     case declineConfirmation
+    case emitTerminalBytes
+
+    public var needsTheFakeTerminalSession: Bool {
+        switch self {
+        case .triggerBell, .triggerNotify, .startForegroundCommand,
+             .finishForegroundCommand, .markOutputJustArrived:
+            return true
+        default:
+            return false
+        }
+    }
 
     public func isAvailable(in state: ExecutionContext.FuzzObservableState) -> Bool {
         if state.pendingConfirmationCount > 0 {
@@ -29,6 +40,8 @@ public enum WorkspaceFuzzAction: Hashable, Sendable, CaseIterable {
         switch self {
         case .acceptConfirmation, .declineConfirmation:
             return false
+        case .emitTerminalBytes:
+            return state.tabCount >= 1
         case .openTab, .advanceClockPastThePollInterval, .advanceClockPastTheAttentionDebounce:
             return true
         case .focusApplication:
@@ -67,6 +80,7 @@ public enum WorkspaceFuzzAction: Hashable, Sendable, CaseIterable {
         case .advanceClockPastTheAttentionDebounce: return InstructionBuilder.advanceClockByAttentionDebounces(1)
         case .recordWindowSnapshot: return InstructionBuilder.recordWindowSnapshot()
         case .requestQuit: return InstructionBuilder.requestQuit()
+        case .emitTerminalBytes: return InstructionBuilder.openTab()
         case .acceptConfirmation: return InstructionBuilder.acceptOpenConfirmation()
         case .declineConfirmation: return InstructionBuilder.declineOpenConfirmation()
         }
