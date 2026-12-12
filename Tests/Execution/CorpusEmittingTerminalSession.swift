@@ -4,26 +4,26 @@ import Foundation
 @testable import TabModel
 @testable import Terminal
 
-public enum TerminalCorpusLimits {
-    public static let maximumCorpusByteCount = 64 * 1024
-    public static let emitterExecutablePath = "/bin/cat"
+enum TerminalCorpusLimits {
+    static let maximumCorpusByteCount = 64 * 1024
+    static let emitterExecutablePath = "/bin/cat"
 }
 
-public struct TerminalCorpusRefusal: Error, CustomStringConvertible {
-    public let description: String
+struct TerminalCorpusRefusal: Error, CustomStringConvertible {
+    let description: String
 }
 
-public final class EmittedTerminalCorpus {
+final class EmittedTerminalCorpus {
     private let directory: URL
     private(set) var fileURLsByCorpusIndex: [URL] = []
 
-    public init() throws {
+    init() throws {
         directory = URL(fileURLWithPath: NSTemporaryDirectory())
             .appendingPathComponent("feather-terminal-corpus-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
     }
 
-    public func makeEmitterPipe() throws -> URL {
+    func makeEmitterPipe() throws -> URL {
         let fileURL = directory.appendingPathComponent("corpus-\(fileURLsByCorpusIndex.count).fifo")
         guard mkfifo(fileURL.path, 0o600) == 0 else {
             throw TerminalCorpusRefusal(description: "could not create the emitter pipe at \(fileURL.path)")
@@ -32,7 +32,7 @@ public final class EmittedTerminalCorpus {
         return fileURL
     }
 
-    public func removeEverythingWritten() {
+    func removeEverythingWritten() {
         try? FileManager.default.removeItem(at: directory)
     }
 }

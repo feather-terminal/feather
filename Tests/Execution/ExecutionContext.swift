@@ -251,12 +251,6 @@ public final class ExecutionContext {
         }
     }
 
-    public var everyTabHasParsedSomeOutput: Bool {
-        let sessions = corpusEmittingTerminalSessionFactory?.madeSessions ?? []
-        guard !sessions.isEmpty else { return false }
-        return sessions.allSatisfy { $0.lastOutputAt != nil }
-    }
-
     public var terminalCorpusRefusals: [String] {
         corpusEmittingTerminalSessionFactory?.refusals ?? []
     }
@@ -401,10 +395,6 @@ public final class ExecutionContext {
             postedNotificationCount: recordingNotifier.postedNotifications.count,
             flaggedTabCount: rows.filter(\.needsAttention).count
         )
-    }
-
-    public func focusApplication() {
-        setApplicationFocused(true)
     }
 
     public func checkWorkspaceInvariants() throws {

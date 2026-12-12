@@ -1,6 +1,6 @@
 import Foundation
 
-public struct TerminalCorpusGenerator {
+struct TerminalCorpusGenerator {
     private static let bell: UInt8 = 0x07
     private static let escape: UInt8 = 0x1b
     private static let stringTerminator: [UInt8] = [0x1b, 0x5c]
@@ -10,9 +10,9 @@ public struct TerminalCorpusGenerator {
     private static let csiFinalBytes: [UInt8] = Array("mHJKhlnrABCDsuqXPL@".utf8)
     private static let privateModes = ["?1049", "?25", "?1000", "?1006", "?2004", "?12", "?1"]
 
-    public init() {}
+    init() {}
 
-    public func corpus(seed: UInt64, sequenceCount: Int) -> [UInt8] {
+    func corpus(seed: UInt64, sequenceCount: Int) -> [UInt8] {
         var randomness = FuzzRandomness(seed: seed)
         var bytes: [UInt8] = []
         for _ in 0..<sequenceCount {

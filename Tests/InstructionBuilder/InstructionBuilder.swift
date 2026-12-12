@@ -755,10 +755,6 @@ public func startApplicationWithRealTerminalPipelines() -> ActionInstruction {
     StartApplicationWithRealTerminalPipelinesInstruction()
 }
 
-public func discardEmittedTerminalCorpora() -> ActionInstruction {
-    DiscardEmittedTerminalCorporaInstruction()
-}
-
 public func assertThatEveryTerminalEmitterIsTheByteCopier() -> AssertionInstruction {
     AssertEveryTerminalEmitterIsTheByteCopierInstruction()
 }

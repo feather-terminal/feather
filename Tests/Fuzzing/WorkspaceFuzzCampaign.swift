@@ -3,12 +3,12 @@ import Foundation
 import Instruction
 import InstructionBuilder
 
-public struct FuzzFinding: Error, CustomStringConvertible {
-    public let seed: UInt64
-    public let actions: [WorkspaceFuzzAction]
-    public let underlying: String
+struct FuzzFinding: Error, CustomStringConvertible {
+    let seed: UInt64
+    let actions: [WorkspaceFuzzAction]
+    let underlying: String
 
-    public var description: String {
+    var description: String {
         "seed \(seed) failed after \(actions.count) actions: \(underlying)\n"
             + actions.enumerated().map { "  \($0.offset + 1). \($0.element)" }.joined(separator: "\n")
     }
@@ -22,19 +22,15 @@ public struct FuzzCampaignReport: Sendable {
     public var distinctTransitionsCovered = 0
     public var notificationsProvoked = 0
     public var tabsFlaggedForAttention = 0
-
-    public var productiveActionShare: Double {
-        actionsApplied == 0 ? 0 : Double(notificationsProvoked) / Double(actionsApplied)
-    }
 }
 
-public struct FuzzTransition: Hashable, Sendable {
+struct FuzzTransition: Hashable, Sendable {
     let before: AbstractWorkspaceState
     let action: WorkspaceFuzzAction
     let after: AbstractWorkspaceState
 }
 
-public struct AbstractWorkspaceState: Hashable, Sendable {
+struct AbstractWorkspaceState: Hashable, Sendable {
     let tabCountBucket: Int
     let activeIsFirst: Bool
     let activeIsLast: Bool

@@ -2,7 +2,7 @@ import Execution
 import Instruction
 import InstructionBuilder
 
-public enum WorkspaceFuzzAction: Hashable, Sendable, CaseIterable {
+enum WorkspaceFuzzAction: Hashable, Sendable, CaseIterable {
     case openTab
     case closeTab
     case clickTab
@@ -23,7 +23,7 @@ public enum WorkspaceFuzzAction: Hashable, Sendable, CaseIterable {
     case declineConfirmation
     case emitTerminalBytes
 
-    public var needsTheFakeTerminalSession: Bool {
+    var needsTheFakeTerminalSession: Bool {
         switch self {
         case .triggerBell, .triggerNotify, .startForegroundCommand,
              .finishForegroundCommand, .markOutputJustArrived:
@@ -33,7 +33,7 @@ public enum WorkspaceFuzzAction: Hashable, Sendable, CaseIterable {
         }
     }
 
-    public func isAvailable(in state: ExecutionContext.FuzzObservableState) -> Bool {
+    func isAvailable(in state: ExecutionContext.FuzzObservableState) -> Bool {
         if state.pendingConfirmationCount > 0 {
             return self == .acceptConfirmation || self == .declineConfirmation
         }
@@ -58,7 +58,7 @@ public enum WorkspaceFuzzAction: Hashable, Sendable, CaseIterable {
     }
 
     @MainActor
-    public func instruction(
+    func instruction(
         in state: ExecutionContext.FuzzObservableState,
         choosing randomness: inout FuzzRandomness
     ) -> ActionInstruction {
@@ -87,26 +87,26 @@ public enum WorkspaceFuzzAction: Hashable, Sendable, CaseIterable {
     }
 }
 
-public struct FuzzRandomness {
+struct FuzzRandomness {
     private var state: UInt64
 
-    public init(seed: UInt64) {
+    init(seed: UInt64) {
         state = seed == 0 ? 0x9E3779B97F4A7C15 : seed
     }
 
-    public mutating func next() -> UInt64 {
+    mutating func next() -> UInt64 {
         state ^= state << 13
         state ^= state >> 7
         state ^= state << 17
         return state
     }
 
-    public mutating func index(upTo limit: Int) -> Int {
+    mutating func index(upTo limit: Int) -> Int {
         guard limit > 0 else { return 0 }
         return Int(next() % UInt64(limit))
     }
 
-    public mutating func unitInterval() -> Double {
+    mutating func unitInterval() -> Double {
         Double(next() % 1_000_000) / 1_000_000
     }
 }

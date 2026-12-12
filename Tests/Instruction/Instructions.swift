@@ -1547,14 +1547,6 @@ public struct StartApplicationWithRealTerminalPipelinesInstruction: ActionInstru
     }
 }
 
-public struct DiscardEmittedTerminalCorporaInstruction: ActionInstruction {
-    public init() {}
-
-    public func run(in context: ExecutionContext) throws {
-        context.discardEmittedTerminalCorpora()
-    }
-}
-
 public struct AssertEveryTerminalEmitterIsTheByteCopierInstruction: AssertionInstruction {
     public init() {}
 
