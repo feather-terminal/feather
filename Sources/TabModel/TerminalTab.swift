@@ -2,6 +2,7 @@ import Foundation
 import AgentModel
 import Tuning
 
+@MainActor
 public final class TerminalTab {
     public let id: UUID
     public let session: TerminalSession

@@ -4,6 +4,7 @@ import Shortcuts
 import Terminal
 import UserNotifications
 
+@MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDelegate {
     private var windowController: MainWindowController?
     private var keyMonitor: Any?
@@ -35,8 +36,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
         signal(SIGTERM, SIG_IGN)
         let source = DispatchSource.makeSignalSource(signal: SIGTERM, queue: .main)
         source.setEventHandler { [weak self] in
-            self?.windowController?.terminateAllSessionsImmediately()
-            exit(0)
+            MainActor.assumeIsolated {
+                self?.windowController?.terminateAllSessionsImmediately()
+                exit(0)
+            }
         }
         source.resume()
         terminationSignalSource = source
@@ -66,7 +69,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
         windowController?.performUserConfigurableShortcut(sender)
     }
 
-    func userNotificationCenter(
+    nonisolated func userNotificationCenter(
         _ center: UNUserNotificationCenter,
         willPresent notification: UNNotification,
         withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
@@ -74,17 +77,25 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
         completionHandler([.banner, .sound])
     }
 
-    func userNotificationCenter(
+    nonisolated func userNotificationCenter(
         _ center: UNUserNotificationCenter,
         didReceive response: UNNotificationResponse,
         withCompletionHandler completionHandler: @escaping () -> Void
     ) {
         let userInfo = response.notification.request.content.userInfo
-        if let raw = userInfo[Notifier.tabIdKey] as? String, let id = UUID(uuidString: raw) {
-            NSApp.activate(ignoringOtherApps: true)
-            windowController?.focusTab(withId: id)
-        }
+        let tabId = (userInfo[Notifier.tabIdKey] as? String).flatMap(UUID.init(uuidString:))
+        focusOnTheMainThreadBecauseNotificationResponsesArriveOffIt(tabId)
         completionHandler()
+    }
+
+    private nonisolated func focusOnTheMainThreadBecauseNotificationResponsesArriveOffIt(_ tabId: UUID?) {
+        guard let tabId else { return }
+        DispatchQueue.main.async {
+            MainActor.assumeIsolated {
+                NSApp.activate(ignoringOtherApps: true)
+                self.windowController?.focusTab(withId: tabId)
+            }
+        }
     }
 
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {

@@ -1,5 +1,6 @@
 import AppKit
 
+@MainActor
 enum SettingsContentLayout {
     static func constraintResolvingTheContainersAmbiguousHeight(
         pinning stack: NSStackView,

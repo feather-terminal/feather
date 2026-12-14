@@ -1,6 +1,7 @@
 import AppKit
 import Confirmations
 
+@MainActor
 final class ConfirmSheet: ConfirmationPresenting, FailurePresenting {
     var window: NSWindow?
 

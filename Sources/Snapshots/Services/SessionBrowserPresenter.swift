@@ -2,6 +2,7 @@ import Foundation
 import Tuning
 import Confirmations
 
+@MainActor
 public final class SessionBrowserPresenter {
     private let store: SnapshotStoring
     private let restorer: TabRestorer

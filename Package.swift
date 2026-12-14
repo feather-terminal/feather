@@ -10,33 +10,32 @@ let leafTargetsWithNoDependenciesOnOtherFeatherModules: [Target] = [
         swiftSettings: [
             .swiftLanguageMode(.v5),
             .unsafeFlags(["-enable-testing"], .when(configuration: .debug)),
-            .unsafeFlags(["-warnings-as-errors"]),
-            .unsafeFlags(["-strict-concurrency=complete"]),
+            .unsafeFlags(["-warnings-as-errors"]), .unsafeFlags(["-strict-concurrency=complete"]),
             .enableUpcomingFeature("ExistentialAny")
         ]
     ),
     .target(
         name: "Tuning",
-        swiftSettings: [.swiftLanguageMode(.v5), .unsafeFlags(["-enable-testing"], .when(configuration: .debug)), .unsafeFlags(["-warnings-as-errors"])]
+        swiftSettings: [.swiftLanguageMode(.v5), .unsafeFlags(["-enable-testing"], .when(configuration: .debug)), .unsafeFlags(["-warnings-as-errors"]), .unsafeFlags(["-strict-concurrency=complete"])]
     ),
     .target(
         name: "Confirmations",
-        swiftSettings: [.swiftLanguageMode(.v5), .unsafeFlags(["-enable-testing"], .when(configuration: .debug)), .unsafeFlags(["-warnings-as-errors"])]
+        swiftSettings: [.swiftLanguageMode(.v5), .unsafeFlags(["-enable-testing"], .when(configuration: .debug)), .unsafeFlags(["-warnings-as-errors"]), .unsafeFlags(["-strict-concurrency=complete"])]
     ),
     .target(
         name: "SidebarModel",
-        swiftSettings: [.swiftLanguageMode(.v5), .unsafeFlags(["-enable-testing"], .when(configuration: .debug)), .unsafeFlags(["-warnings-as-errors"])]
+        swiftSettings: [.swiftLanguageMode(.v5), .unsafeFlags(["-enable-testing"], .when(configuration: .debug)), .unsafeFlags(["-warnings-as-errors"]), .unsafeFlags(["-strict-concurrency=complete"])]
     ),
     .target(
         name: "UIFontPreference",
-        swiftSettings: [.swiftLanguageMode(.v5), .unsafeFlags(["-enable-testing"], .when(configuration: .debug)), .unsafeFlags(["-warnings-as-errors"])]
+        swiftSettings: [.swiftLanguageMode(.v5), .unsafeFlags(["-enable-testing"], .when(configuration: .debug)), .unsafeFlags(["-warnings-as-errors"]), .unsafeFlags(["-strict-concurrency=complete"])]
     ),
     .target(
         name: "Shortcuts",
         swiftSettings: [
             .swiftLanguageMode(.v5),
             .unsafeFlags(["-enable-testing"], .when(configuration: .debug)),
-            .unsafeFlags(["-warnings-as-errors"])
+            .unsafeFlags(["-warnings-as-errors"]), .unsafeFlags(["-strict-concurrency=complete"])
         ]
     ),
     .target(
@@ -44,7 +43,7 @@ let leafTargetsWithNoDependenciesOnOtherFeatherModules: [Target] = [
         swiftSettings: [
             .swiftLanguageMode(.v5),
             .unsafeFlags(["-enable-testing"], .when(configuration: .debug)),
-            .unsafeFlags(["-warnings-as-errors"])
+            .unsafeFlags(["-warnings-as-errors"]), .unsafeFlags(["-strict-concurrency=complete"])
         ]
     ),
 ]
@@ -56,7 +55,7 @@ let agentSessionDetectionTargets: [Target] = [
         swiftSettings: [
             .swiftLanguageMode(.v5),
             .unsafeFlags(["-enable-testing"], .when(configuration: .debug)),
-            .unsafeFlags(["-warnings-as-errors"])
+            .unsafeFlags(["-warnings-as-errors"]), .unsafeFlags(["-strict-concurrency=complete"])
         ]
     ),
 ]
@@ -68,7 +67,7 @@ let tabTargets: [Target] = [
         swiftSettings: [
             .swiftLanguageMode(.v5),
             .unsafeFlags(["-enable-testing"], .when(configuration: .debug)),
-            .unsafeFlags(["-warnings-as-errors"])
+            .unsafeFlags(["-warnings-as-errors"]), .unsafeFlags(["-strict-concurrency=complete"])
         ]
     ),
     .target(
@@ -77,7 +76,7 @@ let tabTargets: [Target] = [
         swiftSettings: [
             .swiftLanguageMode(.v5),
             .unsafeFlags(["-enable-testing"], .when(configuration: .debug)),
-            .unsafeFlags(["-warnings-as-errors"])
+            .unsafeFlags(["-warnings-as-errors"]), .unsafeFlags(["-strict-concurrency=complete"])
         ]
     ),
 ]
@@ -89,7 +88,7 @@ let snapshotPersistenceAndBrowsingTargets: [Target] = [
         swiftSettings: [
             .swiftLanguageMode(.v5),
             .unsafeFlags(["-enable-testing"], .when(configuration: .debug)),
-            .unsafeFlags(["-warnings-as-errors"])
+            .unsafeFlags(["-warnings-as-errors"]), .unsafeFlags(["-strict-concurrency=complete"])
         ]
     ),
 ]
@@ -101,7 +100,7 @@ let attentionAndOrchestrationTargets: [Target] = [
         swiftSettings: [
             .swiftLanguageMode(.v5),
             .unsafeFlags(["-enable-testing"], .when(configuration: .debug)),
-            .unsafeFlags(["-warnings-as-errors"])
+            .unsafeFlags(["-warnings-as-errors"]), .unsafeFlags(["-strict-concurrency=complete"])
         ]
     ),
     .target(
@@ -112,7 +111,7 @@ let attentionAndOrchestrationTargets: [Target] = [
         swiftSettings: [
             .swiftLanguageMode(.v5),
             .unsafeFlags(["-enable-testing"], .when(configuration: .debug)),
-            .unsafeFlags(["-warnings-as-errors"])
+            .unsafeFlags(["-warnings-as-errors"]), .unsafeFlags(["-strict-concurrency=complete"])
         ]
     ),
 ]
@@ -124,7 +123,7 @@ let appKitFacingTargets: [Target] = [
         swiftSettings: [
             .swiftLanguageMode(.v5),
             .unsafeFlags(["-enable-testing"], .when(configuration: .debug)),
-            .unsafeFlags(["-warnings-as-errors"])
+            .unsafeFlags(["-warnings-as-errors"]), .unsafeFlags(["-strict-concurrency=complete"])
         ]
     ),
     .target(
@@ -133,7 +132,7 @@ let appKitFacingTargets: [Target] = [
         swiftSettings: [
             .swiftLanguageMode(.v5),
             .unsafeFlags(["-enable-testing"], .when(configuration: .debug)),
-            .unsafeFlags(["-warnings-as-errors"])
+            .unsafeFlags(["-warnings-as-errors"]), .unsafeFlags(["-strict-concurrency=complete"])
         ]
     ),
 ]
@@ -146,7 +145,7 @@ let applicationTargets: [Target] = [
             "AgentModel", "AgentSessions", "TabModel", "TabController", "Snapshots", "Attention", "Workspace",
             "Terminal", "Settings", "SwiftTerm"
         ],
-        swiftSettings: [.swiftLanguageMode(.v5), .unsafeFlags(["-warnings-as-errors"])]
+        swiftSettings: [.swiftLanguageMode(.v5), .unsafeFlags(["-warnings-as-errors"]), .unsafeFlags(["-strict-concurrency=complete"])]
     ),
 ]
 
@@ -154,7 +153,7 @@ let domainSpecificLanguageTestInfrastructureTargets: [Target] = [
     .target(
         name: "InstructionInput",
         path: "Tests/InstructionInput",
-        swiftSettings: [.swiftLanguageMode(.v5), .unsafeFlags(["-warnings-as-errors"])]
+        swiftSettings: [.swiftLanguageMode(.v5), .unsafeFlags(["-warnings-as-errors"]), .unsafeFlags(["-strict-concurrency=complete"])]
     ),
     .target(
         name: "Execution",
@@ -166,25 +165,25 @@ let domainSpecificLanguageTestInfrastructureTargets: [Target] = [
         ],
         path: "Tests/Execution",
         exclude: ["output"],
-        swiftSettings: [.swiftLanguageMode(.v5), .unsafeFlags(["-warnings-as-errors"])]
+        swiftSettings: [.swiftLanguageMode(.v5), .unsafeFlags(["-warnings-as-errors"]), .unsafeFlags(["-strict-concurrency=complete"])]
     ),
     .target(
         name: "Instruction",
         dependencies: ["InstructionInput", "Execution"],
         path: "Tests/Instruction",
-        swiftSettings: [.swiftLanguageMode(.v5), .unsafeFlags(["-warnings-as-errors"])]
+        swiftSettings: [.swiftLanguageMode(.v5), .unsafeFlags(["-warnings-as-errors"]), .unsafeFlags(["-strict-concurrency=complete"])]
     ),
     .target(
         name: "InstructionRunner",
         dependencies: ["Instruction", "Execution"],
         path: "Tests/InstructionRunner",
-        swiftSettings: [.swiftLanguageMode(.v5), .unsafeFlags(["-warnings-as-errors"])]
+        swiftSettings: [.swiftLanguageMode(.v5), .unsafeFlags(["-warnings-as-errors"]), .unsafeFlags(["-strict-concurrency=complete"])]
     ),
     .target(
         name: "InstructionBuilder",
         dependencies: ["Instruction", "InstructionInput"],
         path: "Tests/InstructionBuilder",
-        swiftSettings: [.swiftLanguageMode(.v5), .unsafeFlags(["-warnings-as-errors"])]
+        swiftSettings: [.swiftLanguageMode(.v5), .unsafeFlags(["-warnings-as-errors"]), .unsafeFlags(["-strict-concurrency=complete"])]
     ),
     .target(
         name: "TestCollections",
@@ -195,7 +194,7 @@ let domainSpecificLanguageTestInfrastructureTargets: [Target] = [
         swiftSettings: [
             .swiftLanguageMode(.v5),
             .unsafeFlags(["-F", commandLineToolsFrameworks, "-enable-testing"]),
-            .unsafeFlags(["-warnings-as-errors"])
+            .unsafeFlags(["-warnings-as-errors"]), .unsafeFlags(["-strict-concurrency=complete"])
         ],
         linkerSettings: [
             .unsafeFlags(["-F", commandLineToolsFrameworks])
@@ -208,7 +207,7 @@ let domainSpecificLanguageTestInfrastructureTargets: [Target] = [
         swiftSettings: [
             .swiftLanguageMode(.v5),
             .unsafeFlags(["-F", commandLineToolsFrameworks]),
-            .unsafeFlags(["-warnings-as-errors"])
+            .unsafeFlags(["-warnings-as-errors"]), .unsafeFlags(["-strict-concurrency=complete"])
         ],
         linkerSettings: [
             .unsafeFlags([

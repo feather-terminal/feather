@@ -1,5 +1,6 @@
 import AppKit
 
+@MainActor
 public final class ShortcutActionDispatcher {
     private struct ShortcutDispatch: Equatable {
         let action: ShortcutAction
@@ -7,14 +8,14 @@ public final class ShortcutActionDispatcher {
     }
 
     private let isASheetAlreadyOnScreen: () -> Bool
-    private let afterTheMenuBarHasHadItsChance: (@escaping () -> Void) -> Void
+    private let afterTheMenuBarHasHadItsChance: (@escaping @MainActor @Sendable () -> Void) -> Void
     private let performAction: (ShortcutAction) -> Void
     private let howManyRecentDispatchesToRemember = 8
     private var recentDispatches: [ShortcutDispatch] = []
 
     public init(
         isASheetAlreadyOnScreen: @escaping () -> Bool,
-        afterTheMenuBarHasHadItsChance: @escaping (@escaping () -> Void) -> Void,
+        afterTheMenuBarHasHadItsChance: @escaping (@escaping @MainActor @Sendable () -> Void) -> Void,
         performAction: @escaping (ShortcutAction) -> Void
     ) {
         self.isASheetAlreadyOnScreen = isASheetAlreadyOnScreen

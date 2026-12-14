@@ -8,6 +8,7 @@ import TabController
 import Attention
 import Snapshots
 
+@MainActor
 public final class Workspace {
     private let tabController: TabController
     private let attentionMonitor: AttentionMonitor
@@ -114,7 +115,10 @@ public final class Workspace {
             self?.recordSnapshotBeforeClosing(tab) ?? false
         }
 
-        backgroundRunner.run { [snapshotCollector] in snapshotCollector.collect() }
+        let expiryDate = SnapshotCollector.expiryDate(forSnapshotsAt: clock.now())
+        backgroundRunner.run { [snapshotCollector] in
+            snapshotCollector.collect(removingSnapshotsCreatedBefore: expiryDate)
+        }
         attentionMonitor.start()
     }
 

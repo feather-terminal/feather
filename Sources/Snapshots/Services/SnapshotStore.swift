@@ -5,7 +5,7 @@ private enum SnapshotCategory: CaseIterable {
     case tab
 }
 
-public protocol SnapshotStoring: AnyObject {
+public protocol SnapshotStoring: AnyObject, Sendable {
     func listWindowSnapshots() -> [SnapshotReference]
     func listTabSnapshots() -> [SnapshotReference]
 
@@ -21,7 +21,7 @@ public protocol SnapshotStoring: AnyObject {
     func removeEmptyTabDirectories()
 }
 
-public final class SnapshotStore: SnapshotStoring {
+public final class SnapshotStore: SnapshotStoring, @unchecked Sendable {
     private static let windowSnapshotsDirectoryName = "window_snapshots"
     private static let tabSnapshotsDirectoryName = "tab_snapshots"
     private static let snapshotPathExtension = "json"
@@ -30,7 +30,7 @@ public final class SnapshotStore: SnapshotStoring {
     private let fileNameFormatter: DateFormatter
     private let fieldFormatter: DateFormatter
     private let fileManager = FileManager.default
-    private let lock = NSRecursiveLock()
+    private let lockSerializingEveryPublicOperation = NSRecursiveLock()
     private var indexes: [SnapshotCategory: [UUID: SnapshotReference]] = [:]
     private lazy var encoder: JSONEncoder = makeEncoder()
     private lazy var decoder: JSONDecoder = makeDecoder()
@@ -189,8 +189,8 @@ public final class SnapshotStore: SnapshotStoring {
     }
 
     private func locked<Value>(_ work: () throws -> Value) rethrows -> Value {
-        lock.lock()
-        defer { lock.unlock() }
+        lockSerializingEveryPublicOperation.lock()
+        defer { lockSerializingEveryPublicOperation.unlock() }
         return try work()
     }
 

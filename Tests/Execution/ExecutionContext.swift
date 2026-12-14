@@ -86,9 +86,23 @@ private final class TestProcessTreeReader: ProcessTreeReading {
     }
 }
 
-private final class InstrumentedStore: SnapshotStoring {
+private final class InstrumentedStore: SnapshotStoring, @unchecked Sendable {
     private let underlyingStore: SnapshotStore
-    var refusesWrites = false
+    private let lockSerializingTheRefusalFlag = NSLock()
+    private var refusesWritesGuardedByTheLock = false
+
+    var refusesWrites: Bool {
+        get {
+            lockSerializingTheRefusalFlag.lock()
+            defer { lockSerializingTheRefusalFlag.unlock() }
+            return refusesWritesGuardedByTheLock
+        }
+        set {
+            lockSerializingTheRefusalFlag.lock()
+            defer { lockSerializingTheRefusalFlag.unlock() }
+            refusesWritesGuardedByTheLock = newValue
+        }
+    }
 
     init(store: SnapshotStore) {
         self.underlyingStore = store
@@ -133,6 +147,7 @@ private final class InstrumentedStore: SnapshotStoring {
     }
 }
 
+@MainActor
 public final class ExecutionContext {
     public static let homeDirectory = "/Users/tester"
     public static let startDate = Date(timeIntervalSince1970: 1_790_164_800)
@@ -250,7 +265,7 @@ public final class ExecutionContext {
                 identifierGenerator: identifierGenerator,
                 agentSessionReader: agentSessionReader
             ),
-            snapshotCollector: SnapshotCollector(store: store, clock: clock),
+            snapshotCollector: SnapshotCollector(store: store),
             backgroundRunner: ImmediateBackgroundRunner(),
             snapshotBrowserPresenter: SnapshotBrowserPresenter(
                 store: store, restorer: tabRestorer, failurePresenter: confirmationPresenter
@@ -790,7 +805,8 @@ public final class ExecutionContext {
     }
 
     public func collectExpiredSnapshots() {
-        SnapshotCollector(store: store, clock: clock).collect()
+        SnapshotCollector(store: store)
+            .collect(removingSnapshotsCreatedBefore: SnapshotCollector.expiryDate(forSnapshotsAt: clock.now()))
     }
 
     public func expectWindowSnapshotCount(_ expected: Int) throws {
@@ -2523,6 +2539,7 @@ final class TerminalCallbackThreadRecorder: @unchecked Sendable {
 }
 
 
+@MainActor
 func firstTableView(under view: NSView) -> NSTableView? {
     if let tableView = view as? NSTableView { return tableView }
     for subview in view.subviews {

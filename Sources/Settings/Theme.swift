@@ -1,6 +1,7 @@
 import AppKit
 import UIFontPreference
 
+@MainActor
 public enum Theme {
     public static let font = NSFont.monospacedSystemFont(ofSize: 13, weight: .regular)
     public static let filesystemPathFont = font

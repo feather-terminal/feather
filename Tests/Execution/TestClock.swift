@@ -1,6 +1,7 @@
 import Foundation
 @testable import Runtime
 
+@MainActor
 final class TestClock: Clock {
     private var currentDate: Date
     private var repeatingTasks: [RepeatingTask] = []
@@ -13,7 +14,10 @@ final class TestClock: Clock {
         currentDate
     }
 
-    func scheduleRepeating(every interval: TimeInterval, _ tick: @escaping () -> Void) -> ScheduledTask {
+    func scheduleRepeating(
+        every interval: TimeInterval,
+        _ tick: @escaping @MainActor @Sendable () -> Void
+    ) -> any ScheduledTask {
         let task = RepeatingTask(interval: interval, nextFireAt: currentDate.addingTimeInterval(interval), tick: tick)
         repeatingTasks.append(task)
         return task
@@ -36,13 +40,14 @@ final class TestClock: Clock {
     }
 }
 
+@MainActor
 private final class RepeatingTask: ScheduledTask {
     let interval: TimeInterval
     var nextFireAt: Date
-    let tick: () -> Void
+    let tick: @MainActor @Sendable () -> Void
     var isCancelled = false
 
-    init(interval: TimeInterval, nextFireAt: Date, tick: @escaping () -> Void) {
+    init(interval: TimeInterval, nextFireAt: Date, tick: @escaping @MainActor @Sendable () -> Void) {
         self.interval = interval
         self.nextFireAt = nextFireAt
         self.tick = tick

@@ -7,10 +7,12 @@ import Tuning
 import Terminal
 import SwiftTerm
 
+@MainActor
 protocol TerminalViewProviding {
     var terminalView: NSView { get }
 }
 
+@MainActor
 final class LiveTerminalSession: TerminalSession, TerminalViewProviding {
     let featherTerminalView: FeatherTerminalView
     private let notificationSequenceObservationHeldToKeepOscEventsFlowing: TerminalOscObservation
@@ -24,17 +26,17 @@ final class LiveTerminalSession: TerminalSession, TerminalViewProviding {
         featherTerminalView
     }
 
-    var onBell: (() -> Void)? {
+    var onBell: (@MainActor () -> Void)? {
         get { featherTerminalView.onBell }
         set { featherTerminalView.onBell = newValue }
     }
 
-    var onNotify: ((String) -> Void)? {
+    var onNotify: (@MainActor (String) -> Void)? {
         get { featherTerminalView.onNotify }
         set { featherTerminalView.onNotify = newValue }
     }
 
-    var onSessionEndingCommandTyped: (() -> Void)? {
+    var onSessionEndingCommandTyped: (@MainActor () -> Void)? {
         get { featherTerminalView.onSessionEndingCommandTyped }
         set { featherTerminalView.onSessionEndingCommandTyped = newValue }
     }
@@ -101,6 +103,7 @@ final class LiveTerminalSession: TerminalSession, TerminalViewProviding {
     }
 }
 
+@MainActor
 final class LiveTerminalSessionFactory: TerminalSessionFactory {
     func makeTerminalSession() -> TerminalSession {
         let terminalView = FeatherTerminalView(frame: NSRect(origin: .zero, size: Theme.windowSize))
@@ -124,14 +127,17 @@ final class LiveTerminalSessionFactory: TerminalSessionFactory {
 
     @MainActor
     private static func observeNotificationSequences(on terminalView: FeatherTerminalView) -> TerminalOscObservation {
-        terminalView.observeOscEvents(codes: [9, 777]) { [weak terminalView] event in
+        let notifyingView = terminalView
+        return terminalView.observeOscEvents(codes: [9, 777]) { event in
             let payload = String(bytes: event.payload, encoding: .utf8) ?? ""
             guard let message = notificationMessage(code: event.code, payload: payload) else { return }
-            DispatchQueue.main.async { terminalView?.onNotify?(message) }
+            DispatchQueue.main.async {
+                MainActor.assumeIsolated { notifyingView.onNotify?(message) }
+            }
         }
     }
 
-    private static func notificationMessage(code: Int, payload: String) -> String? {
+    private nonisolated static func notificationMessage(code: Int, payload: String) -> String? {
         switch code {
         case 9:
             guard !payload.hasPrefix("4;"), !payload.isEmpty else { return nil }

@@ -1,5 +1,6 @@
 import Foundation
 
+@MainActor
 public protocol ConfirmationPresenting {
     func confirm(
         message: String,
@@ -9,6 +10,7 @@ public protocol ConfirmationPresenting {
     )
 }
 
+@MainActor
 public protocol FailurePresenting {
     func reportFailure(message: String, detail: String)
 }

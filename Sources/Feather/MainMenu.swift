@@ -2,6 +2,7 @@ import AppKit
 import Settings
 import Shortcuts
 
+@MainActor
 enum MainMenu {
     static func make() -> NSMenu {
         let mainMenu = NSMenu()

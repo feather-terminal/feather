@@ -9,7 +9,7 @@ final class ShortcutRecorderControl: NSButton {
 
     private static let escapeKeyCode: UInt16 = 53
     private var isRecording = false
-    private var monitor: Any?
+    nonisolated(unsafe) private var keyDownMonitorRemovedWhenThisControlGoesAway: Any?
 
     init() {
         super.init(frame: .zero)
@@ -27,7 +27,7 @@ final class ShortcutRecorderControl: NSButton {
     }
 
     deinit {
-        if let monitor { NSEvent.removeMonitor(monitor) }
+        if let keyDownMonitorRemovedWhenThisControlGoesAway { NSEvent.removeMonitor(keyDownMonitorRemovedWhenThisControlGoesAway) }
     }
 
     @objc private func toggleRecording() {
@@ -41,7 +41,7 @@ final class ShortcutRecorderControl: NSButton {
     private func startRecording() {
         isRecording = true
         title = "Press shortcut…"
-        monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
+        keyDownMonitorRemovedWhenThisControlGoesAway = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
             self?.handle(event)
             return nil
         }
@@ -49,10 +49,10 @@ final class ShortcutRecorderControl: NSButton {
 
     private func stopRecording() {
         isRecording = false
-        if let monitor {
-            NSEvent.removeMonitor(monitor)
+        if let keyDownMonitorRemovedWhenThisControlGoesAway {
+            NSEvent.removeMonitor(keyDownMonitorRemovedWhenThisControlGoesAway)
         }
-        monitor = nil
+        keyDownMonitorRemovedWhenThisControlGoesAway = nil
         updateTitle()
     }
 

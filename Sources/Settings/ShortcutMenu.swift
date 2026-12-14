@@ -1,6 +1,7 @@
 import AppKit
 import Shortcuts
 
+@MainActor
 public enum ShortcutMenu {
     public static func identifier(for action: ShortcutAction) -> NSUserInterfaceItemIdentifier {
         NSUserInterfaceItemIdentifier("shortcut.\(action.rawValue)")

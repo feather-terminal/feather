@@ -2,6 +2,7 @@ import Foundation
 @testable import TabModel
 @testable import TabController
 
+@MainActor
 final class FakeTerminalSession: TerminalSession {
     var workingDirectory: String?
     var shellProcessIdentifier: Int32 = 0
@@ -9,9 +10,9 @@ final class FakeTerminalSession: TerminalSession {
     var isForegroundCommandRunning = false
     var lastOutputAt: Date?
     var lastInputAt: Date?
-    var onBell: (() -> Void)?
-    var onNotify: ((String) -> Void)?
-    var onSessionEndingCommandTyped: (() -> Void)?
+    var onBell: (@MainActor () -> Void)?
+    var onNotify: (@MainActor (String) -> Void)?
+    var onSessionEndingCommandTyped: (@MainActor () -> Void)?
 
     private(set) var startedDirectories: [String] = []
     private(set) var sentLines: [String] = []
@@ -32,6 +33,7 @@ final class FakeTerminalSession: TerminalSession {
     }
 }
 
+@MainActor
 final class FakeTerminalSessionFactory: TerminalSessionFactory {
     private(set) var madeSessions: [FakeTerminalSession] = []
 

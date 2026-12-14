@@ -2,6 +2,7 @@ import Foundation
 import TabModel
 import Runtime
 
+@MainActor
 public final class TabController {
     private let terminalSessionFactory: TerminalSessionFactory
     private let identifierGenerator: IdentifierGenerator
